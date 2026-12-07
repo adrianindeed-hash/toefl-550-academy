@@ -159,20 +159,88 @@ export function updateErrorLogMastery(
   return nextLog;
 }
 
+export const V2_STORAGE_KEY = "toefl_550_v2_progress";
+export const LEGACY_STORAGE_KEY = "toefl_550_complete_syllabus_v6";
+
+export function getLocalDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Compute real calendar-day streak (increments at most once per consecutive local day).
+ */
+export function computeUpdatedDailyStreak(currentStreak = 0, lastActiveDate = null, now = new Date()) {
+  const todayKey = getLocalDateKey(now);
+  const safeStreak = Math.max(0, Number(currentStreak) || 0);
+
+  if (!lastActiveDate || typeof lastActiveDate !== "string") {
+    return { streakCount: Math.max(1, safeStreak || 1), lastActiveDate: todayKey };
+  }
+
+  if (lastActiveDate === todayKey) {
+    return { streakCount: Math.max(1, safeStreak), lastActiveDate: todayKey };
+  }
+
+  const prevParts = lastActiveDate.split("-").map(Number);
+  if (prevParts.length !== 3 || prevParts.some((n) => Number.isNaN(n))) {
+    return { streakCount: 1, lastActiveDate: todayKey };
+  }
+
+  const prevUtc = Date.UTC(prevParts[0], prevParts[1] - 1, prevParts[2]);
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((todayUtc - prevUtc) / 86400000);
+
+  if (diffDays === 1) {
+    return { streakCount: Math.max(1, safeStreak) + 1, lastActiveDate: todayKey };
+  }
+  if (diffDays <= 0) {
+    // Clock skew protection: keep existing streak
+    return { streakCount: Math.max(1, safeStreak), lastActiveDate: todayKey };
+  }
+  return { streakCount: 1, lastActiveDate: todayKey };
+}
+
+function readLocalJsonSafe(key) {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export function exportProgressToJson(storageKey, extraState = null) {
   if (typeof window === "undefined") return;
 
   let payload = extraState;
   if (!payload) {
-    const raw = window.localStorage.getItem(storageKey);
-    payload = raw ? JSON.parse(raw) : {};
+    payload = readLocalJsonSafe(storageKey) || {};
   }
+
+  const legacySnapshot =
+    storageKey === LEGACY_STORAGE_KEY
+      ? payload
+      : readLocalJsonSafe(LEGACY_STORAGE_KEY);
+  const v2Snapshot =
+    storageKey === V2_STORAGE_KEY
+      ? payload
+      : readLocalJsonSafe(V2_STORAGE_KEY);
 
   const backupObject = {
     app: "TOEFL 550 Academy",
-    version: "2.0",
+    version: "2.1",
     exportedAt: new Date().toISOString(),
-    data: payload,
+    data: {
+      ...payload,
+      ...(legacySnapshot ? { legacyProgress: legacySnapshot } : {}),
+      ...(v2Snapshot ? { v2Progress: v2Snapshot } : {}),
+    },
   };
 
   const blob = new Blob([JSON.stringify(backupObject, null, 2)], {
@@ -180,7 +248,7 @@ export function exportProgressToJson(storageKey, extraState = null) {
   });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  const dateTag = new Date().toISOString().slice(0, 10);
+  const dateTag = getLocalDateKey();
 
   link.href = url;
   link.download = `toefl-550-backup-${dateTag}.json`;
