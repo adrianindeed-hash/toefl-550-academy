@@ -58,7 +58,10 @@ export const LISTENING_PART_A_BANK = [
     answerIndex: 2,
     keySpeakerIndex: 1,
     paraphraseMap: [
-      { audio: "wasn't as boring as I'd expected", option: "more interesting than he thought" },
+      {
+        audio: "wasn't as boring as I'd expected",
+        option: "more interesting than he thought",
+      },
     ],
     trapNote:
       "Jebakan negatif: 'wasn't as boring' bukan berarti membosankan, melainkan lebih menarik dari dugaan awal.",
@@ -90,7 +93,10 @@ export const LISTENING_PART_A_BANK = [
     answerIndex: 2,
     keySpeakerIndex: 1,
     paraphraseMap: [
-      { audio: "She opened a new checking account (Aktif)", option: "A new checking account was opened (Pasif)" },
+      {
+        audio: "She opened a new checking account (Aktif)",
+        option: "A new checking account was opened (Pasif)",
+      },
     ],
     trapNote:
       "Opsi A, B, dan D menjebak lewat pengulangan bunyi kata 'check/checks/checked'.",
@@ -274,7 +280,10 @@ export const LISTENING_PART_A_BANK = [
     answerIndex: 1,
     keySpeakerIndex: 1,
     paraphraseMap: [
-      { audio: "so you DID finish it! (nada kaget)", option: "assumed he would not finish it on time" },
+      {
+        audio: "so you DID finish it! (nada kaget)",
+        option: "assumed he would not finish it on time",
+      },
     ],
     trapNote:
       "Perhatikan penekanan intonasi pada 'DID'—penekanan auxiliary menandakan dugaan sebelumnya berlawanan dengan fakta.",
@@ -310,7 +319,10 @@ export const LISTENING_PART_A_BANK = [
     answerIndex: 2,
     keySpeakerIndex: 1,
     paraphraseMap: [
-      { audio: "cost an arm and a leg / couldn't afford it", option: "far too expensive" },
+      {
+        audio: "cost an arm and a leg / couldn't afford it",
+        option: "far too expensive",
+      },
     ],
     trapNote:
       "Opsi A adalah jebakan harfiah dari idiom 'an arm and a leg'.",
@@ -346,7 +358,10 @@ export const LISTENING_PART_A_BANK = [
     answerIndex: 2,
     keySpeakerIndex: 1,
     paraphraseMap: [
-      { audio: "Had I known... I would've rescheduled", option: "did not know... so she missed it" },
+      {
+        audio: "Had I known... I would've rescheduled",
+        option: "did not know... so she missed it",
+      },
     ],
     trapNote:
       "Inversi Conditional Tipe 3 ('Had I known' = 'If I had known') selalu bermakna kebalikan di masa lampau.",
