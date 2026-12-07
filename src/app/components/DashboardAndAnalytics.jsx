@@ -102,18 +102,18 @@ export default function DashboardAndAnalytics({
     return (
       <div className="space-y-6">
         {/* Alur "Mulai dari Sini" */}
-        <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg space-y-5">
+        <div className="bg-[#162B4D] text-white rounded-2xl p-6 sm:p-8 border border-[#233E68] shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/25 text-indigo-200 mb-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300 mb-2">
                 <Compass className="w-3.5 h-3.5" />
                 Panduan Mulai dari Sini
               </span>
-              <h2 className="text-2xl font-bold">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
                 3 Langkah Terarah Menuju Skor 550+
               </h2>
             </div>
-            <div className="text-right text-xs text-indigo-200">
+            <div className="text-right text-xs text-slate-300 font-mono tabular-nums space-y-0.5">
               <p>Total Latihan Tercatat: {attemptHistory.length} soal</p>
               <p>Error Log Aktif: {activeErrors.length} soal</p>
             </div>
@@ -121,47 +121,50 @@ export default function DashboardAndAnalytics({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
             <button
+              type="button"
               onClick={() => onNavigate && onNavigate("practice_we")}
-              className="text-left p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition space-y-1.5"
+              className="text-left p-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 transition space-y-1.5"
             >
-              <span className="text-xs font-bold text-indigo-300">
-                STEP 1 · CEK POLA
+              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                Step 1 · Cek Pola
               </span>
-              <p className="font-bold text-base">
+              <p className="font-bold text-base text-white">
                 Drill Written Expression A–D
               </p>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 Latih 4 penyakit utama Structure Part B dengan garis bawah asli
                 ETS.
               </p>
             </button>
 
             <button
+              type="button"
               onClick={() => onNavigate && onNavigate("practice_listening")}
-              className="text-left p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition space-y-1.5"
+              className="text-left p-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 transition space-y-1.5"
             >
-              <span className="text-xs font-bold text-sky-300">
-                STEP 2 · LATIH TELINGA
+              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                Step 2 · Latih Telinga
               </span>
-              <p className="font-bold text-base">
+              <p className="font-bold text-base text-white">
                 Listening Studio (1x Play)
               </p>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 Part A, B, dan C dengan fase Curi Start 6 detik + Peta Parafrase.
               </p>
             </button>
 
             <button
+              type="button"
               onClick={() => onNavigate && onNavigate("review")}
-              className="text-left p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 transition space-y-1.5"
+              className="text-left p-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 transition space-y-1.5"
             >
-              <span className="text-xs font-bold text-emerald-300">
-                STEP 3 · TUTUP KEBOCORAN
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                Step 3 · Tutup Kebocoran
               </span>
-              <p className="font-bold text-base">
-                Cek Skor 310–677 & Error Log
+              <p className="font-bold text-base text-white">
+                Cek Skor 310–677 &amp; Error Log
               </p>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 Pantau kelemahan per sub-topik dan luluskan Error Log (2x benar).
               </p>
             </button>
@@ -169,21 +172,21 @@ export default function DashboardAndAnalytics({
         </div>
 
         {/* Kurikulum Sprint 5 Hari (Crash Course 550+) */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="flex items-center gap-2 text-amber-600 text-xs font-bold uppercase">
+              <div className="flex items-center gap-2 text-amber-700 text-[11px] font-bold uppercase tracking-[0.1em]">
                 <Flame className="w-4 h-4" />
                 Mode Kebut 5 Hari (Crash Course 550+)
               </div>
-              <h3 className="text-xl font-bold text-slate-900">
+              <h3 className="text-xl font-bold tracking-tight text-slate-900 mt-0.5">
                 Strategi Taktis Khusus Pemburu TOEFL ITP
               </h3>
             </div>
             <button
               type="button"
               onClick={() => onNavigate && onNavigate("legacy_modules")}
-              className="text-xs font-semibold text-indigo-600 hover:underline"
+              className="text-xs font-semibold text-[#1B365D] hover:underline"
             >
               Lihat Silabus Lengkap 18 Modul →
             </button>
@@ -193,11 +196,12 @@ export default function DashboardAndAnalytics({
             {SPRINT_5_DAYS.map((item) => (
               <button
                 key={item.day}
+                type="button"
                 onClick={() => setActiveDay(item.day)}
                 className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
                   activeDay === item.day
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-[#1B365D] text-white shadow-2xs"
+                    : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
                 }`}
               >
                 {item.badge}: {item.section}
@@ -205,22 +209,22 @@ export default function DashboardAndAnalytics({
             ))}
           </div>
 
-          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-4">
+          <div className="rounded-xl bg-[#F8F7F4] border border-[#E5E2DA] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-lg font-bold text-slate-900">
                 {sprintDay.badge} — {sprintDay.title}
               </h4>
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800">
+              <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#1B365D]/10 text-[#1B365D]">
                 {sprintDay.targetScoreTip}
               </span>
             </div>
-            <p className="text-sm text-slate-600">{sprintDay.summary}</p>
+            <p className="text-sm text-slate-600 leading-relaxed">{sprintDay.summary}</p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {sprintDay.rules.map((r, i) => (
                 <div
                   key={i}
-                  className="bg-white rounded-2xl p-4 border border-slate-200 space-y-1.5"
+                  className="bg-white rounded-xl p-4 border border-[#E5E2DA] space-y-1.5"
                 >
                   <p className="font-bold text-sm text-slate-900">
                     {r.heading}
@@ -237,9 +241,9 @@ export default function DashboardAndAnalytics({
                 {sprintDay.quickCompare.map((c, i) => (
                   <div
                     key={i}
-                    className="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 space-y-1"
+                    className="bg-amber-50/75 border border-amber-200/90 rounded-xl p-3.5 space-y-1"
                   >
-                    <p className="text-[11px] font-bold uppercase text-amber-800">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
                       {c.label}
                     </p>
                     <p className="text-sm font-semibold text-slate-900">
@@ -253,14 +257,14 @@ export default function DashboardAndAnalytics({
 
             <div className="pt-1">
               <button
+                type="button"
                 onClick={() => {
-                const target = sprintDay.recommendedAction?.targetTab;
-                if (onNavigate && target) {
-                onNavigate(target);
-                }
-              }}
-
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
+                  const target = sprintDay.recommendedAction?.targetTab;
+                  if (onNavigate && target) {
+                    onNavigate(target);
+                  }
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-sm font-semibold transition"
               >
                 {sprintDay.recommendedAction?.label}
                 <ArrowRight className="w-4 h-4" />
@@ -276,28 +280,29 @@ export default function DashboardAndAnalytics({
   return (
     <div className="space-y-6">
       {/* Kalkulator Konversi Skor TOEFL ITP (310–677) */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-1.5 text-indigo-600 text-xs font-bold uppercase">
+            <div className="flex items-center gap-1.5 text-[#1B365D] text-[11px] font-bold uppercase tracking-[0.1em]">
               <Calculator className="w-4 h-4" />
               Kalkulator Konversi Resmi TOEFL ITP (310–677)
             </div>
-            <h3 className="text-xl font-bold text-slate-900">
+            <h3 className="text-xl font-bold tracking-tight text-slate-900 mt-0.5">
               Cek Jarak Skor Menuju Target Kamu
             </h3>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
-            <Target className="w-4 h-4 ml-2 text-indigo-600" />
+          <div className="inline-flex items-center gap-1.5 bg-[#F2F0EA] border border-[#E5E2DA] p-1 rounded-xl text-xs font-bold">
+            <Target className="w-4 h-4 ml-2 text-[#1B365D]" />
             {[500, 550, 600].map((t) => (
               <button
                 key={t}
+                type="button"
                 onClick={() => setTargetScore(t)}
-                className={`px-3 py-1.5 rounded-lg transition ${
+                className={`px-3 py-1.5 rounded-lg font-mono tabular-nums transition ${
                   targetScore === t
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-600"
+                    ? "bg-[#1B365D] text-white"
+                    : "text-slate-700 hover:bg-white/70"
                 }`}
               >
                 Target {t}
@@ -316,7 +321,7 @@ export default function DashboardAndAnalytics({
                 max: 50,
                 scaled: scoreReport.scaled.listening,
                 gap: scoreReport.gaps.listening,
-                color: "accent-blue-600",
+                color: "accent-[#1B365D]",
               },
               {
                 key: "structure",
@@ -324,7 +329,7 @@ export default function DashboardAndAnalytics({
                 max: 40,
                 scaled: scoreReport.scaled.structure,
                 gap: scoreReport.gaps.structure,
-                color: "accent-indigo-600",
+                color: "accent-[#1B365D]",
               },
               {
                 key: "reading",
@@ -332,18 +337,18 @@ export default function DashboardAndAnalytics({
                 max: 50,
                 scaled: scoreReport.scaled.reading,
                 gap: scoreReport.gaps.reading,
-                color: "accent-emerald-600",
+                color: "accent-emerald-700",
               },
             ].map((sec) => (
               <div
                 key={sec.key}
-                className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2"
+                className="p-4 rounded-xl bg-[#F8F7F4] border border-[#E5E2DA] space-y-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   <span className="font-bold text-slate-800">{sec.label}</span>
-                  <span className="font-semibold text-slate-700">
-                    Benar {rawInputs[sec.key]}/{sec.max} → Skor Skala{" "}
-                    <strong className="text-indigo-700">{sec.scaled}</strong>
+                  <span className="font-semibold text-slate-700 font-mono tabular-nums">
+                    Benar {rawInputs[sec.key]}/{sec.max} → Skor{" "}
+                    <strong className="text-[#1B365D]">{sec.scaled}</strong>
                   </span>
                 </div>
                 <input
@@ -361,8 +366,9 @@ export default function DashboardAndAnalytics({
                 />
                 <p className="text-xs text-slate-600">
                   {sec.gap.needMore === 0 ? (
-                    <span className="text-emerald-700 font-semibold">
-                      ✅ Sudah aman di atas patokan target {targetScore}!
+                    <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      Sudah aman di atas patokan target {targetScore}.
                     </span>
                   ) : (
                     <span>
@@ -377,30 +383,33 @@ export default function DashboardAndAnalytics({
           </div>
 
           {/* Kartu Skor Total */}
-          <div className="rounded-3xl bg-slate-900 text-white p-6 flex flex-col justify-between space-y-4">
+          <div className="rounded-2xl bg-[#162B4D] border border-[#233E68] text-white p-6 flex flex-col justify-between space-y-4">
             <div>
-              <p className="text-xs font-bold uppercase text-indigo-300">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
                 Estimasi Skor TOEFL ITP
               </p>
-              <p className="text-5xl font-black tracking-tight mt-2">
+              <p className="text-5xl font-black font-mono tabular-nums tracking-tight mt-2">
                 {scoreReport.totalScore}
               </p>
               <p className="text-xs text-slate-300 mt-1">{scoreReport.cefr}</p>
             </div>
-            <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-xs leading-relaxed">
+            <div className="p-3.5 rounded-xl bg-white/[0.08] border border-white/12 text-xs leading-relaxed">
               {scoreReport.isTargetMet ? (
-                <span className="text-emerald-300 font-semibold">
-                  🎉 Target {targetScore} sudah tercapai! Pertahankan stabilitas
-                  dengan melunasi Error Log.
+                <span className="text-emerald-300 font-semibold inline-flex items-start gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    Target {targetScore} sudah tercapai. Pertahankan stabilitas
+                    dengan melunasi Error Log.
+                  </span>
                 </span>
               ) : (
                 <span>
                   Kurang{" "}
-                  <strong className="text-amber-300">
+                  <strong className="text-amber-300 font-mono tabular-nums">
                     +{scoreReport.pointsNeeded} poin
                   </strong>{" "}
                   lagi untuk menembus target {targetScore}. Fokus dongkrak
-                  section yang gap-nya paling kecil dulu!
+                  section yang gap-nya paling kecil dulu.
                 </span>
               )}
             </div>
@@ -409,16 +418,16 @@ export default function DashboardAndAnalytics({
       </div>
 
       {/* Analitik Kelemahan per Sub-Topik */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-indigo-600" />
-          <h3 className="text-lg font-bold text-slate-900">
+          <BarChart3 className="w-5 h-5 text-[#1B365D]" />
+          <h3 className="text-lg font-bold tracking-tight text-slate-900">
             Analitik Akurasi per Sub-Topik (Terlemah di Atas)
           </h3>
         </div>
 
         {subTopicStats.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center text-sm text-slate-500">
+          <div className="p-6 rounded-xl bg-[#F8F7F4] border border-dashed border-[#D6D1C4] text-center text-sm text-slate-500">
             Belum ada data latihan. Kerjakan beberapa soal di tab{" "}
             <strong>Latihan (Listening Studio / Written Expression)</strong>{" "}
             agar grafik kebocoran skormu muncul otomatis di sini.
@@ -428,21 +437,21 @@ export default function DashboardAndAnalytics({
             {subTopicStats.map((row) => {
               const barColor =
                 row.status === "kuat"
-                  ? "bg-emerald-500"
+                  ? "bg-emerald-600"
                   : row.status === "cukup"
                   ? "bg-amber-500"
-                  : "bg-rose-500";
+                  : "bg-rose-600";
               return (
                 <div key={`${row.section}-${row.topic}`} className="space-y-1">
                   <div className="flex items-center justify-between text-xs sm:text-sm">
                     <span className="font-semibold text-slate-800">
                       [{row.section}] {row.topic}
                     </span>
-                    <span className="font-bold text-slate-700">
+                    <span className="font-bold font-mono tabular-nums text-slate-700">
                       {row.accuracy}% ({row.correct}/{row.total})
                     </span>
                   </div>
-                  <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div className="w-full h-2.5 rounded-full bg-[#EFECE5] overflow-hidden">
                     <div
                       className={`h-full rounded-full ${barColor}`}
                       style={{ width: `${row.accuracy}%` }}
@@ -456,16 +465,16 @@ export default function DashboardAndAnalytics({
       </div>
 
       {/* Error Log dengan Sistem Lulus 2x Benar Berturut-Turut */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="flex items-center gap-1.5 text-rose-600 text-xs font-bold uppercase">
+            <div className="flex items-center gap-1.5 text-rose-700 text-[11px] font-bold uppercase tracking-[0.1em]">
               <ShieldCheck className="w-4 h-4" />
               Error Log · Aturan Lulus 2x Benar Berturut-Turut
             </div>
-            <h3 className="text-lg font-bold text-slate-900">
-              Aktif: {activeErrors.length} soal · Lulus: {masteredErrors.length}{" "}
-              soal
+            <h3 className="text-lg font-bold tracking-tight text-slate-900 mt-0.5">
+              Aktif: <span className="font-mono tabular-nums">{activeErrors.length}</span> soal · Lulus:{" "}
+              <span className="font-mono tabular-nums">{masteredErrors.length}</span> soal
             </h3>
           </div>
           {activeErrors.length > 0 && (
@@ -477,8 +486,8 @@ export default function DashboardAndAnalytics({
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
                 hideErrorAnswers
-                  ? "bg-indigo-50 text-indigo-800 border-indigo-200"
-                  : "bg-slate-100 text-slate-700 border-slate-200"
+                  ? "bg-[#1B365D]/10 text-[#1B365D] border-[#1B365D]/30"
+                  : "bg-[#F2F0EA] text-slate-700 border-[#E5E2DA]"
               }`}
             >
               {hideErrorAnswers ? (
@@ -496,7 +505,7 @@ export default function DashboardAndAnalytics({
         </div>
 
         {activeErrors.length === 0 ? (
-          <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+          <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
             Tidak ada tunggakan Error Log aktif. Soal yang salah saat latihan
             akan otomatis masuk ke sini sampai kamu berhasil menjawabnya benar{" "}
             <strong>2 kali berturut-turut</strong>.
@@ -508,13 +517,13 @@ export default function DashboardAndAnalytics({
               return (
                 <div
                   key={errItem.id}
-                  className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2.5"
+                  className="p-4 rounded-xl border border-[#E5E2DA] bg-[#F8F7F4] space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-indigo-700">
+                    <span className="text-xs font-bold text-[#1B365D]">
                       {errItem.section} · {errItem.topic}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold font-mono tabular-nums bg-amber-100 text-amber-800">
                       Progres Lulus: {errItem.consecutiveCorrect || 0} / 2 benar
                     </span>
                   </div>
@@ -533,10 +542,10 @@ export default function DashboardAndAnalytics({
                       onClick={() =>
                         setRevealedErrorIds((prev) => ({ ...prev, [errItem.id]: true }))
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#1B365D]/5 text-[#1B365D] border border-[#E5E2DA] text-xs font-bold"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      <span>Coba Jawab Dulu → Buka Kunci & Pembahasan</span>
+                      <span>Coba Jawab Dulu → Buka Kunci &amp; Pembahasan</span>
                     </button>
                   )}
 
@@ -552,7 +561,7 @@ export default function DashboardAndAnalytics({
                           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          Sudah Paham & Benar (+1 Streak)
+                          Sudah Paham &amp; Benar (+1 Streak)
                         </button>
                         <button
                           type="button"
@@ -572,7 +581,7 @@ export default function DashboardAndAnalytics({
                             `Bedah soal ${errItem.section} (${errItem.topic}) ini dong: "${errItem.prompt}". Kenapa jawabannya "${errItem.correctAnswer}" dan apa jebakan utamanya?`
                           )
                         }
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-semibold"
                       >
                         <Sparkles className="w-3.5 h-3.5" />
                         Bedah Bareng Lecturer AI
@@ -587,17 +596,17 @@ export default function DashboardAndAnalytics({
       </div>
 
       {/* Export / Import Progres 1 Klik */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <h3 className="text-base font-bold text-slate-900">
-            Backup & Pindah Perangkat (Export / Import JSON)
+            Backup &amp; Pindah Perangkat (Export / Import JSON)
           </h3>
           <p className="text-xs text-slate-600">
-            Simpan riwayat latihan & Error Log ke file `.json` agar aman saat
+            Simpan riwayat latihan &amp; Error Log ke file `.json` agar aman saat
             pindah dari laptop ke HP.
           </p>
           {backupNotice && (
-            <p className="text-xs font-semibold text-indigo-700 flex items-center gap-1 pt-1">
+            <p className="text-xs font-semibold text-[#1B365D] flex items-center gap-1 pt-1">
               <AlertCircle className="w-3.5 h-3.5" />
               {backupNotice}
             </p>
@@ -606,15 +615,17 @@ export default function DashboardAndAnalytics({
 
         <div className="flex items-center gap-2.5">
           <button
+            type="button"
             onClick={handleExport}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#162B4D] hover:bg-[#142947] text-white text-xs font-semibold"
           >
             <Download className="w-4 h-4" />
             Export .JSON
           </button>
           <button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F2F0EA] hover:bg-[#E8E4DA] text-[#1B365D] border border-[#E5E2DA] text-xs font-semibold"
           >
             <Upload className="w-4 h-4" />
             Import .JSON

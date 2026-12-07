@@ -373,17 +373,17 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
   // Layar awal Cek Volume & Headphone
   if (!audioChecked) {
     return (
-      <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl">
+      <div className="bg-[#162B4D] text-white rounded-2xl p-6 sm:p-8 border border-[#233E68] shadow-sm">
         <div className="max-w-xl mx-auto text-center space-y-5">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-300">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-amber-300">
             <Headphones className="w-8 h-8" />
           </div>
           <div className="space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
               TOEFL ITP Listening Studio
             </span>
-            <h2 className="text-2xl font-bold">
-              Cek Volume & Headphone Sebelum Mulai
+            <h2 className="text-2xl font-bold tracking-tight">
+              Cek Volume &amp; Headphone Sebelum Mulai
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
               Klik tombol di bawah untuk mengetes suara Narrator Amerika sekaligus
@@ -393,16 +393,18 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
           </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <button
+              type="button"
               onClick={handleAudioCheck}
               disabled={checkingAudio}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold transition disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold transition disabled:opacity-60"
             >
               <Volume2 className="w-5 h-5" />
               {checkingAudio ? "Memutar Tes Audio..." : "Tes Suara & Masuk Studio"}
             </button>
             <button
+              type="button"
               onClick={() => setAudioChecked(true)}
-              className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition"
+              className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium transition"
             >
               Lewati Cek Audio
             </button>
@@ -415,9 +417,10 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
   return (
     <div className="space-y-5">
       {/* Header Kontrol Part & Mode */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => {
               stopAllAudio();
               setPartTab("partA");
@@ -425,13 +428,14 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
             }}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
               partTab === "partA"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-[#1B365D] text-white shadow-2xs"
+                : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
             }`}
           >
             Part A (Short Dialogues)
           </button>
           <button
+            type="button"
             onClick={() => {
               stopAllAudio();
               setPartTab("partBC");
@@ -439,17 +443,18 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
             }}
             className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
               partTab === "partBC"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-[#1B365D] text-white shadow-2xs"
+                : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
             }`}
           >
-            Part B & C (Long Talk + 3–4 Soal)
+            Part B &amp; C (Long Talk + 3–4 Soal)
           </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+          <div className="inline-flex rounded-xl bg-[#F2F0EA] p-1 text-xs font-semibold">
             <button
+              type="button"
               onClick={() => {
                 stopAllAudio();
                 setMode("lab");
@@ -457,13 +462,14 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
               }}
               className={`px-3 py-1.5 rounded-lg transition ${
                 mode === "lab"
-                  ? "bg-white text-blue-700 shadow-sm"
+                  ? "bg-white text-[#1B365D] shadow-2xs"
                   : "text-slate-600"
               }`}
             >
               Mode Lab
             </button>
             <button
+              type="button"
               onClick={() => {
                 stopAllAudio();
                 setMode("exam");
@@ -471,7 +477,7 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
               }}
               className={`px-3 py-1.5 rounded-lg transition ${
                 mode === "exam"
-                  ? "bg-rose-600 text-white shadow-sm"
+                  ? "bg-rose-600 text-white shadow-2xs"
                   : "text-slate-600"
               }`}
             >
@@ -480,14 +486,15 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
           </div>
 
           {mode === "lab" && (
-            <div className="inline-flex items-center gap-1 bg-slate-100 rounded-xl p-1 text-xs font-semibold">
+            <div className="inline-flex items-center gap-1 bg-[#F2F0EA] rounded-xl p-1 text-xs font-semibold font-mono tabular-nums">
               {[0.85, 1.0, 1.15].map((r) => (
                 <button
                   key={r}
+                  type="button"
                   onClick={() => setPlaybackRate(r)}
                   className={`px-2.5 py-1 rounded-lg transition ${
                     playbackRate === r
-                      ? "bg-blue-600 text-white"
+                      ? "bg-[#1B365D] text-white"
                       : "text-slate-600 hover:bg-white"
                   }`}
                 >
@@ -512,13 +519,13 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
 
       {/* ==================== PART A ==================== */}
       {partTab === "partA" && (
-        <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+              <span className="px-3 py-1 rounded-full text-xs font-bold font-mono tabular-nums bg-[#1B365D]/10 text-[#1B365D]">
                 Soal {partAIdx + 1} / {LISTENING_PART_A_BANK.length}
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F2F0EA] text-slate-700">
                 {currentA.level}
               </span>
               {selectedA !== null && (
@@ -530,10 +537,10 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
 
             {timerSec !== null && (
               <div
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-mono tabular-nums ${
                   timerSec <= 4
                     ? "bg-rose-100 text-rose-700 animate-pulse"
-                    : "bg-blue-50 text-blue-700"
+                    : "bg-[#1B365D]/10 text-[#1B365D]"
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
@@ -543,11 +550,11 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
           </div>
 
           {/* Panel Pemutar Audio Part A */}
-          <div className="rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="rounded-xl bg-[#162B4D] border border-[#233E68] text-white p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div
                 className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                  isPlaying ? "bg-blue-500 animate-pulse" : "bg-slate-800"
+                  isPlaying ? "bg-amber-400 text-slate-950 animate-pulse" : "bg-white/10 text-amber-300"
                 }`}
               >
                 <Volume2 className="w-6 h-6" />
@@ -560,7 +567,7 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
                     ? "Audio selesai (Mode Ujian: terkunci 1x putar)"
                     : "Klik Putar Audio untuk mendengarkan percakapan & pertanyaan"}
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-300">
                   {mode === "exam"
                     ? "Mode Ujian ETS: 1x Putar → Timer 12 detik otomatis"
                     : `Mode Lab: Kecepatan ${playbackRate}x · Bebas ulang & buka transkrip`}
@@ -569,9 +576,10 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
             </div>
 
             <button
+              type="button"
               onClick={handlePlayPartA}
               disabled={isPlaying || (mode === "exam" && hasPlayedOnce)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold text-sm transition disabled:opacity-45"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition disabled:opacity-45"
             >
               {hasPlayedOnce && mode === "lab" ? (
                 <RotateCcw className="w-4 h-4" />
@@ -742,6 +750,7 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
             {LISTENING_PART_BC_BANK.map((set, idx) => (
               <button
                 key={set.id}
+                type="button"
                 onClick={() => {
                   stopAllAudio();
                   setSetIdx(idx);
@@ -749,15 +758,15 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
                   setAnswersBC({});
                   setQIdxBC(0);
                 }}
-                className={`p-3.5 rounded-2xl border text-left transition ${
+                className={`p-3.5 rounded-xl border text-left transition ${
                   setIdx === idx
-                    ? "bg-blue-50 border-blue-500 ring-1 ring-blue-400"
-                    : "bg-white border-slate-200 hover:border-blue-300"
+                    ? "bg-[#1B365D]/5 border-[#1B365D] ring-1 ring-[#1B365D]/30"
+                    : "bg-white border-[#E5E2DA] hover:border-[#1B365D]/50"
                 }`}
               >
                 <div className="flex items-center justify-between text-[11px] font-bold mb-1">
-                  <span className="text-blue-700">{set.part}</span>
-                  <span className="text-slate-500">{set.questions.length} Soal</span>
+                  <span className="text-[#1B365D]">{set.part}</span>
+                  <span className="text-slate-500 font-mono tabular-nums">{set.questions.length} Soal</span>
                 </div>
                 <p className="text-sm font-semibold text-slate-800 line-clamp-1">
                   {set.title}
@@ -766,21 +775,22 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
             ))}
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-bold text-blue-600 uppercase">
+                <span className="text-[11px] font-bold text-[#1B365D] uppercase tracking-[0.1em]">
                   {currentSet.part} · {currentSet.category} · {currentSet.level}
                 </span>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-slate-900 mt-0.5">
                   {currentSet.title}
                 </h3>
               </div>
 
               <button
+                type="button"
                 onClick={handleStartPartBC}
                 disabled={bcPhase === "curistart" || bcPhase === "talk"}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-sm font-semibold transition disabled:opacity-50"
               >
                 <Play className="w-4 h-4" />
                 {bcPhase === "idle"
@@ -791,30 +801,30 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
 
             {/* Banner Status Fase Curi Start / Audio Berputar */}
             {bcPhase === "curistart" && (
-              <div className="rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 flex items-center justify-between gap-3">
+              <div className="rounded-xl bg-amber-50 border border-amber-300 p-4 flex items-center justify-between gap-3">
                 <div>
-                  <p className="font-bold text-amber-900 text-sm">
-                    ⚡ FASE CURI START: Pindai pilihan jawaban di bawah!
+                  <p className="font-bold text-amber-950 text-sm">
+                    FASE CURI START: Pindai pilihan jawaban di bawah
                   </p>
                   <p className="text-xs text-amber-800">
                     Tangkap kata kunci opsi sebelum audio {currentSet.part} otomatis
                     mulai.
                   </p>
                 </div>
-                <span className="w-11 h-11 rounded-xl bg-amber-500 text-white font-black text-lg flex items-center justify-center shrink-0">
+                <span className="w-11 h-11 rounded-xl bg-amber-500 text-white font-black font-mono tabular-nums text-lg flex items-center justify-center shrink-0">
                   {curiStartSec}
                 </span>
               </div>
             )}
 
             {bcPhase === "talk" && (
-              <div className="rounded-2xl bg-slate-900 text-white p-4 flex items-center gap-3">
-                <Volume2 className="w-6 h-6 text-blue-400 animate-pulse shrink-0" />
+              <div className="rounded-xl bg-[#162B4D] border border-[#233E68] text-white p-4 flex items-center gap-3">
+                <Volume2 className="w-6 h-6 text-amber-300 animate-pulse shrink-0" />
                 <div>
                   <p className="font-semibold text-sm">
                     Audio {currentSet.part} sedang diputar...
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-300">
                     Dengarkan gagasan utama, masalah, dan detail penting. Setelah
                     selesai, Narrator akan membacakan {currentSet.questions.length}{" "}
                     pertanyaan berurutan.
@@ -832,26 +842,27 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
                 return (
                   <div
                     key={q.id}
-                    className={`rounded-2xl border p-4 space-y-3 transition ${
+                    className={`rounded-xl border p-4 space-y-3 transition ${
                       isActiveQ
-                        ? "border-blue-500 bg-blue-50/30 ring-1 ring-blue-300"
-                        : "border-slate-200 bg-slate-50/40"
+                        ? "border-[#1B365D] bg-[#1B365D]/[0.04] ring-1 ring-[#1B365D]/30"
+                        : "border-[#E5E2DA] bg-[#FAF9F5]"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-blue-700">
+                      <span className="text-xs font-bold text-[#1B365D]">
                         Pertanyaan {idx + 1} · {q.topic}
                       </span>
                       <div className="flex items-center gap-2">
                         {isActiveQ && timerSec !== null && (
-                          <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                          <span className="text-xs font-bold font-mono tabular-nums px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700">
                             {timerSec} dtk
                           </span>
                         )}
                         {(mode === "lab" || bcPhase === "question" || bcPhase === "done") && (
                           <button
+                            type="button"
                             onClick={() => playPartBCQuestion(idx)}
-                            className="text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+                            className="text-xs font-semibold text-[#1B365D] hover:underline inline-flex items-center gap-1"
                           >
                             <Volume2 className="w-3.5 h-3.5" />
                             Putar Pertanyaan {idx + 1}
