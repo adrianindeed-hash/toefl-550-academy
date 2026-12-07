@@ -1,28 +1,27 @@
-// Tabel konversi resmi pendekatan TOEFL ITP (Raw Score -> Scaled Score)
 const LISTENING_SCALE = [
-  31, 31, 31, 31, 31, 31, 32, 32, 33, 33, // 0 - 9
-  35, 36, 37, 38, 39, 41, 41, 42, 43, 44, // 10 - 19
-  45, 45, 46, 47, 47, 48, 48, 49, 49, 50, // 20 - 29
-  51, 51, 52, 52, 53, 54, 54, 55, 56, 57, // 30 - 39
-  57, 58, 59, 60, 61, 62, 63, 65, 66, 67, // 40 - 49
-  68, // 50
+  31, 31, 31, 31, 31, 31, 32, 32, 33, 33,
+  35, 36, 37, 38, 39, 41, 41, 42, 43, 44,
+  45, 45, 46, 47, 47, 48, 48, 49, 49, 50,
+  51, 51, 52, 52, 53, 54, 54, 55, 56, 57,
+  57, 58, 59, 60, 61, 62, 63, 65, 66, 67,
+  68,
 ];
 
 const STRUCTURE_SCALE = [
-  31, 31, 31, 31, 31, 31, 31, 31, 32, 33, // 0 - 9
-  35, 36, 37, 38, 39, 40, 41, 42, 43, 43, // 10 - 19
-  44, 45, 46, 47, 48, 49, 50, 51, 52, 53, // 20 - 29
-  54, 55, 56, 57, 58, 60, 61, 63, 65, 67, // 30 - 39
-  68, // 40
+  31, 31, 31, 31, 31, 31, 31, 31, 32, 33,
+  35, 36, 37, 38, 39, 40, 41, 42, 43, 43,
+  44, 45, 46, 47, 48, 49, 50, 51, 52, 53,
+  54, 55, 56, 57, 58, 60, 61, 63, 65, 67,
+  68,
 ];
 
 const READING_SCALE = [
-  31, 31, 31, 31, 31, 31, 31, 31, 31, 31, // 0 - 9
-  31, 32, 33, 34, 35, 36, 37, 38, 39, 40, // 10 - 19
-  40, 41, 42, 43, 43, 44, 45, 46, 46, 47, // 20 - 29
-  48, 48, 49, 50, 51, 52, 52, 53, 54, 55, // 30 - 39
-  55, 56, 57, 58, 59, 60, 61, 63, 65, 66, // 40 - 49
-  67, // 50
+  31, 31, 31, 31, 31, 31, 31, 31, 31, 31,
+  31, 32, 33, 34, 35, 36, 37, 38, 39, 40,
+  40, 41, 42, 43, 43, 44, 45, 46, 46, 47,
+  48, 48, 49, 50, 51, 52, 52, 53, 54, 55,
+  55, 56, 57, 58, 59, 60, 61, 63, 65, 66,
+  67,
 ];
 
 const clamp = (val, min, max) => Math.max(min, Math.min(max, Math.round(val)));
@@ -92,10 +91,6 @@ export function calculateToeflScore({
   };
 }
 
-/**
- * Analitik kelemahan per sub-topik
- * attemptHistory: Array<{ id, section, topic, isCorrect, timestamp }>
- */
 export function analyzeSubTopics(attemptHistory = []) {
   const map = {};
 
@@ -125,10 +120,6 @@ export function analyzeSubTopics(attemptHistory = []) {
     .sort((a, b) => a.accuracy - b.accuracy || b.total - a.total);
 }
 
-/**
- * Sistem Error Log dengan syarat "Lulus" = 2x benar berturut-turut
- * errorLog: Record<questionId, { id, section, topic, prompt, correctAnswer, explanation, wrongCount, consecutiveCorrect, status, updatedAt }>
- */
 export function updateErrorLogMastery(
   currentLog = {},
   questionMeta,
@@ -155,7 +146,6 @@ export function updateErrorLogMastery(
     return nextLog;
   }
 
-  // Jika benar dan soal ini memang tercatat di Error Log
   if (existing) {
     const nextStreak = (existing.consecutiveCorrect || 0) + 1;
     nextLog[id] = {
@@ -169,9 +159,6 @@ export function updateErrorLogMastery(
   return nextLog;
 }
 
-/**
- * Export seluruh progres localStorage ke file .json (1 klik)
- */
 export function exportProgressToJson(storageKey, extraState = null) {
   if (typeof window === "undefined") return;
 
@@ -203,9 +190,6 @@ export function exportProgressToJson(storageKey, extraState = null) {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Import file .json untuk memulihkan progres lintas perangkat
- */
 export function parseImportedProgress(file) {
   return new Promise((resolve, reject) => {
     if (!file) {
@@ -226,7 +210,8 @@ export function parseImportedProgress(file) {
         reject(new Error("Gagal membaca file JSON: " + err.message));
       }
     };
-    reader.onerror = () => reject(new Error("Gagal membaca file dari perangkat."));
+    reader.onerror = () =>
+      reject(new Error("Gagal membaca file dari perangkat."));
     reader.readAsText(file);
   });
 }
