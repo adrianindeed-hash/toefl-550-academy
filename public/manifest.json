@@ -1,11 +1,11 @@
 {
   "name": "TOEFL 550 Academy",
   "short_name": "TOEFL 550",
-  "description": "Platform belajar TOEFL ITP target skor 550+ lengkap dengan 18 modul, Listening Studio MP3, Written Expression, Sprint 5 Hari, dan AI Tutor.",
+  "description": "Platform belajar TOEFL ITP target skor 550+ lengkap dengan 18 modul, Listening Studio MP3, Written Expression, Sprint 5 Hari, dan Lecturer TOEFL AI.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#4f46e5",
+  "background_color": "#F8F7F4",
+  "theme_color": "#1B365D",
   "orientation": "portrait-primary",
   "icons": [
     {

@@ -177,22 +177,19 @@ export default function UnifiedAcademyPage() {
     }
   };
 
+  const handleOpenLecturerWithPrompt = useCallback((promptText) => {
+    setPendingTutorPrompt(promptText);
+    setDrawerOpen(true);
+  }, []);
+
   const activeErrorCount = Object.values(errorLog).filter(
     (e) => e.status !== "mastered"
   ).length;
 
-  const isShowingLegacy =
-    (mainTab === "learn" && learnSub === "modules") ||
-    (mainTab === "practice" && practiceSub === "full");
-
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#F8F7F4] text-slate-900">
       {/* Header Utama 1 Web — 4 Tab Inti */}
-      <header
-        className={`${
-          isShowingLegacy ? "relative" : "sticky top-0"
-        } z-40 bg-white/95 backdrop-blur border-b border-slate-200`}
-      >
+      <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur border-b border-[#E5E2DA] print:hidden">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
@@ -203,8 +200,8 @@ export default function UnifiedAcademyPage() {
               }}
               className="text-left focus:outline-none"
             >
-              <h1 className="font-black text-base sm:text-lg tracking-tight text-slate-900">
-                TOEFL 550 <span className="text-indigo-600">Academy</span>
+              <h1 className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">
+                TOEFL 550 <span className="text-[#1B365D]">Academy</span>
               </h1>
               <p className="text-[11px] text-slate-500 hidden sm:block">
                 18 Modul · Listening Studio ETS · Written Expression · Skor 310–677
@@ -212,15 +209,15 @@ export default function UnifiedAcademyPage() {
             </button>
             <span
               title="Daily Streak belajar berturut-turut"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/90 text-amber-900 text-xs font-bold font-mono tabular-nums"
             >
-              <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
+              <Flame className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
               <span>{dailyStreak}d</span>
             </span>
           </div>
 
           {/* 4 Tab Inti */}
-          <nav className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl overflow-x-auto max-w-full">
+          <nav className="flex items-center gap-1 bg-[#EFECE5] border border-[#E5E2DA] p-1 rounded-2xl overflow-x-auto max-w-full">
             {[
               { id: "learn", label: "Belajar", icon: BookOpen },
               { id: "practice", label: "Latihan", icon: Headphones },
@@ -232,17 +229,18 @@ export default function UnifiedAcademyPage() {
                     : "Review",
                 icon: BarChart3,
               },
-              { id: "tutor", label: "AI Tutor", icon: Bot },
+              { id: "tutor", label: "Lecturer AI", icon: Bot },
             ].map((tab) => {
               const Icon = tab.icon;
               const active = mainTab === tab.id;
               return (
                 <button
                   key={tab.id}
+                  type="button"
                   onClick={() => setMainTab(tab.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
                     active
-                      ? "bg-white text-indigo-700 shadow-sm"
+                      ? "bg-white text-[#1B365D] shadow-2xs border border-[#E5E2DA]"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -258,28 +256,30 @@ export default function UnifiedAcademyPage() {
       {/* ==================== TAB 1: BELAJAR ==================== */}
       {mainTab === "learn" && (
         <div>
-          <div className="max-w-6xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center gap-2">
+          <div className="max-w-6xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center gap-2 print:hidden">
             <button
+              type="button"
               onClick={() => setLearnSub("sprint")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
                 learnSub === "sprint"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "bg-white border border-slate-200 text-slate-700 hover:border-indigo-300"
+                  ? "bg-[#1B365D] text-white shadow-2xs"
+                  : "bg-white border border-[#E5E2DA] text-slate-700 hover:border-[#1B365D]/40"
               }`}
             >
               <Flame className="w-4 h-4" />
-              Mulai dari Sini & Sprint 5 Hari
+              Mulai dari Sini &amp; Sprint 5 Hari
             </button>
             <button
+              type="button"
               onClick={() => setLearnSub("modules")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
                 learnSub === "modules"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "bg-white border border-slate-200 text-slate-700 hover:border-indigo-300"
+                  ? "bg-[#1B365D] text-white shadow-2xs"
+                  : "bg-white border border-[#E5E2DA] text-slate-700 hover:border-[#1B365D]/40"
               }`}
             >
               <Layers className="w-4 h-4" />
-              18 Modul Lengkap, Coret-Sorot, Game & Sertifikat
+              18 Modul Lengkap, Coret-Sorot, Game &amp; Sertifikat
             </button>
           </div>
 
@@ -294,8 +294,13 @@ export default function UnifiedAcademyPage() {
               />
             </main>
           ) : (
-            <div className="border-t border-slate-200 mt-2">
-              <LegacyAcademy />
+            <div className="border-t border-[#E5E2DA] mt-2">
+              <LegacyAcademy
+                key="legacy-modules"
+                embedded
+                initialMode="curriculum"
+                onAskLecturer={handleOpenLecturerWithPrompt}
+              />
             </div>
           )}
         </div>
@@ -304,39 +309,42 @@ export default function UnifiedAcademyPage() {
       {/* ==================== TAB 2: LATIHAN ==================== */}
       {mainTab === "practice" && (
         <div>
-          <div className="max-w-6xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center gap-2">
+          <div className="max-w-6xl mx-auto px-4 pt-5 pb-3 flex flex-wrap items-center gap-2 print:hidden">
             <button
+              type="button"
               onClick={() => setPracticeSub("listening")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
                 practiceSub === "listening"
-                  ? "bg-blue-600 text-white shadow-sm"
-                  : "bg-white border border-slate-200 text-slate-700 hover:border-blue-300"
+                  ? "bg-[#1B365D] text-white shadow-2xs"
+                  : "bg-white border border-[#E5E2DA] text-slate-700 hover:border-[#1B365D]/40"
               }`}
             >
               <Headphones className="w-4 h-4" />
-              Listening Studio (Part A, B & C)
+              Listening Studio (Part A, B &amp; C)
             </button>
             <button
+              type="button"
               onClick={() => setPracticeSub("we")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
                 practiceSub === "we"
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "bg-white border border-slate-200 text-slate-700 hover:border-indigo-300"
+                  ? "bg-[#1B365D] text-white shadow-2xs"
+                  : "bg-white border border-[#E5E2DA] text-slate-700 hover:border-[#1B365D]/40"
               }`}
             >
               <PenTool className="w-4 h-4" />
               Written Expression (Garis Bawah A–D)
             </button>
             <button
+              type="button"
               onClick={() => setPracticeSub("full")}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-sm font-bold transition ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
                 practiceSub === "full"
-                  ? "bg-emerald-600 text-white shadow-sm"
-                  : "bg-white border border-slate-200 text-slate-700 hover:border-emerald-300"
+                  ? "bg-[#1B365D] text-white shadow-2xs"
+                  : "bg-white border border-[#E5E2DA] text-slate-700 hover:border-[#1B365D]/40"
               }`}
             >
               <FileText className="w-4 h-4" />
-              Split-Screen Reading, Diagnostic & Simulasi 140 Soal
+              Split-Screen Reading, Diagnostic &amp; Simulasi 140 Soal
             </button>
           </div>
 
@@ -353,8 +361,13 @@ export default function UnifiedAcademyPage() {
           )}
 
           {practiceSub === "full" && (
-            <div className="border-t border-slate-200 mt-2">
-              <LegacyAcademy />
+            <div className="border-t border-[#E5E2DA] mt-2">
+              <LegacyAcademy
+                key="legacy-exam"
+                embedded
+                initialMode="exam"
+                onAskLecturer={handleOpenLecturerWithPrompt}
+              />
             </div>
           )}
         </div>
@@ -370,16 +383,13 @@ export default function UnifiedAcademyPage() {
             onReviewErrorItem={handleReviewErrorItem}
             onNavigate={handleNavigate}
             onImportFullData={handleImportFullData}
-            onAskLecturer={(promptText) => {
-              setPendingTutorPrompt(promptText);
-              setDrawerOpen(true);
-            }}
+            onAskLecturer={handleOpenLecturerWithPrompt}
             storageKey={STORAGE_KEY}
           />
         </main>
       )}
 
-      {/* ==================== TAB 4: AI TUTOR ==================== */}
+      {/* ==================== TAB 4: LECTURER AI ==================== */}
       {mainTab === "tutor" && (
         <main className="max-w-5xl mx-auto px-4 py-6 pb-10">
           <AiTutorPanel
@@ -396,7 +406,7 @@ export default function UnifiedAcademyPage() {
           type="button"
           onClick={() => setDrawerOpen(true)}
           aria-label={`Buka chat ${LECTURER_NAME}`}
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-900/25 text-xs sm:text-sm font-extrabold transition-transform active:scale-95"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#1B365D] hover:bg-[#142947] text-white shadow-lg shadow-slate-900/20 text-xs sm:text-sm font-bold transition-transform active:scale-95 print:hidden"
         >
           <MessageSquare className="w-4 h-4" />
           <span>Tanya {LECTURER_NAME}</span>
@@ -405,7 +415,7 @@ export default function UnifiedAcademyPage() {
 
       {mainTab !== "tutor" && drawerOpen && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center sm:justify-end sm:p-5"
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center sm:justify-end sm:p-5 print:hidden"
           onClick={() => setDrawerOpen(false)}
         >
           <div

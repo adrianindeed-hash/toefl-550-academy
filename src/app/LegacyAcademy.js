@@ -682,14 +682,18 @@ function CertificateModal({ isOpen, onClose, studentName, onChangeName, score })
 // ============================================================================
 // 6. MAIN APPLICATION COMPONENT
 // ============================================================================
-export default function App() {
+export default function LegacyAcademy({
+  embedded = false,
+  initialMode = "curriculum",
+  onAskLecturer = null
+}) {
   const totalModulesCount = CURRICULUM.length;
 
   // Hydration-safe flag
   const [isHydrated, setIsHydrated] = useState(false);
 
   // Navigation Modes: curriculum | diagnostic | arena | exam | listening | vault
-  const [appMode, setAppMode] = useState("curriculum");
+  const [appMode, setAppMode] = useState(initialMode);
 
   // Curriculum State
   const [selectedLevel, setSelectedLevel] = useState("Basic");
@@ -729,6 +733,7 @@ export default function App() {
   const [showVoiceSettings, setShowVoiceSettings] = useState(false);
   const [showDosenPanel, setShowDosenPanel] = useState(true);
   const [backupNotice, setBackupNotice] = useState("");
+  const showRightLecturerPanel = !embedded && showDosenPanel;
 
   // AI Voice & Avatar State
   const [avatarState, setAvatarState] = useState("idle");
@@ -1413,6 +1418,12 @@ export default function App() {
       activeQuestion.optionAnalysis?.[wrongKey] ||
       `Opsi ${wrongKey} belum cocok dengan struktur kalimat di soal ini.`;
     const promptMsg = `Kenapa bukan opsi ${wrongKey}?`;
+    if (embedded && onAskLecturer) {
+      onAskLecturer(
+        `Untuk soal "${activeQuestion.prompt}" (kunci ${activeQuestion.correctKey}), kenapa opsi ${wrongKey} salah? Jelaskan inti aturannya dong (catatan singkat: ${specificReason}).`
+      );
+      return;
+    }
     setShowDosenPanel(true);
     setChatMessages((prev) => [
       ...prev,
@@ -1601,7 +1612,11 @@ export default function App() {
   // 7. RENDER
   // ==========================================================================
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans antialiased overflow-x-hidden">
+    <div
+      className={`${
+        embedded ? "" : "min-h-screen "
+      }bg-[#F8F7F4] text-slate-900 flex flex-col font-sans antialiased overflow-x-hidden`}
+    >
       <PwaInstallModal
         isOpen={showPwaModal}
         onClose={() => setShowPwaModal(false)}
@@ -1617,133 +1632,216 @@ export default function App() {
         score={estimatedScore}
       />
 
-      {/* TOP HEADER */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 border border-slate-200 shrink-0"
-              aria-label="Buka Daftar Silabus"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+      {!embedded ? (
+        /* STANDALONE TOP HEADER */
+        <header className="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur border-b border-[#E5E2DA] shadow-2xs print:hidden">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-[#F2F0EA] border border-[#E5E2DA] shrink-0"
+                aria-label="Buka Daftar Silabus"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
 
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1E3A8A] flex items-center justify-center text-white shadow-sm shrink-0">
-              <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" />
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 truncate">
-                  TOEFL 550 Academy
-                </h1>
-                <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                  Target 550+
-                </span>
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1B365D] flex items-center justify-center text-white shadow-xs shrink-0">
+                <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6 text-amber-300" />
               </div>
-              <p className="text-[11px] text-slate-500 hidden sm:block truncate">
-                Silabus Lengkap {totalModulesCount} Modul • Real TOEFL ITP (140 Soal) • {totalQuestionsCount}+ Bank Soal
-              </p>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <h1 className="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 truncate">
+                    TOEFL 550 Academy
+                  </h1>
+                  <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                    Target 550+
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-500 hidden sm:block truncate">
+                  Silabus Lengkap {totalModulesCount} Modul • Real TOEFL ITP (140 Soal) • {totalQuestionsCount}+ Bank Soal
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowDosenPanel((p) => !p)}
+                className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#F2F0EA] hover:bg-[#E8E4DA] text-slate-700 border border-[#E5E2DA] text-xs font-bold"
+                title={showDosenPanel ? `Mode Fokus Baca (Tutup ${LECTURER_NAME})` : `Tampilkan Panel ${LECTURER_NAME}`}
+              >
+                {showDosenPanel ? <PanelRightClose className="w-3.5 h-3.5" /> : <PanelRightOpen className="w-3.5 h-3.5" />}
+                <span>{showDosenPanel ? "Fokus Baca" : LECTURER_NAME}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowPwaModal(true)}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#1B365D]/5 hover:bg-[#1B365D]/10 text-[#1B365D] border border-[#1B365D]/20 text-xs font-extrabold"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Install App</span>
+              </button>
+
+              <div className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-extrabold font-mono tabular-nums">
+                <Flame className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
+                <span>{streakCount}d</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowCertModal(true)}
+                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-extrabold font-mono tabular-nums transition-all ${
+                  estimatedScore >= 550
+                    ? "bg-emerald-600 text-white border-emerald-700 shadow-xs"
+                    : "bg-amber-50 text-slate-900 border-amber-200 hover:bg-amber-100"
+                }`}
+              >
+                <Award className={`w-4 h-4 ${estimatedScore >= 550 ? "text-amber-300" : "text-amber-600"}`} />
+                <span>Est: {estimatedScore}/550+</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowDosenPanel((p) => !p)}
-              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold"
-              title={showDosenPanel ? `Mode Fokus Baca (Tutup ${LECTURER_NAME})` : `Tampilkan Panel ${LECTURER_NAME}`}
-            >
-              {showDosenPanel ? <PanelRightClose className="w-3.5 h-3.5" /> : <PanelRightOpen className="w-3.5 h-3.5" />}
-              <span>{showDosenPanel ? "Fokus Baca" : LECTURER_NAME}</span>
-            </button>
+          {/* PRIMARY FEATURE NAVIGATION BAR */}
+          <div className="bg-[#EFECE5] border-t border-[#E5E2DA] px-3 sm:px-6 py-2">
+            <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+              <nav className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 w-full sm:w-auto">
+                {[
+                  { id: "curriculum", label: `Silabus ${totalModulesCount} Modul`, icon: BookOpen },
+                  { id: "diagnostic", label: "Diagnostic Test", icon: Target },
+                  { id: "exam", label: "Simulasi TOEFL ITP (Real)", icon: Timer },
+                  { id: "listening", label: "Lab Listening", icon: Headphones },
+                  { id: "arena", label: "Arena Game", icon: Gamepad2 },
+                  { id: "vault", label: "Error Log, Rumus & AWL", icon: Bookmark }
+                ].map((nav) => {
+                  const IconComp = nav.icon;
+                  const active = appMode === nav.id;
+                  return (
+                    <button
+                      key={nav.id}
+                      type="button"
+                      onClick={() => {
+                        stopSpeaking();
+                        setAppMode(nav.id);
+                      }}
+                      className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+                        active
+                          ? "bg-[#1B365D] text-white shadow-2xs"
+                          : "bg-white text-slate-700 border border-[#E5E2DA] hover:border-[#1B365D]/40"
+                      }`}
+                    >
+                      <IconComp className="w-3.5 h-3.5" />
+                      <span>{nav.label}</span>
+                      {nav.id === "vault" && bookmarkedIds.length > 0 && (
+                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums bg-amber-400 text-slate-950 font-black">
+                          {bookmarkedIds.length}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
 
-            <button
-              type="button"
-              onClick={() => setShowPwaModal(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] border border-blue-200 text-xs font-extrabold"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Install App</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setShowTranslations((prev) => !prev)}
+                className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                  showTranslations
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                    : "bg-white text-slate-600 border-[#E5E2DA]"
+                }`}
+              >
+                {showTranslations ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
+                <span>Terjemahan ID: {showTranslations ? "ON" : "OFF"}</span>
+              </button>
+            </div>
+          </div>
+        </header>
+      ) : (
+        /* EMBEDDED SUB-WORKSPACE BAR (NO DUPLICATE BRAND HEADER) */
+        <div className="bg-white border-b border-[#E5E2DA] px-3 sm:px-6 py-2.5 print:hidden">
+          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden p-1.5 rounded-lg text-slate-600 hover:bg-[#F2F0EA] border border-[#E5E2DA] shrink-0"
+                aria-label="Buka Daftar Silabus"
+              >
+                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              </button>
 
-            <div className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-orange-800 text-xs font-extrabold">
-              <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
-              <span>{streakCount}d</span>
+              <nav className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+                {[
+                  { id: "curriculum", label: `Silabus ${totalModulesCount} Modul`, icon: BookOpen },
+                  { id: "diagnostic", label: "Diagnostic Test", icon: Target },
+                  { id: "exam", label: "Simulasi TOEFL ITP (Real)", icon: Timer },
+                  { id: "listening", label: "Lab Listening", icon: Headphones },
+                  { id: "arena", label: "Arena Game", icon: Gamepad2 },
+                  { id: "vault", label: "Error Log, Rumus & AWL", icon: Bookmark }
+                ].map((nav) => {
+                  const IconComp = nav.icon;
+                  const active = appMode === nav.id;
+                  return (
+                    <button
+                      key={nav.id}
+                      type="button"
+                      onClick={() => {
+                        stopSpeaking();
+                        setAppMode(nav.id);
+                      }}
+                      className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                        active
+                          ? "bg-[#1B365D] text-white shadow-2xs"
+                          : "bg-[#FAF9F5] text-slate-700 border border-[#E5E2DA] hover:border-[#1B365D]/40"
+                      }`}
+                    >
+                      <IconComp className="w-3.5 h-3.5" />
+                      <span>{nav.label}</span>
+                      {nav.id === "vault" && bookmarkedIds.length > 0 && (
+                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums bg-amber-400 text-slate-950 font-black">
+                          {bookmarkedIds.length}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowCertModal(true)}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all ${
-                estimatedScore >= 550
-                  ? "bg-emerald-600 text-white border-emerald-700 shadow-sm"
-                  : "bg-amber-50 text-slate-900 border-amber-200 hover:bg-amber-100"
-              }`}
-            >
-              <Award className={`w-4 h-4 ${estimatedScore >= 550 ? "text-amber-300" : "text-amber-600"}`} />
-              <span>Est: {estimatedScore}/550+</span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowTranslations((prev) => !prev)}
+                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border ${
+                  showTranslations
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                    : "bg-white text-slate-600 border-[#E5E2DA]"
+                }`}
+              >
+                {showTranslations ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
+                <span>Terjemahan ID: {showTranslations ? "ON" : "OFF"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowCertModal(true)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold font-mono tabular-nums transition-all ${
+                  estimatedScore >= 550
+                    ? "bg-emerald-600 text-white border-emerald-700"
+                    : "bg-amber-50 text-slate-900 border-amber-200 hover:bg-amber-100"
+                }`}
+              >
+                <Award className={`w-3.5 h-3.5 ${estimatedScore >= 550 ? "text-amber-300" : "text-amber-600"}`} />
+                <span>Sertifikat (Est: {estimatedScore})</span>
+              </button>
+            </div>
           </div>
         </div>
-
-        {/* PRIMARY FEATURE NAVIGATION BAR */}
-        <div className="bg-slate-100/95 border-t border-slate-200 px-3 sm:px-6 py-2">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <nav className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0 w-full sm:w-auto">
-              {[
-                { id: "curriculum", label: `Silabus ${totalModulesCount} Modul`, icon: BookOpen },
-                { id: "diagnostic", label: "Diagnostic Test", icon: Target },
-                { id: "exam", label: "Simulasi TOEFL ITP (Real)", icon: Timer },
-                { id: "listening", label: "Lab Listening", icon: Headphones },
-                { id: "arena", label: "Arena Game", icon: Gamepad2 },
-                { id: "vault", label: "Error Log, Rumus & AWL", icon: Bookmark }
-              ].map((nav) => {
-                const IconComp = nav.icon;
-                const active = appMode === nav.id;
-                return (
-                  <button
-                    key={nav.id}
-                    type="button"
-                    onClick={() => {
-                      stopSpeaking();
-                      setAppMode(nav.id);
-                    }}
-                    className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
-                      active
-                        ? "bg-[#1E3A8A] text-white shadow-xs"
-                        : "bg-white text-slate-700 border border-slate-200 hover:bg-blue-50"
-                    }`}
-                  >
-                    <IconComp className="w-3.5 h-3.5" />
-                    <span>{nav.label}</span>
-                    {nav.id === "vault" && bookmarkedIds.length > 0 && (
-                      <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-400 text-slate-950 font-black">
-                        {bookmarkedIds.length}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-
-            <button
-              type="button"
-              onClick={() => setShowTranslations((prev) => !prev)}
-              className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border ${
-                showTranslations
-                  ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-                  : "bg-white text-slate-600 border-slate-200"
-              }`}
-            >
-              {showTranslations ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
-              <span>Terjemahan ID: {showTranslations ? "ON" : "OFF"}</span>
-            </button>
-          </div>
-        </div>
-      </header>
+      )}
 
       {/* MOBILE CURRICULUM DRAWER */}
       {mobileMenuOpen && (
@@ -1785,10 +1883,10 @@ export default function App() {
       )}
 
       {/* MAIN WORKSPACE */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+      <main className={`flex-1 ${embedded ? "max-w-6xl" : "max-w-7xl"} w-full mx-auto px-3 sm:px-6 py-4 sm:py-6`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-          {/* LEFT WORKSPACE (8 COLS or 12 COLS IN FOCUS MODE) */}
-          <div className={`${showDosenPanel ? "lg:col-span-8" : "lg:col-span-12"} space-y-4 sm:space-y-5 min-w-0`}>
+          {/* LEFT WORKSPACE (8 COLS or 12 COLS IN FOCUS / EMBEDDED MODE) */}
+          <div className={`${showRightLecturerPanel ? "lg:col-span-8" : "lg:col-span-12"} space-y-4 sm:space-y-5 min-w-0`}>
             {/* DIAGNOSTIC BANNER FOR NEW USERS */}
             {!diagnosticScore && appMode === "curriculum" && (
               <div className="rounded-2xl bg-gradient-to-r from-[#1E3A8A] to-blue-700 p-4 sm:p-5 text-white shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -2739,7 +2837,7 @@ export default function App() {
                                 </div>
                               </div>
                               <div
-                                className={`px-3 py-1 rounded-xl font-black text-sm border ${
+                                className={`px-3 py-1 rounded-xl font-mono tabular-nums font-black text-sm border ${
                                   h.totalScore >= 550
                                     ? "bg-emerald-100 text-emerald-900 border-emerald-300"
                                     : "bg-amber-100 text-amber-950 border-amber-300"
@@ -2755,11 +2853,11 @@ export default function App() {
                   </div>
                 ) : itpFinished && itpScoreReport ? (
                   <div className="space-y-5">
-                    <div className="p-6 rounded-2xl bg-gradient-to-br from-[#1E3A8A] via-blue-900 to-slate-900 text-white text-center space-y-2">
+                    <div className="p-6 rounded-2xl bg-[#162B4D] border border-[#233E68] text-white text-center space-y-2">
                       <span className="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black uppercase">
                         Official-Style TOEFL ITP Score Report • {itpScoreReport.awardTier}
                       </span>
-                      <div className="text-5xl sm:text-6xl font-black text-amber-300 pt-1">
+                      <div className="text-5xl sm:text-6xl font-mono tabular-nums font-black text-amber-300 pt-1">
                         {itpScoreReport.totalScore}
                       </div>
                       <div className="text-xs sm:text-sm font-bold text-blue-100">
@@ -2773,20 +2871,20 @@ export default function App() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                      <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E5E2DA] text-center">
                         <div className="text-xs font-bold text-slate-500">Section 1: Listening</div>
-                        <div className="text-2xl font-black text-[#1E3A8A] mt-1">{itpScoreReport.scaledS1}</div>
-                        <div className="text-[11px] text-slate-500">Benar: {itpScoreReport.rawS1}/{itpScoreReport.totalS1} (Skala 31–68)</div>
+                        <div className="text-2xl font-mono tabular-nums font-black text-[#1B365D] mt-1">{itpScoreReport.scaledS1}</div>
+                        <div className="text-[11px] font-mono tabular-nums text-slate-500">Benar: {itpScoreReport.rawS1}/{itpScoreReport.totalS1} (Skala 31–68)</div>
                       </div>
-                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                      <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E5E2DA] text-center">
                         <div className="text-xs font-bold text-slate-500">Section 2: Structure</div>
-                        <div className="text-2xl font-black text-[#1E3A8A] mt-1">{itpScoreReport.scaledS2}</div>
-                        <div className="text-[11px] text-slate-500">Benar: {itpScoreReport.rawS2}/{itpScoreReport.totalS2} (Skala 31–68)</div>
+                        <div className="text-2xl font-mono tabular-nums font-black text-[#1B365D] mt-1">{itpScoreReport.scaledS2}</div>
+                        <div className="text-[11px] font-mono tabular-nums text-slate-500">Benar: {itpScoreReport.rawS2}/{itpScoreReport.totalS2} (Skala 31–68)</div>
                       </div>
-                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                      <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#E5E2DA] text-center">
                         <div className="text-xs font-bold text-slate-500">Section 3: Reading</div>
-                        <div className="text-2xl font-black text-[#1E3A8A] mt-1">{itpScoreReport.scaledS3}</div>
-                        <div className="text-[11px] text-slate-500">Benar: {itpScoreReport.rawS3}/{itpScoreReport.totalS3} (Skala 31–67)</div>
+                        <div className="text-2xl font-mono tabular-nums font-black text-[#1B365D] mt-1">{itpScoreReport.scaledS3}</div>
+                        <div className="text-[11px] font-mono tabular-nums text-slate-500">Benar: {itpScoreReport.rawS3}/{itpScoreReport.totalS3} (Skala 31–67)</div>
                       </div>
                     </div>
 
@@ -2954,7 +3052,7 @@ export default function App() {
                       </div>
                       <div className="flex items-center gap-2">
                         <span
-                          className={`px-3 py-1.5 rounded-xl font-mono text-sm font-black border ${
+                          className={`px-3 py-1.5 rounded-xl font-mono tabular-nums text-sm font-black border ${
                             itpSecondsLeft < 120
                               ? "bg-rose-600 text-white border-rose-700 animate-pulse"
                               : "bg-slate-900 text-amber-300 border-slate-800"
@@ -3529,13 +3627,15 @@ export default function App() {
                                   <button
                                     type="button"
                                     onClick={() => {
+                                      const prompt = `Bedah soal ${q.skillTag || q.topicCode} ini dong: "${q.prompt}". Kenapa kunci jawabannya ${q.correctKey} dan apa jebakannya?`;
+                                      if (embedded && onAskLecturer) {
+                                        onAskLecturer(prompt);
+                                        return;
+                                      }
                                       setShowDosenPanel(true);
-                                      handleSendChat(
-                                        null,
-                                        `Bedah soal ${q.skillTag || q.topicCode} ini dong: "${q.prompt}". Kenapa kunci jawabannya ${q.correctKey} dan apa jebakannya?`
-                                      );
+                                      handleSendChat(null, prompt);
                                     }}
-                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-lg hover:bg-indigo-200"
+                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1B365D] bg-[#EEF2F6] border border-[#D4DCE6] px-2.5 py-1 rounded-lg hover:bg-[#E2E9F2]"
                                   >
                                     <Sparkles className="w-3 h-3" />
                                     <span>Bedah AI</span>
@@ -3710,7 +3810,7 @@ export default function App() {
           </div>
 
           {/* RIGHT WORKSPACE: LECTURER TOEFL AI (COLLAPSIBLE ON DESKTOP) */}
-          {showDosenPanel && (
+          {showRightLecturerPanel && (
             <aside className="lg:col-span-4 space-y-4 sm:space-y-5 lg:sticky lg:top-32">
               <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
