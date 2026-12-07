@@ -2077,6 +2077,78 @@ export const SPEED_TRAP_CHALLENGES = [
     choices: ["Conditional Inversion Tanpa 'If'", "Kalimat Tanya (Interrogative)", "Double Comparative"],
     correct: "Conditional Inversion Tanpa 'If'",
     rule: "Conditional Inversion: 'If the pilot had noticed' diinversi dengan memajukan 'Had'."
+  },
+  {
+    id: "st-7",
+    sentence: "The number of migrating monarch butterflies has declined sharply this decade.",
+    question: "Mengapa kalimat ini memakai 'has declined' (singular) bukan 'have'?",
+    choices: ["'The number of' selalu Singular Verb", "'monarch butterflies' adalah Uncountable", "Passive Voice"],
+    correct: "'The number of' selalu Singular Verb",
+    rule: "Beda klasik: 'The number of + Plural Noun' -> Singular Verb, sedangkan 'A number of' -> Plural Verb."
+  },
+  {
+    id: "st-8",
+    sentence: "A number of marine biologists are investigating the coral bleaching event.",
+    question: "Mengapa memakai 'are investigating' (plural) di sini?",
+    choices: ["'A number of' bermakna 'many' (+ Plural Verb)", "Appositive Trap", "Negative Inversion"],
+    correct: "'A number of' bermakna 'many' (+ Plural Verb)",
+    rule: "'A number of' = beberapa/banyak -> selalu diikuti Plural Verb (are/were/have)."
+  },
+  {
+    id: "st-9",
+    sentence: "Marie Curie, a pioneer in radioactivity research, won two Nobel Prizes.",
+    question: "Fungsi frasa 'a pioneer in radioactivity research' di antara dua koma adalah?",
+    choices: ["Appositive (penjelas subjek, bukan Verb)", "Main Verb kalimat", "Adverb Clause"],
+    correct: "Appositive (penjelas subjek, bukan Verb)",
+    rule: "Appositive di antara dua koma tidak boleh punya Subject+Verb terpisah; Main Verb-nya adalah 'won'."
+  },
+  {
+    id: "st-10",
+    sentence: "The higher the mountain elevation, the lower the atmospheric pressure becomes.",
+    question: "Pola grammar apa yang dipakai kalimat ini?",
+    choices: ["Double Comparative (The + comp..., the + comp...)", "Superlative Degree", "Reduced Clause"],
+    correct: "Double Comparative (The + comp..., the + comp...)",
+    rule: "Double Comparative wajib seimbang di kedua sisi: 'The + comparative..., the + comparative...'."
+  },
+  {
+    id: "st-11",
+    sentence: "Artifacts excavated from the Pompeii site reveal details of Roman daily life.",
+    question: "Apa peran kata 'excavated' dalam kalimat ini?",
+    choices: ["Reduced Passive Adjective Clause (V3)", "Main Verb bentuk Past Tense", "Gerund Subject"],
+    correct: "Reduced Passive Adjective Clause (V3)",
+    rule: "'excavated' ringkasan dari 'which were excavated'; Main Verb sebenarnya adalah 'reveal'."
+  },
+  {
+    id: "st-12",
+    sentence: "Neither the lab assistants nor the lead chemist was informed about the schedule change.",
+    question: "Mengapa memakai 'was' (tunggal) bukan 'were'?",
+    choices: ["Verb mengikuti subjek terdekat setelah 'nor' ('lead chemist')", "Semua kalimat 'Neither' wajib tunggal", "Uncountable Noun"],
+    correct: "Verb mengikuti subjek terdekat setelah 'nor' ('lead chemist')",
+    rule: "Aturan Proximity: Pada 'Neither...nor' / 'Either...or', Verb mengikuti subjek yang paling dekat dengannya."
+  },
+  {
+    id: "st-13",
+    sentence: "The committee recommended that every applicant submit a portfolio by Friday.",
+    question: "Mengapa memakai 'submit' (Verb 1 polos) meski subjeknya 'every applicant' (tunggal)?",
+    choices: ["Subjunctive Mood setelah 'recommended that'", "Kesalahan cetak soal", "Simple Past Tense"],
+    correct: "Subjunctive Mood setelah 'recommended that'",
+    rule: "Subjunctive TOEFL: Setelah recommend / suggest / insist / demand + that -> wajib Base Verb (V1 polos tanpa -s)."
+  },
+  {
+    id: "st-14",
+    sentence: "Unlike most mammals, the platypus lays eggs rather than giving birth to live young.",
+    question: "Mengapa memakai 'lays' bukan 'lies'?",
+    choices: ["'lay' butuh objek ('eggs'), sedangkan 'lie' tidak", "'lie' hanya untuk waktu lampau", "Passive Voice"],
+    correct: "'lay' butuh objek ('eggs'), sedangkan 'lie' tidak",
+    rule: "Confusing Verbs: lay–laid–laid (meletakkan/bertelur + objek) vs. lie–lay–lain (berbaring, tanpa objek)."
+  },
+  {
+    id: "st-15",
+    sentence: "Not only did the new catalyst speed up the reaction, but it also lowered energy costs.",
+    question: "Mengapa muncul 'did the new catalyst speed up'?",
+    choices: ["Negative Inversion dipicu 'Not only' di awal kalimat", "Past Continuous Tense", "Parallelism Error"],
+    correct: "Negative Inversion dipicu 'Not only' di awal kalimat",
+    rule: "'Not only' di awal kalimat memicu inversi Auxiliary + Subject + Base Verb ('did the new catalyst speed up')."
   }
 ];
 
@@ -2112,6 +2184,86 @@ export const VOCAB_DUEL_ITEMS = [
     options: ["drop sharply", "stabilize", "fluctuate mildly", "evaporate"],
     correct: "drop sharply",
     meaningId: "anjlok / turun dengan sangat tajam"
+  },
+  {
+    id: "vd-5",
+    word: "MITIGATE",
+    context: "Mangrove forests help mitigate coastal erosion during tropical storms.",
+    options: ["reduce the severity of", "accelerate rapidly", "completely ignore", "measure precisely"],
+    correct: "reduce the severity of",
+    meaningId: "mengurangi dampak buruk / meringankan"
+  },
+  {
+    id: "vd-6",
+    word: "CORROBORATE",
+    context: "Ice-core samples corroborate the climatologists' hypothesis.",
+    options: ["confirm with evidence", "contradict directly", "postpone indefinitely", "simplify greatly"],
+    correct: "confirm with evidence",
+    meaningId: "menguatkan / mengonfirmasi dengan bukti"
+  },
+  {
+    id: "vd-7",
+    word: "EPHEMERAL",
+    context: "Many alpine wildflowers are ephemeral, blooming for less than two weeks.",
+    options: ["short-lived", "poisonous", "deeply rooted", "vibrantly colored"],
+    correct: "short-lived",
+    meaningId: "berumur pendek / bersifat sementara"
+  },
+  {
+    id: "vd-8",
+    word: "SCRUTINIZE",
+    context: "Editors scrutinize every statistical table before accepting a manuscript.",
+    options: ["examine very closely", "delete automatically", "summarize briefly", "translate literally"],
+    correct: "examine very closely",
+    meaningId: "memeriksa dengan sangat teliti"
+  },
+  {
+    id: "vd-9",
+    word: "RESILIENT",
+    context: "Native prairie grasses are remarkably resilient after severe droughts.",
+    options: ["able to recover quickly", "easily damaged", "slow to germinate", "dependent on shade"],
+    correct: "able to recover quickly",
+    meaningId: "tangguh / cepat pulih dari tekanan"
+  },
+  {
+    id: "vd-10",
+    word: "AMBIGUOUS",
+    context: "Because the treaty wording was ambiguous, both nations interpreted it differently.",
+    options: ["open to more than one meaning", "legally binding", "written in haste", "widely celebrated"],
+    correct: "open to more than one meaning",
+    meaningId: "bermakna ganda / tidak jelas"
+  },
+  {
+    id: "vd-11",
+    word: "PROLIFERATE",
+    context: "Once introduced without natural predators, invasive species proliferate rapidly.",
+    options: ["multiply in large numbers", "migrate southward", "become dormant", "shrink in size"],
+    correct: "multiply in large numbers",
+    meaningId: "berkembang biak / bertambah dengan cepat"
+  },
+  {
+    id: "vd-12",
+    word: "DETRIMENTAL",
+    context: "Excessive fertilizer runoff is detrimental to freshwater biodiversity.",
+    options: ["harmful or damaging", "essential for growth", "economically profitable", "visually appealing"],
+    correct: "harmful or damaging",
+    meaningId: "merugikan / merusak"
+  },
+  {
+    id: "vd-13",
+    word: "PRECEDENT",
+    context: "The court's ruling set a historic precedent for environmental protection.",
+    options: ["an earlier example used as a guide", "a temporary suspension", "an unexpected penalty", "a secret amendment"],
+    correct: "an earlier example used as a guide",
+    meaningId: "preseden / contoh terdahulu sebagai acuan"
+  },
+  {
+    id: "vd-14",
+    word: "OBSOLETE",
+    context: "Digital photography rendered many film-processing chemicals obsolete.",
+    options: ["no longer in use / outdated", "more affordable", "environmentally safe", "highly specialized"],
+    correct: "no longer in use / outdated",
+    meaningId: "usang / sudah tidak dipakai lagi"
   }
 ];
 
@@ -2300,6 +2452,111 @@ export const LISTENING_LAB_ITEMS = [
     ],
     correctKey: "B",
     explanation: "'Burning the midnight oil' adalah idiom TOEFL yang berarti belajar/bekerja hingga larut malam."
+  },
+  {
+    id: "ls-6",
+    skill: "Listening Part A: Double Negatives",
+    manLine: "Do you think Professor Morales gave a clear explanation of quantum tunneling?",
+    womanLine: "It was not uncommon for students to leave her lecture impressed.",
+    narratorQuestion: "What does the woman mean?",
+    options: [
+      { key: "A", text: "Students rarely attend Professor Morales's lectures." },
+      { key: "B", text: "Students frequently find her lectures impressive." },
+      { key: "C", text: "Professor Morales seldom explains difficult topics." },
+      { key: "D", text: "Most students left the lecture hall early." }
+    ],
+    correctKey: "B",
+    explanation: "Double Negative: 'not uncommon' = common/frequent (sering terjadi)."
+  },
+  {
+    id: "ls-7",
+    skill: "Listening Part A: Strong Agreement",
+    manLine: "This semester's biology lab schedule is much heavier than last year's.",
+    womanLine: "You can say that again!",
+    narratorQuestion: "What does the woman mean?",
+    options: [
+      { key: "A", text: "She wants the man to repeat his sentence." },
+      { key: "B", text: "She completely agrees with the man." },
+      { key: "C", text: "She thinks last year's lab was harder." },
+      { key: "D", text: "She is taking the biology course again." }
+    ],
+    correctKey: "B",
+    explanation: "Ekspresi 'You can say that again!' adalah ungkapan persetujuan kuat (strong agreement), bukan meminta mengulang."
+  },
+  {
+    id: "ls-8",
+    skill: "Listening Part A: Suggestions",
+    manLine: "My laptop keeps freezing whenever I open the statistical software.",
+    womanLine: "Why not reserve one of the workstations in the science library?",
+    narratorQuestion: "What does the woman suggest the man do?",
+    options: [
+      { key: "A", text: "Buy a new statistical software package." },
+      { key: "B", text: "Use a computer at the science library." },
+      { key: "C", text: "Return his laptop to the bookstore." },
+      { key: "D", text: "Cancel his research project." }
+    ],
+    correctKey: "B",
+    explanation: "Pola 'Why not + V1...?' selalu merupakan saran (suggestion) -> gunakan komputer di perpustakaan sains."
+  },
+  {
+    id: "ls-9",
+    skill: "Listening Part A: Contrary-to-Fact Conditionals",
+    manLine: "Did Marcus win the regional debate tournament?",
+    womanLine: "Had he practiced his closing argument more, he might have taken first place.",
+    narratorQuestion: "What does the woman imply about Marcus?",
+    options: [
+      { key: "A", text: "He won first place easily." },
+      { key: "B", text: "He practiced his closing argument thoroughly." },
+      { key: "C", text: "He did not win first place in the tournament." },
+      { key: "D", text: "He forgot to register for the debate." }
+    ],
+    correctKey: "C",
+    explanation: "Conditional Inversion Type 3 ('Had he practiced..., he might have taken') berarti kenyataannya dia kurang berlatih dan TIDAK juara satu."
+  },
+  {
+    id: "ls-10",
+    skill: "Listening Part A: Almost Negative Expressions",
+    manLine: "Did you manage to finish reading all three chapters before the quiz?",
+    womanLine: "I barely had time to skim the first one.",
+    narratorQuestion: "What does the woman mean?",
+    options: [
+      { key: "A", text: "She finished all three chapters thoroughly." },
+      { key: "B", text: "She almost had no time to read even the first chapter." },
+      { key: "C", text: "The quiz only covered the first chapter." },
+      { key: "D", text: "She prefers skimming textbooks in the morning." }
+    ],
+    correctKey: "B",
+    explanation: "Almost negative 'barely' = hampir tidak. Jadi dia hampir tidak sempat membaca bab pertama sekalipun."
+  },
+  {
+    id: "ls-11",
+    skill: "Listening Part A: Emphatic Surprise (Assumptions)",
+    manLine: "I heard Elena decided to drop her economics minor.",
+    womanLine: "So she DID switch to data science after all!",
+    narratorQuestion: "What had the woman previously assumed?",
+    options: [
+      { key: "A", text: "Elena would not switch to data science." },
+      { key: "B", text: "Elena had already graduated in economics." },
+      { key: "C", text: "Data science classes were full this term." },
+      { key: "D", text: "Elena disliked studying mathematics." }
+    ],
+    correctKey: "A",
+    explanation: "Penekanan 'So she DID...' menyiratkan pembicara sebelumnya mengira sebaliknya (mengira Elena tidak jadi pindah)."
+  },
+  {
+    id: "ls-12",
+    skill: "Listening Part A: Campus Idiom (Out of the Question)",
+    manLine: "Could we extend the lab report deadline until next Monday?",
+    womanLine: "With final grades due on Friday, an extension is out of the question.",
+    narratorQuestion: "What does the woman mean?",
+    options: [
+      { key: "A", text: "She did not understand the man's question." },
+      { key: "B", text: "Extending the deadline is impossible." },
+      { key: "C", text: "Final grades will be posted next Monday." },
+      { key: "D", text: "The man may submit his report on Friday night." }
+    ],
+    correctKey: "B",
+    explanation: "Idiom 'out of the question' berarti sama sekali tidak mungkin (impossible)."
   }
 ];
 
@@ -2333,6 +2590,60 @@ export const GRAMMAR_FLASHCARDS = [
     category: "Negative & Conditional Inversion (550+)",
     front: "Not only / Rarely / Seldom / Never || Had / Were / Should (Tanpa 'If')",
     back: "• Rarely + do/does/did/has + Subject + Verb\n• Had + Subject + V3, Subject + would have + V3"
+  },
+  {
+    id: "fc-6",
+    category: "The Number Of vs. A Number Of",
+    front: "The number of students ___ vs. A number of students ___",
+    back: "• The number of + Plural Noun -> SINGULAR Verb (is / has)\n• A number of + Plural Noun -> PLURAL Verb (are / have)"
+  },
+  {
+    id: "fc-7",
+    category: "Reduced Adjective Clauses (Aktif vs. Pasif)",
+    front: "The book (which was) written by... vs. The students (who are) waiting...",
+    back: "• Makna AKTIF (melakukan) -> V-ing (waiting)\n• Makna PASIF (dikenai) -> V3 (written)\nPastikan kalimat tetap punya 1 Main Verb!"
+  },
+  {
+    id: "fc-8",
+    category: "Paired Conjunctions (Parallelism)",
+    front: "both...___ | either...___ | neither...___ | not only...___",
+    back: "• both A and B\n• either A or B\n• neither A nor B\n• not only A but also B\n(Jenis kata A & B wajib setara!)"
+  },
+  {
+    id: "fc-9",
+    category: "Double Comparative",
+    front: "The + comparative (+ S + V), ___",
+    back: "THE + comparative (+ S + V)!\nContoh: The deeper the ocean, the greater the water pressure."
+  },
+  {
+    id: "fc-10",
+    category: "Confusing Verbs (Transitive vs. Intransitive)",
+    front: "Rise vs. Raise || Lie vs. Lay",
+    back: "• RISE / LIE = TANPA Objek (The sun rises; She lies down)\n• RAISE / LAY = WAJIB Objek (Raise your hand; Lay the book)"
+  },
+  {
+    id: "fc-11",
+    category: "Subjunctive Mood (550+)",
+    front: "recommend / suggest / insist / demand / it is essential + that + S + ___",
+    back: "WAJIB BASE VERB (V1 Polos / be) tanpa -s, -ed, atau 'will'!\nContoh: The dean insisted that he submit / be present."
+  },
+  {
+    id: "fc-12",
+    category: "Despite / In Spite Of vs. Although / Even Though",
+    front: "___ the heavy rain, ... vs. ___ it rained heavily, ...",
+    back: "• Despite / In spite of + NOUN / V-ing (frasa)\n• Although / Even though + SUBJECT + VERB (klausa lengkap)"
+  },
+  {
+    id: "fc-13",
+    category: "Make vs. Do & Used To vs. Be Used To",
+    front: "used to + ___ vs. be/get used to + ___",
+    back: "• used to + V1 (kebiasaan lampau: used to live)\n• be/get used to + V-ing / Noun (terbiasa: is used to working)"
+  },
+  {
+    id: "fc-14",
+    category: "Word Forms: Adjective vs. Adverb",
+    front: "rapid / rapidly — careful / carefully — economic / economical",
+    back: "• Adjective menjelaskan Noun & Linking Verb (seem, become, feel)\n• Adverb (-ly) menjelaskan Action Verb, Adjective, atau Adverb lain."
   }
 ];
 
@@ -2396,6 +2707,90 @@ export const AWL_VOCAB = [
     synonym: "Worsen / Decline",
     idMeaning: "Memburuk / merosot",
     example: "Without proper humidity control, old manuscripts deteriorate."
+  },
+  {
+    word: "Ambiguous",
+    synonym: "Unclear / Vague / Equivocal",
+    idMeaning: "Bermakna ganda / ambigu",
+    example: "Ambiguous phrasing in the survey led to inconsistent responses."
+  },
+  {
+    word: "Resilient",
+    synonym: "Tough / Able to recover quickly",
+    idMeaning: "Tangguh / cepat pulih",
+    example: "Coral reefs that are genetically diverse tend to be more resilient."
+  },
+  {
+    word: "Detrimental",
+    synonym: "Harmful / Damaging",
+    idMeaning: "Merugikan / merusak",
+    example: "Prolonged noise pollution is detrimental to marine mammals."
+  },
+  {
+    word: "Exacerbate",
+    synonym: "Worsen / Aggravate",
+    idMeaning: "Memperparah",
+    example: "Deforestation can exacerbate seasonal flooding in river valleys."
+  },
+  {
+    word: "Substantiate",
+    synonym: "Prove / Back up with evidence",
+    idMeaning: "Membuktikan dengan data",
+    example: "Fossil records substantiate the theory of continental drift."
+  },
+  {
+    word: "Obsolete",
+    synonym: "Outdated / No longer used",
+    idMeaning: "Usang / ketinggalan zaman",
+    example: "Automated sensors made manual weather logs largely obsolete."
+  },
+  {
+    word: "Precedent",
+    synonym: "Prior example / Model",
+    idMeaning: "Preseden / acuan terdahulu",
+    example: "The treaty established a global precedent for ocean conservation."
+  },
+  {
+    word: "Discrepancy",
+    synonym: "Difference / Inconsistency",
+    idMeaning: "Ketidaksesuaian / selisih",
+    example: "Auditors investigated a minor discrepancy between the two ledgers."
+  },
+  {
+    word: "Viable",
+    synonym: "Workable / Feasible / Practical",
+    idMeaning: "Layak dijalankan",
+    example: "Geothermal energy is a viable alternative in volcanic regions."
+  },
+  {
+    word: "Sporadic",
+    synonym: "Occasional / Irregular",
+    idMeaning: "Sesekali / tidak menentu",
+    example: "Rainfall in the Atacama Desert is extremely sporadic."
+  },
+  {
+    word: "Inherent",
+    synonym: "Intrinsic / Built-in / Essential",
+    idMeaning: "Melekat / bawaan",
+    example: "There is an inherent risk in testing unverified prototypes."
+  },
+  {
+    word: "Divergent",
+    synonym: "Differing / Moving apart",
+    idMeaning: "Berbeda arah / berlainan",
+    example: "Two divergent theories explain how the canyon was formed."
+  },
+  {
+    word: "Catalyst",
+    synonym: "Trigger / Spark for change",
+    idMeaning: "Pemicu perubahan cepat",
+    example: "The printing press acted as a catalyst for scientific literacy."
+  },
+  {
+    word: "Conjecture",
+    synonym: "Guess / Speculation / Hypothesis",
+    idMeaning: "Dugaan / spekulasi",
+    example: "Without excavated artifacts, the timeline remains mere conjecture."
   }
 ];
 

@@ -14,6 +14,9 @@ import {
   ArrowRight,
   Target,
   AlertCircle,
+  Eye,
+  EyeOff,
+  Sparkles,
 } from "lucide-react";
 import {
   calculateToeflScore,
@@ -30,6 +33,7 @@ export default function DashboardAndAnalytics({
   onReviewErrorItem,
   onNavigate,
   onImportFullData,
+  onAskLecturer,
   storageKey = "toefl_550_v2_progress",
 }) {
   const [activeDay, setActiveDay] = useState(1);
@@ -40,6 +44,8 @@ export default function DashboardAndAnalytics({
     reading: 35,
   });
   const [backupNotice, setBackupNotice] = useState("");
+  const [hideErrorAnswers, setHideErrorAnswers] = useState(true);
+  const [revealedErrorIds, setRevealedErrorIds] = useState({});
   const fileInputRef = useRef(null);
 
   const scoreReport = useMemo(
@@ -462,6 +468,31 @@ export default function DashboardAndAnalytics({
               soal
             </h3>
           </div>
+          {activeErrors.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setHideErrorAnswers((prev) => !prev);
+                setRevealedErrorIds({});
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                hideErrorAnswers
+                  ? "bg-indigo-50 text-indigo-800 border-indigo-200"
+                  : "bg-slate-100 text-slate-700 border-slate-200"
+              }`}
+            >
+              {hideErrorAnswers ? (
+                <EyeOff className="w-3.5 h-3.5" />
+              ) : (
+                <Eye className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {hideErrorAnswers
+                  ? "Mode Latih Ulang: Kunci Tertutup"
+                  : "Mode Review: Kunci Terbuka"}
+              </span>
+            </button>
+          )}
         </div>
 
         {activeErrors.length === 0 ? (
@@ -472,46 +503,85 @@ export default function DashboardAndAnalytics({
           </div>
         ) : (
           <div className="space-y-3">
-            {activeErrors.map((errItem) => (
-              <div
-                key={errItem.id}
-                className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2.5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-indigo-700">
-                    {errItem.section} · {errItem.topic}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                    Progres Lulus: {errItem.consecutiveCorrect || 0} / 2 benar
-                  </span>
-                </div>
-                <p className="text-sm font-medium text-slate-900">
-                  {errItem.prompt}
-                </p>
-                <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-                  <strong>Kunci:</strong> {errItem.correctAnswer} —{" "}
-                  {errItem.explanation}
-                </p>
-                {onReviewErrorItem && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <button
-                      onClick={() => onReviewErrorItem(errItem, true)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Sudah Paham & Benar (+1 Streak)
-                    </button>
-                    <button
-                      onClick={() => onReviewErrorItem(errItem, false)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold"
-                    >
-                      <XCircle className="w-3.5 h-3.5" />
-                      Masih Ragu (Reset 0/2)
-                    </button>
+            {activeErrors.map((errItem) => {
+              const isRevealed = !hideErrorAnswers || Boolean(revealedErrorIds[errItem.id]);
+              return (
+                <div
+                  key={errItem.id}
+                  className="p-4 rounded-2xl border border-slate-200 bg-slate-50 space-y-2.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-indigo-700">
+                      {errItem.section} · {errItem.topic}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                      Progres Lulus: {errItem.consecutiveCorrect || 0} / 2 benar
+                    </span>
                   </div>
-                )}
-              </div>
-            ))}
+                  <p className="text-sm font-medium text-slate-900">
+                    {errItem.prompt}
+                  </p>
+
+                  {isRevealed ? (
+                    <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                      <strong>Kunci:</strong> {errItem.correctAnswer} —{" "}
+                      {errItem.explanation}
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedErrorIds((prev) => ({ ...prev, [errItem.id]: true }))
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-bold"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>Coba Jawab Dulu → Buka Kunci & Pembahasan</span>
+                    </button>
+                  )}
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {onReviewErrorItem && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onReviewErrorItem(errItem, true);
+                            setRevealedErrorIds((prev) => ({ ...prev, [errItem.id]: false }));
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Sudah Paham & Benar (+1 Streak)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onReviewErrorItem(errItem, false)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-semibold"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                          Masih Ragu (Reset 0/2)
+                        </button>
+                      </>
+                    )}
+                    {onAskLecturer && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onAskLecturer(
+                            `Bedah soal ${errItem.section} (${errItem.topic}) ini dong: "${errItem.prompt}". Kenapa jawabannya "${errItem.correctAnswer}" dan apa jebakan utamanya?`
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Bedah Bareng Lecturer AI
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
