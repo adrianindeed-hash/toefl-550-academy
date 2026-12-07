@@ -1,0 +1,39 @@
+name: Generate TOEFL Studio MP3 Audio
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-audio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Generate Listening MP3 via Gemini TTS
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate-listening-audio.mjs
+
+      - name: Commit & push generated MP3 files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/audio/listening
+          if git diff --cached --quiet; then
+            echo "Tidak ada file MP3 baru untuk di-commit."
+          else
+            git commit -m "Add pre-generated TOEFL studio MP3 audio"
+            git push origin HEAD:main
+          fi
