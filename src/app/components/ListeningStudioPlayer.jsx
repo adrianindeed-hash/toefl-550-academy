@@ -76,7 +76,10 @@ function speakFallbackLines(lines, rate = 1.0, onEnd) {
   speakNext();
 }
 
-export default function ListeningStudioPlayer({ onRecordAttempt }) {
+export default function ListeningStudioPlayer({
+  onRecordAttempt,
+  onAskLecturer,
+}) {
   const [audioChecked, setAudioChecked] = useState(false);
   const [checkingAudio, setCheckingAudio] = useState(false);
 
@@ -697,7 +700,7 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
                     </div>
                   </div>
 
-                  <div className="text-sm text-slate-700 space-y-1">
+                  <div className="text-sm text-slate-700 space-y-2">
                     <p>
                       <span className="font-bold text-rose-700">
                         Waspada Jebakan:{" "}
@@ -705,6 +708,23 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
                       {currentA.trapNote}
                     </p>
                     <p>{currentA.explanation}</p>
+                    {onAskLecturer && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const keyLine =
+                            currentA.dialogue[currentA.keySpeakerIndex]?.text ||
+                            "";
+                          onAskLecturer(
+                            `Bedah soal Listening Part A (${currentA.topic}) ini dong. Pembicara kedua bilang: "${keyLine}". Pertanyaan: "${currentA.question}". Jawaban benar: "${currentA.options[currentA.answerIndex]}". Jelaskan pola parafrasenya dan jebakan bunyinya.`
+                          );
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#D4DCE6] text-[#1B365D] hover:bg-[#EEF2F6] text-xs font-bold transition"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Bedah Parafrase dengan Lecturer AI</span>
+                      </button>
+                    )}
                   </div>
                 </>
               )}
@@ -916,12 +936,28 @@ export default function ListeningStudioPlayer({ onRecordAttempt }) {
                     </div>
 
                     {chosen !== undefined && (
-                      <p className="text-xs text-slate-700 bg-white border border-slate-200 rounded-xl p-3">
-                        <span className="font-bold text-emerald-700">
-                          Pembahasan:{" "}
-                        </span>
-                        {q.explanation}
-                      </p>
+                      <div className="text-xs text-slate-700 bg-white border border-[#E5E2DA] rounded-xl p-3 space-y-2">
+                        <p>
+                          <span className="font-bold text-emerald-700">
+                            Pembahasan:{" "}
+                          </span>
+                          {q.explanation}
+                        </p>
+                        {onAskLecturer && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onAskLecturer(
+                                `Bedah soal Listening ${currentSet.part} ("${currentSet.title}") ini: "${q.prompt}". Kenapa jawaban yang benar adalah "${q.options[q.answerIndex]}"?`
+                              )
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EEF2F6] border border-[#D4DCE6] text-[#1B365D] hover:bg-[#E2E9F2] text-[11px] font-bold transition"
+                          >
+                            <Sparkles className="w-3 h-3" />
+                            <span>Tanya Lecturer AI</span>
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
                 );

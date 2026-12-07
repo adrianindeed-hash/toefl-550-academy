@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import {
   CheckCircle2,
   XCircle,
@@ -8,13 +8,19 @@ import {
   ChevronRight,
   RotateCcw,
   Sparkles,
+  Lightbulb,
+  Keyboard,
 } from "lucide-react";
 import { WRITTEN_EXPRESSION_BANK } from "../data/upgradeBank";
 
-export default function WrittenExpressionCard({ onRecordAttempt }) {
+export default function WrittenExpressionCard({
+  onRecordAttempt,
+  onAskLecturer,
+}) {
   const [levelFilter, setLevelFilter] = useState("Semua");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [revealedHints, setRevealedHints] = useState({});
 
   const filteredItems = useMemo(() => {
     if (levelFilter === "Semua") return WRITTEN_EXPRESSION_BANK;
@@ -23,6 +29,7 @@ export default function WrittenExpressionCard({ onRecordAttempt }) {
 
   const item = filteredItems[currentIndex] || filteredItems[0];
   const selected = item ? answers[item.id] : undefined;
+  const hintOpen = item ? Boolean(revealedHints[item.id]) : false;
 
   const stats = useMemo(() => {
     let answered = 0;
@@ -36,26 +43,51 @@ export default function WrittenExpressionCard({ onRecordAttempt }) {
     return { answered, correct };
   }, [filteredItems, answers]);
 
+  const handleSelect = useCallback(
+    (label) => {
+      if (!item || answers[item.id]) return;
+      setAnswers((prev) => ({ ...prev, [item.id]: label }));
+      const isCorrect = label === item.answer;
+      const sentencePlain = item.parts.map((p) => p.text).join("");
+
+      if (onRecordAttempt) {
+        onRecordAttempt({
+          id: item.id,
+          section: "Structure",
+          topic: `Written Expression: ${item.topic}`,
+          prompt: sentencePlain,
+          correctAnswer: `(${item.answer}) ${item.correction}`,
+          explanation: item.explanation,
+          isCorrect,
+        });
+      }
+    },
+    [item, answers, onRecordAttempt]
+  );
+
+  // Keyboard shortcuts: A/B/C/D to answer, Left/Right to move between questions
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = (e.target?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const key = e.key.toUpperCase();
+      if (["A", "B", "C", "D"].includes(key)) {
+        handleSelect(key);
+      } else if (e.key === "ArrowLeft") {
+        setCurrentIndex((i) => Math.max(0, i - 1));
+      } else if (e.key === "ArrowRight") {
+        setCurrentIndex((i) => Math.min(filteredItems.length - 1, i + 1));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleSelect, filteredItems.length]);
+
   if (!item) return null;
 
-  const handleSelect = (label) => {
-    if (selected) return;
-    setAnswers((prev) => ({ ...prev, [item.id]: label }));
-    const isCorrect = label === item.answer;
-    const sentencePlain = item.parts.map((p) => p.text).join("");
-
-    if (onRecordAttempt) {
-      onRecordAttempt({
-        id: item.id,
-        section: "Structure",
-        topic: `Written Expression: ${item.topic}`,
-        prompt: sentencePlain,
-        correctAnswer: `(${item.answer}) ${item.correction}`,
-        explanation: item.explanation,
-        isCorrect,
-      });
-    }
-  };
+  const sentencePlain = item.parts.map((p) => p.text).join("");
 
   return (
     <div className="space-y-4">
@@ -89,6 +121,7 @@ export default function WrittenExpressionCard({ onRecordAttempt }) {
             type="button"
             onClick={() => {
               setAnswers({});
+              setRevealedHints({});
               setCurrentIndex(0);
             }}
             className="inline-flex items-center gap-1 text-slate-500 hover:text-[#1B365D]"
@@ -102,7 +135,7 @@ export default function WrittenExpressionCard({ onRecordAttempt }) {
       {/* Kartu Soal Written Expression Autentik */}
       <div className="bg-white rounded-2xl border border-[#E5E2DA] p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="px-3 py-1 rounded-full text-xs font-bold font-mono tabular-nums bg-[#1B365D]/10 text-[#1B365D]">
               No. {currentIndex + 1} / {filteredItems.length}
             </span>
@@ -115,10 +148,43 @@ export default function WrittenExpressionCard({ onRecordAttempt }) {
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-500">
-            Klik langsung kata bergaris bawah yang <strong>SALAH</strong>
-          </p>
+
+          <div className="flex items-center gap-2">
+            {!selected && item.hint && (
+              <button
+                type="button"
+                onClick={() =>
+                  setRevealedHints((prev) => ({
+                    ...prev,
+                    [item.id]: !prev[item.id],
+                  }))
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                  hintOpen
+                    ? "bg-amber-50 border-amber-300 text-amber-900"
+                    : "bg-[#F8F7F4] border-[#E5E2DA] text-slate-700 hover:border-amber-400"
+                }`}
+              >
+                <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
+                <span>{hintOpen ? "Tutup Petunjuk" : "Petunjuk Pola"}</span>
+              </button>
+            )}
+            <p className="text-xs text-slate-500 hidden sm:block">
+              Klik kata bergaris bawah yang <strong>SALAH</strong>
+            </p>
+          </div>
         </div>
+
+        {/* Grammar Hint Banner (Pre-answer) */}
+        {!selected && hintOpen && item.hint && (
+          <div className="rounded-xl bg-amber-50/80 border border-amber-200 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm text-amber-950">
+            <Lightbulb className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold text-amber-900">Petunjuk Pola: </span>
+              {item.hint}
+            </div>
+          </div>
+        )}
 
         {/* Kalimat dengan Garis Bawah + Huruf A, B, C, D tepat di bawahnya */}
         <div className="p-6 rounded-xl bg-[#FAF9F5] border border-[#E5E2DA] text-lg sm:text-xl leading-[2.9rem] text-slate-900 font-serif">
@@ -208,7 +274,7 @@ export default function WrittenExpressionCard({ onRecordAttempt }) {
         {/* Kotak Koreksi & Pembahasan */}
         {selected && (
           <div
-            className={`rounded-xl p-5 border space-y-2.5 ${
+            className={`rounded-xl p-5 border space-y-3 ${
               selected === item.answer
                 ? "bg-emerald-50 border-emerald-200"
                 : "bg-rose-50 border-rose-200"
@@ -240,11 +306,27 @@ export default function WrittenExpressionCard({ onRecordAttempt }) {
             <p className="text-sm text-slate-700 leading-relaxed">
               {item.explanation}
             </p>
+            {onAskLecturer && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onAskLecturer(
+                      `Bedah soal Written Expression (${item.topic}) ini dong: "${sentencePlain}". Kenapa bagian (${item.answer}) salah (${item.correction}) dan kasih 1 contoh kalimat lain dengan pola jebakan yang sama.`
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#D4DCE6] text-[#1B365D] hover:bg-[#EEF2F6] text-xs font-bold transition"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Bedah Lebih Dalam dengan Lecturer AI</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
 
         {/* Navigasi Prev / Next */}
-        <div className="flex items-center justify-between pt-2 border-t border-[#E5E2DA]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E2DA]">
           <button
             type="button"
             onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
@@ -254,6 +336,12 @@ export default function WrittenExpressionCard({ onRecordAttempt }) {
             <ChevronLeft className="w-4 h-4" />
             Sebelumnya
           </button>
+
+          <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400">
+            <Keyboard className="w-3.5 h-3.5" />
+            <span>Shortcut: A–D jawab · ←/→ pindah soal</span>
+          </span>
+
           <button
             type="button"
             onClick={() =>
