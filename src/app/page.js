@@ -10,6 +10,7 @@ import {
   Layers,
   Flame,
   FileText,
+  MessageSquare,
 } from "lucide-react";
 import DashboardAndAnalytics from "./components/DashboardAndAnalytics";
 import ListeningStudioPlayer from "./components/ListeningStudioPlayer";
@@ -22,6 +23,7 @@ import {
   V2_STORAGE_KEY,
   LEGACY_STORAGE_KEY,
 } from "./lib/toeflScoring";
+import { LECTURER_NAME } from "@/lib/lecturerAI";
 
 const STORAGE_KEY = V2_STORAGE_KEY;
 
@@ -35,6 +37,8 @@ export default function UnifiedAcademyPage() {
   const [dailyStreak, setDailyStreak] = useState(1);
   const [lastActiveDate, setLastActiveDate] = useState(null);
   const [hydrated, setHydrated] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [pendingTutorPrompt, setPendingTutorPrompt] = useState(null);
 
   // Load aman dari localStorage (bebas hydration & react-hooks/set-state-in-effect error)
   useEffect(() => {
@@ -366,6 +370,10 @@ export default function UnifiedAcademyPage() {
             onReviewErrorItem={handleReviewErrorItem}
             onNavigate={handleNavigate}
             onImportFullData={handleImportFullData}
+            onAskLecturer={(promptText) => {
+              setPendingTutorPrompt(promptText);
+              setDrawerOpen(true);
+            }}
             storageKey={STORAGE_KEY}
           />
         </main>
@@ -376,8 +384,45 @@ export default function UnifiedAcademyPage() {
         <main className="max-w-5xl mx-auto px-4 py-6 pb-10">
           <AiTutorPanel
             activeContext={`TOEFL 550 Academy (${mainTab} - ${practiceSub})`}
+            pendingPrompt={pendingTutorPrompt}
+            onConsumePendingPrompt={() => setPendingTutorPrompt(null)}
           />
         </main>
+      )}
+
+      {/* FLOATING LECTURER TOEFL AI BUTTON & MOBILE/QUICK CHAT DRAWER */}
+      {mainTab !== "tutor" && !drawerOpen && (
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-label={`Buka chat ${LECTURER_NAME}`}
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-900/25 text-xs sm:text-sm font-extrabold transition-transform active:scale-95"
+        >
+          <MessageSquare className="w-4 h-4" />
+          <span>Tanya {LECTURER_NAME}</span>
+        </button>
+      )}
+
+      {mainTab !== "tutor" && drawerOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center sm:justify-end sm:p-5"
+          onClick={() => setDrawerOpen(false)}
+        >
+          <div
+            className="w-full sm:w-[420px] h-[82vh] sm:h-[620px] max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <AiTutorPanel
+              compact
+              activeContext={`TOEFL 550 Academy (${mainTab} - ${
+                mainTab === "practice" ? practiceSub : learnSub
+              })`}
+              pendingPrompt={pendingTutorPrompt}
+              onConsumePendingPrompt={() => setPendingTutorPrompt(null)}
+              onClose={() => setDrawerOpen(false)}
+            />
+          </div>
+        </div>
       )}
     </div>
   );

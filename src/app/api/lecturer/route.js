@@ -1,92 +1,179 @@
-import { NextResponse } from "next/server";
+import {
+  buildLecturerSystemPrompt,
+  detectPromptLanguageStyle,
+  generateSmartFallbackReply,
+  sanitizeLecturerOutput
+} from "@/lib/lecturerAI";
 
-const SYSTEM_PROMPT = `Kamu adalah Prof. Arya Pratama, dosen pembimbing TOEFL ITP di TOEFL 550 Academy.
-Gaya mengajar: hangat, tegas, praktis, fokus trik cepat mengejar skor 550+ (bukan teori bertele-tele).
-Aturan jawaban:
-1. Jawab ringkas dalam Bahasa Indonesia dengan contoh kalimat Bahasa Inggris yang jelas.
-2. Untuk soal Structure, selalu identifikasi Subject, Verb, Connector, atau jenis kata (Word Form).
-3. Untuk soal Listening/Reading, tunjukkan kata kunci, sinonim (parafrase), dan jebakan pengecohnya.`;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 25;
+const ipHits = new Map();
+
+function checkRateLimit(request) {
+  const forwarded = request.headers.get("x-forwarded-for");
+  const realIp = request.headers.get("x-real-ip");
+  const clientKey = (forwarded?.split(",")[0] || realIp || "local").trim();
+  const now = Date.now();
+
+  // Opportunistic cleanup so map stays small
+  if (ipHits.size > 500) {
+    for (const [key, stamps] of ipHits.entries()) {
+      const fresh = stamps.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+      if (fresh.length === 0) ipHits.delete(key);
+      else ipHits.set(key, fresh);
+    }
+  }
+
+  const prev = ipHits.get(clientKey) || [];
+  const recent = prev.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+
+  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+    const oldest = recent[0];
+    const retryAfterSeconds = Math.max(1, Math.ceil((RATE_LIMIT_WINDOW_MS - (now - oldest)) / 1000));
+    return { allowed: false, retryAfterSeconds };
+  }
+
+  recent.push(now);
+  ipHits.set(clientKey, recent);
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+function normalizeGeminiContents(history, currentMessage) {
+  const safeHistory = Array.isArray(history) ? history.slice(-6) : [];
+  const normalized = [];
+
+  for (const item of safeHistory) {
+    if (!item || typeof item.text !== "string") continue;
+    const text = item.text.trim();
+    if (!text) continue;
+    const role = item.sender === "user" || item.role === "user" ? "user" : "model";
+
+    // Gemini expects conversation turns to begin with a user message
+    if (normalized.length === 0 && role === "model") continue;
+
+    // Avoid consecutive duplicate roles by merging
+    const prev = normalized[normalized.length - 1];
+    if (prev && prev.role === role) {
+      prev.parts[0].text = `${prev.parts[0].text}\n${text}`;
+    } else {
+      normalized.push({ role, parts: [{ text }] });
+    }
+  }
+
+  // Append current user message (avoid duplicating if caller already included it at the tail)
+  const last = normalized[normalized.length - 1];
+  if (last && last.role === "user" && last.parts[0].text === currentMessage) {
+    return normalized;
+  }
+  if (last && last.role === "user") {
+    last.parts[0].text = `${last.parts[0].text}\n${currentMessage}`;
+  } else {
+    normalized.push({ role: "user", parts: [{ text: currentMessage }] });
+  }
+
+  return normalized;
+}
 
 export async function POST(request) {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json(
+    const rate = checkRateLimit(request);
+    if (!rate.allowed) {
+      return Response.json(
         {
-          error:
-            "GEMINI_API_KEY belum dipasang di Environment Variables Vercel.",
+          error: `Terlalu banyak permintaan. Coba lagi dalam ${rate.retryAfterSeconds} detik ya.`,
+          retryAfterSeconds: rate.retryAfterSeconds
         },
-        { status: 500 }
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) }
+        }
       );
     }
 
     const body = await request.json();
-    const { message, context = "", history = [] } = body || {};
+    const message = typeof body?.message === "string" ? body.message.trim().slice(0, 2000) : "";
 
-    if (!message || typeof message !== "string") {
-      return NextResponse.json(
-        { error: "Pesan tidak boleh kosong." },
+    if (!message) {
+      return Response.json(
+        { error: "Message is required." },
         { status: 400 }
       );
     }
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const currentTopic =
+      body?.currentTopic && typeof body.currentTopic === "object"
+        ? body.currentTopic
+        : typeof body?.context === "string" && body.context.trim()
+        ? { title: body.context.trim().slice(0, 140) }
+        : null;
+    const activeQuestion =
+      body?.activeQuestion && typeof body.activeQuestion === "object"
+        ? body.activeQuestion
+        : null;
+    const history = Array.isArray(body?.history) ? body.history : [];
 
-    const formattedHistory = Array.isArray(history)
-      ? history.slice(-6).map((item) => ({
-          role: item.role === "user" ? "user" : "model",
-          parts: [{ text: String(item.text || "") }],
-        }))
-      : [];
+    const languageStyle = detectPromptLanguageStyle(message);
+    const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
 
-    const userPrompt = context
-      ? `[Konteks Materi Aktif: ${context}]\n\nPertanyaan mahasiswa: ${message}`
-      : message;
-
-    const payload = {
-      systemInstruction: {
-        parts: [{ text: SYSTEM_PROMPT }],
-      },
-      contents: [
-        ...formattedHistory,
-        {
-          role: "user",
-          parts: [{ text: userPrompt }],
-        },
-      ],
-      generationConfig: {
-        temperature: 0.4,
-        maxOutputTokens: 700,
-      },
-    };
-
-    const geminiRes = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-
-    const data = await geminiRes.json();
-
-    if (!geminiRes.ok) {
-      return NextResponse.json(
-        {
-          error: data?.error?.message || "Gagal menghubungi Gemini API.",
-        },
-        { status: geminiRes.status }
-      );
+    if (!apiKey) {
+      return Response.json({
+        reply: generateSmartFallbackReply(message, currentTopic, activeQuestion, languageStyle),
+        languageStyle,
+        source: "fallback"
+      });
     }
 
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      "Maaf, Prof. Arya sedang memproses ulang jawaban. Coba kirim pertanyaan lagi ya.";
+    const systemPrompt = buildLecturerSystemPrompt({
+      languageStyle,
+      currentTopic,
+      activeQuestion
+    });
 
-    return NextResponse.json({ reply });
-  } catch (err) {
-    return NextResponse.json(
-      { error: "Terjadi kesalahan server pada AI Tutor.", detail: err.message },
-      { status: 500 }
+    const contents = normalizeGeminiContents(history, message);
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
+      apiKey
+    )}`;
+
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents,
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          temperature: 0.75,
+          maxOutputTokens: 450
+        }
+      })
+    });
+
+    if (response.ok) {
+      const result = await response.json();
+      const rawReply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const cleanReply = sanitizeLecturerOutput(rawReply);
+
+      if (cleanReply) {
+        return Response.json({
+          reply: cleanReply,
+          languageStyle,
+          source: "gemini"
+        });
+      }
+    }
+
+    return Response.json({
+      reply: generateSmartFallbackReply(message, currentTopic, activeQuestion, languageStyle),
+      languageStyle,
+      source: "fallback"
+    });
+  } catch {
+    return Response.json(
+      {
+        reply: generateSmartFallbackReply("", null, null, "id-mixed"),
+        languageStyle: "id-mixed",
+        source: "fallback"
+      },
+      { status: 200 }
     );
   }
 }

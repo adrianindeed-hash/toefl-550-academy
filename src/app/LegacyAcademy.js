@@ -194,6 +194,56 @@ function pickMostNaturalVoice(voices, targetLang) {
   return [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] || null;
 }
 
+function pickRoleEnglishVoice(voices, role = "narrator") {
+  if (!Array.isArray(voices) || voices.length === 0) return null;
+  const enVoices = voices.filter((v) => String(v.lang || "").toLowerCase().startsWith("en"));
+  const pool = enVoices.length > 0 ? enVoices : voices;
+
+  const maleHints = ["guy", "david", "mark", "alex", "daniel", "james", "ryan", "christopher", "male", "andrew", "brian", "george"];
+  const femaleHints = ["jenny", "aria", "samantha", "zira", "victoria", "karen", "emma", "michelle", "female", "sara", "ava", "sonia"];
+
+  const scoreRole = (v) => {
+    const name = String(v.name || "").toLowerCase();
+    const lang = String(v.lang || "").toLowerCase();
+    let s = 0;
+    if (name.includes("natural") || name.includes("neural")) s += 35;
+    if (name.includes("google")) s += 20;
+    if (lang === "en-us") s += 14;
+    if (role === "man" && maleHints.some((h) => name.includes(h))) s += 55;
+    if (role === "woman" && femaleHints.some((h) => name.includes(h))) s += 55;
+    if (role === "narrator" && (name.includes("aria") || name.includes("google us"))) s += 25;
+    return s;
+  };
+
+  return [...pool].sort((a, b) => scoreRole(b) - scoreRole(a))[0] || null;
+}
+
+function parseDialogueTurns(scriptText) {
+  const raw = String(scriptText || "").trim();
+  if (!raw) return null;
+  const regex = /\b(Man|Woman|Male|Female|Professor|Lecturer|Student|Narrator|Question)\s*:\s*/gi;
+  const matches = [...raw.matchAll(regex)];
+  if (matches.length < 2) return null;
+
+  const turns = [];
+  for (let i = 0; i < matches.length; i++) {
+    const label = matches[i][1].toLowerCase();
+    const start = matches[i].index + matches[i][0].length;
+    const end = i + 1 < matches.length ? matches[i + 1].index : raw.length;
+    const text = sanitizeSpeechText(raw.slice(start, end));
+    if (!text) continue;
+
+    let role = "narrator";
+    if (label === "man" || label === "male" || label === "professor" || label === "lecturer") {
+      role = "man";
+    } else if (label === "woman" || label === "female" || label === "student") {
+      role = "woman";
+    }
+    turns.push({ role, text });
+  }
+  return turns.length >= 2 ? turns : null;
+}
+
 // ============================================================================
 // 2. LECTURER TOEFL AI CLIENT ENGINE (API ROUTE + SMART OFFLINE FALLBACK)
 // ============================================================================
@@ -737,6 +787,8 @@ export default function App() {
 
   // Vault Sub-Tabs: errorlog | flashcards | awl
   const [vaultSubTab, setVaultSubTab] = useState("errorlog");
+  const [errorDrillMode, setErrorDrillMode] = useState(true);
+  const [errorDrillPicks, setErrorDrillPicks] = useState({});
   const [flashcardIndex, setFlashcardIndex] = useState(0);
   const [flashcardFlipped, setFlashcardFlipped] = useState(false);
   const [awlSearch, setAwlSearch] = useState("");
@@ -1273,9 +1325,47 @@ export default function App() {
     (audioKey, scriptText, oneTimeOnly = true, rate = 0.94) => {
       if (oneTimeOnly && playedAudioIds[audioKey]) return;
       if (oneTimeOnly) setPlayedAudioIds((prev) => ({ ...prev, [audioKey]: true }));
-      speakText(scriptText, "en-US", rate);
+
+      const turns = parseDialogueTurns(scriptText);
+      const synth = getSpeechSynthesisSafe();
+      if (!turns || !synth || isMuted) {
+        speakText(scriptText, "en-US", rate);
+        return;
+      }
+
+      synth.cancel();
+      const sessionId = ++speakSessionRef.current;
+      setActiveVoiceLang("en-US");
+      setAvatarState("speaking");
+      setLiveSubtitle("Memutar audio dialog Listening (Multi-Suara EN)...");
+
+      const playTurn = (idx) => {
+        if (speakSessionRef.current !== sessionId) return;
+        if (idx >= turns.length) {
+          setAvatarState("idle");
+          return;
+        }
+        const turn = turns[idx];
+        const voice = pickRoleEnglishVoice(availableVoices, turn.role);
+        const utter = new SpeechSynthesisUtterance(turn.text);
+        utter.lang = "en-US";
+        if (voice) utter.voice = voice;
+        utter.rate = rate;
+        utter.pitch = turn.role === "man" ? 0.92 : turn.role === "woman" ? 1.08 : 1.0;
+        utter.onend = () => {
+          if (speakSessionRef.current !== sessionId) return;
+          const pauseMs = turn.role === "narrator" ? 280 : 420;
+          setTimeout(() => playTurn(idx + 1), pauseMs);
+        };
+        utter.onerror = () => {
+          if (speakSessionRef.current === sessionId) setAvatarState("idle");
+        };
+        synth.speak(utter);
+      };
+
+      playTurn(0);
     },
-    [playedAudioIds, speakText]
+    [playedAudioIds, speakText, availableVoices, isMuted]
   );
 
   const toggleBookmark = (qId) => {
@@ -3399,27 +3489,127 @@ export default function App() {
                       </p>
                     ) : (
                       <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                          <span className="text-xs text-slate-500">
+                            {errorDrillMode
+                              ? "Jawab ulang tanpa melihat kunci dulu untuk memastikan kamu benar-benar paham."
+                              : "Mode review cepat: kunci & rumus langsung ditampilkan."}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setErrorDrillMode((m) => !m);
+                              setErrorDrillPicks({});
+                            }}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+                              errorDrillMode
+                                ? "bg-indigo-50 text-indigo-800 border-indigo-200"
+                                : "bg-slate-100 text-slate-700 border-slate-200"
+                            }`}
+                          >
+                            {errorDrillMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                            <span>{errorDrillMode ? "Mode Latih Ulang (Tertutup)" : "Mode Review (Terbuka)"}</span>
+                          </button>
+                        </div>
+
                         {bookmarkedIds.map((bId) => {
                           const q = allQuestionsMap[bId];
                           if (!q) return null;
+                          const pickedKey = errorDrillPicks[bId];
+                          const isPickedRight = pickedKey === q.correctKey;
+                          const showSolution = !errorDrillMode || Boolean(pickedKey);
+
                           return (
-                            <div key={bId} className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
-                              <div className="flex items-center justify-between gap-2">
+                            <div key={bId} className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-[11px] font-extrabold text-[#1E3A8A]">
                                   {q.topicCode} • {q.skillTag}
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => toggleBookmark(bId)}
-                                  className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg hover:bg-emerald-200"
-                                >
-                                  Sudah Paham ✓
-                                </button>
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setShowDosenPanel(true);
+                                      handleSendChat(
+                                        null,
+                                        `Bedah soal ${q.skillTag || q.topicCode} ini dong: "${q.prompt}". Kenapa kunci jawabannya ${q.correctKey} dan apa jebakannya?`
+                                      );
+                                    }}
+                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-lg hover:bg-indigo-200"
+                                  >
+                                    <Sparkles className="w-3 h-3" />
+                                    <span>Bedah AI</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleBookmark(bId)}
+                                    className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg hover:bg-emerald-200"
+                                  >
+                                    Sudah Paham ✓
+                                  </button>
+                                </div>
                               </div>
+
                               <p className="text-xs sm:text-sm font-bold text-slate-900">{q.prompt}</p>
-                              <div className="text-xs text-emerald-800 font-bold">
-                                Kunci: {q.correctKey} — {q.formula}
-                              </div>
+
+                              {errorDrillMode && Array.isArray(q.options) && q.options.length > 0 && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                  {q.options.map((opt) => {
+                                    const isSelected = pickedKey === opt.key;
+                                    const isCorrectOpt = opt.key === q.correctKey;
+                                    let optCls = "bg-white border-slate-200 hover:border-[#1E3A8A] text-slate-800";
+                                    if (pickedKey) {
+                                      if (isCorrectOpt) optCls = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
+                                      else if (isSelected) optCls = "bg-rose-50 border-rose-400 text-rose-900";
+                                      else optCls = "bg-slate-100 border-slate-200 text-slate-400";
+                                    }
+                                    return (
+                                      <button
+                                        key={opt.key}
+                                        type="button"
+                                        disabled={Boolean(pickedKey)}
+                                        onClick={() => {
+                                          setErrorDrillPicks((prev) => ({ ...prev, [bId]: opt.key }));
+                                          touchDailyStreak();
+                                        }}
+                                        className={`text-left px-3 py-2 rounded-lg border text-xs flex items-center gap-2 transition ${optCls}`}
+                                      >
+                                        <span className="font-black shrink-0">{opt.key}.</span>
+                                        <span className="truncate">{opt.text}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+
+                              {showSolution ? (
+                                <div
+                                  className={`text-xs font-bold p-2.5 rounded-lg border ${
+                                    pickedKey && !isPickedRight
+                                      ? "bg-rose-50 border-rose-200 text-rose-900"
+                                      : "bg-emerald-50 border-emerald-200 text-emerald-800"
+                                  }`}
+                                >
+                                  {pickedKey && (
+                                    <span className="mr-1.5">
+                                      {isPickedRight ? "Tepat sekali!" : `Jawabanmu ${pickedKey} kurang tepat.`}
+                                    </span>
+                                  )}
+                                  Kunci: {q.correctKey} — {q.formula}
+                                </div>
+                              ) : (
+                                !Array.isArray(q.options) && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setErrorDrillPicks((prev) => ({ ...prev, [bId]: q.correctKey }))
+                                    }
+                                    className="text-xs font-bold text-[#1E3A8A] hover:underline"
+                                  >
+                                    Lihat Kunci &amp; Pembahasan →
+                                  </button>
+                                )
+                              )}
                             </div>
                           );
                         })}
@@ -3657,6 +3847,28 @@ export default function App() {
                   ))}
                   {isSendingChat && <div className="text-[11px] text-slate-400 italic">{LECTURER_NAME} sedang menyiapkan penjelasan...</div>}
                   <div ref={chatEndRef} />
+                </div>
+
+                {/* Contextual Quick-Prompt Chips */}
+                <div className="px-2.5 py-2 border-t border-slate-100 bg-slate-50/70 flex items-center gap-1.5 overflow-x-auto">
+                  {[
+                    `Kasih 1 soal jebakan cepat tentang ${currentTopic.shortTitle}`,
+                    `Explain ${currentTopic.shortTitle} in English with an example`,
+                    activeTab !== "materi" && activeQuestion
+                      ? `Bedah pola soal ini tanpa kasih bocoran dulu`
+                      : `Apa jebakan paling sering keluar di topik ini?`
+                  ].map((chip, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      disabled={isSendingChat}
+                      onClick={() => handleSendChat(null, chip)}
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-[10px] font-bold text-slate-700 transition disabled:opacity-50"
+                    >
+                      <Sparkles className="w-2.5 h-2.5 text-amber-500 shrink-0" />
+                      <span>{chip}</span>
+                    </button>
+                  ))}
                 </div>
 
                 <form onSubmit={(e) => handleSendChat(e)} className="p-2.5 border-t border-slate-200 bg-slate-50 flex items-center gap-1.5">
