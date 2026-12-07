@@ -178,7 +178,13 @@ export default function DashboardAndAnalytics({
               href="/"
               className="text-xs font-semibold text-indigo-600 hover:underline"
             >
-              Lihat Silabus Lengkap 18 Modul →
+             <button
+              type="button"
+              onClick={() => onNavigate && onNavigate("legacy_modules")}
+              className="text-xs font-semibold text-indigo-600 hover:underline"
+              >
+               Lihat Silabus Lengkap 18 Modul →
+              </button>
             </a>
           </div>
 
