@@ -2,16 +2,16 @@ import './globals.css';
 import Script from 'next/script';
 
 export const metadata = {
-  title: 'TOEFL 550 Academy — Lecturer TOEFL AI & Quiz App',
+  title: "TOEFL 550 Academy",
   description:
-    'Aplikasi Persiapan TOEFL ITP Target Skor 550+ dengan Lecturer TOEFL AI Bilingual, Bank 300+ Soal, dan Simulasi Interaktif.',
-  manifest: '/manifest.json',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'TOEFL 550'
-  }
+    "Platform belajar TOEFL ITP target skor 550+ lengkap dengan 18 modul, Listening Studio MP3, Written Expression, Sprint 5 Hari, dan AI Tutor.",
+  manifest: "/manifest.json",
 };
+
+export const viewport = {
+  themeColor: "#4f46e5",
+};
+
 
 export const viewport = {
   themeColor: '#1E3A8A',
