@@ -11,10 +11,12 @@ import {
   Flame,
   FileText,
   MessageSquare,
+  BookMarked,
 } from "lucide-react";
 import DashboardAndAnalytics from "./components/DashboardAndAnalytics";
 import ListeningStudioPlayer from "./components/ListeningStudioPlayer";
 import WrittenExpressionCard from "./components/WrittenExpressionCard";
+import VocabFlashcardDeck from "./components/VocabFlashcardDeck";
 import AiTutorPanel from "./components/AiTutorPanel";
 import LegacyAcademy from "./LegacyAcademy";
 import {
@@ -30,10 +32,12 @@ const STORAGE_KEY = V2_STORAGE_KEY;
 export default function UnifiedAcademyPage() {
   const [mainTab, setMainTab] = useState("learn"); // "learn" | "practice" | "review" | "tutor"
   const [learnSub, setLearnSub] = useState("sprint"); // "sprint" | "modules"
-  const [practiceSub, setPracticeSub] = useState("listening"); // "listening" | "we" | "full"
+  const [practiceSub, setPracticeSub] = useState("listening"); // "listening" | "we" | "vocab" | "full"
 
   const [attemptHistory, setAttemptHistory] = useState([]);
   const [errorLog, setErrorLog] = useState({});
+  const [vocabMastery, setVocabMastery] = useState({});
+  const [dailyGoal, setDailyGoal] = useState(10);
   const [dailyStreak, setDailyStreak] = useState(1);
   const [lastActiveDate, setLastActiveDate] = useState(null);
   const [hydrated, setHydrated] = useState(false);
@@ -54,6 +58,12 @@ export default function UnifiedAcademyPage() {
           }
           if (parsed.errorLog && typeof parsed.errorLog === "object") {
             setErrorLog(parsed.errorLog);
+          }
+          if (parsed.vocabMastery && typeof parsed.vocabMastery === "object") {
+            setVocabMastery(parsed.vocabMastery);
+          }
+          if (typeof parsed.dailyGoal === "number" && parsed.dailyGoal >= 5) {
+            setDailyGoal(parsed.dailyGoal);
           }
           const updated = computeUpdatedDailyStreak(
             parsed.dailyStreak,
@@ -83,12 +93,27 @@ export default function UnifiedAcademyPage() {
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ attemptHistory, errorLog, dailyStreak, lastActiveDate })
+        JSON.stringify({
+          attemptHistory,
+          errorLog,
+          vocabMastery,
+          dailyGoal,
+          dailyStreak,
+          lastActiveDate,
+        })
       );
     } catch {
       // Abaikan jika kuota penuh
     }
-  }, [attemptHistory, errorLog, dailyStreak, lastActiveDate, hydrated]);
+  }, [
+    attemptHistory,
+    errorLog,
+    vocabMastery,
+    dailyGoal,
+    dailyStreak,
+    lastActiveDate,
+    hydrated,
+  ]);
 
   const touchDailyStreak = useCallback(() => {
     setLastActiveDate((prevDate) => {
@@ -128,6 +153,14 @@ export default function UnifiedAcademyPage() {
     [touchDailyStreak]
   );
 
+  const handleUpdateVocabMastery = useCallback(
+    (cardId, status) => {
+      setVocabMastery((prev) => ({ ...prev, [cardId]: status }));
+      touchDailyStreak();
+    },
+    [touchDailyStreak]
+  );
+
   const handleNavigate = (target) => {
     if (target === "practice_listening") {
       setMainTab("practice");
@@ -135,6 +168,9 @@ export default function UnifiedAcademyPage() {
     } else if (target === "practice_we") {
       setMainTab("practice");
       setPracticeSub("we");
+    } else if (target === "practice_vocab") {
+      setMainTab("practice");
+      setPracticeSub("vocab");
     } else if (target === "legacy_modules") {
       setMainTab("learn");
       setLearnSub("modules");
@@ -158,6 +194,12 @@ export default function UnifiedAcademyPage() {
     }
     if (v2Data.errorLog && typeof v2Data.errorLog === "object") {
       setErrorLog(v2Data.errorLog);
+    }
+    if (v2Data.vocabMastery && typeof v2Data.vocabMastery === "object") {
+      setVocabMastery(v2Data.vocabMastery);
+    }
+    if (typeof v2Data.dailyGoal === "number" && v2Data.dailyGoal >= 5) {
+      setDailyGoal(v2Data.dailyGoal);
     }
     if (typeof v2Data.dailyStreak === "number") {
       setDailyStreak(Math.max(1, v2Data.dailyStreak));
@@ -289,7 +331,12 @@ export default function UnifiedAcademyPage() {
                 viewMode="learn"
                 attemptHistory={attemptHistory}
                 errorLog={errorLog}
+                vocabMastery={vocabMastery}
+                dailyGoal={dailyGoal}
+                onChangeDailyGoal={setDailyGoal}
+                onRecordAttempt={handleRecordAttempt}
                 onNavigate={handleNavigate}
+                onAskLecturer={handleOpenLecturerWithPrompt}
                 storageKey={STORAGE_KEY}
               />
             </main>
@@ -332,7 +379,19 @@ export default function UnifiedAcademyPage() {
               }`}
             >
               <PenTool className="w-4 h-4" />
-              Written Expression (Garis Bawah A–D)
+              Written Expression (20 Soal A–D)
+            </button>
+            <button
+              type="button"
+              onClick={() => setPracticeSub("vocab")}
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition ${
+                practiceSub === "vocab"
+                  ? "bg-[#1B365D] text-white shadow-2xs"
+                  : "bg-white border border-[#E5E2DA] text-slate-700 hover:border-[#1B365D]/40"
+              }`}
+            >
+              <BookMarked className="w-4 h-4" />
+              Vocab &amp; Idiom 550+
             </button>
             <button
               type="button"
@@ -350,13 +409,30 @@ export default function UnifiedAcademyPage() {
 
           {practiceSub === "listening" && (
             <main className="max-w-6xl mx-auto px-4 py-4 pb-10">
-              <ListeningStudioPlayer onRecordAttempt={handleRecordAttempt} />
+              <ListeningStudioPlayer
+                onRecordAttempt={handleRecordAttempt}
+                onAskLecturer={handleOpenLecturerWithPrompt}
+              />
             </main>
           )}
 
           {practiceSub === "we" && (
             <main className="max-w-6xl mx-auto px-4 py-4 pb-10">
-              <WrittenExpressionCard onRecordAttempt={handleRecordAttempt} />
+              <WrittenExpressionCard
+                onRecordAttempt={handleRecordAttempt}
+                onAskLecturer={handleOpenLecturerWithPrompt}
+              />
+            </main>
+          )}
+
+          {practiceSub === "vocab" && (
+            <main className="max-w-6xl mx-auto px-4 py-4 pb-10">
+              <VocabFlashcardDeck
+                vocabMastery={vocabMastery}
+                onUpdateMastery={handleUpdateVocabMastery}
+                onRecordAttempt={handleRecordAttempt}
+                onAskLecturer={handleOpenLecturerWithPrompt}
+              />
             </main>
           )}
 
@@ -380,6 +456,9 @@ export default function UnifiedAcademyPage() {
             viewMode="review"
             attemptHistory={attemptHistory}
             errorLog={errorLog}
+            vocabMastery={vocabMastery}
+            dailyGoal={dailyGoal}
+            onChangeDailyGoal={setDailyGoal}
             onReviewErrorItem={handleReviewErrorItem}
             onNavigate={handleNavigate}
             onImportFullData={handleImportFullData}

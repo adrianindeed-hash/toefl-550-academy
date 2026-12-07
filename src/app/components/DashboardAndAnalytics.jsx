@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useRef } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   Compass,
   Flame,
@@ -17,19 +17,30 @@ import {
   Eye,
   EyeOff,
   Sparkles,
+  Calendar,
+  BookMarked,
+  RefreshCw,
 } from "lucide-react";
 import {
   calculateToeflScore,
   analyzeSubTopics,
   exportProgressToJson,
   parseImportedProgress,
+  computeDailyActivity,
+  estimateRawScoresFromAttempts,
 } from "../lib/toeflScoring";
 import { SPRINT_5_DAYS } from "../data/sprintModeData";
+import { ACADEMIC_VOCAB_DECK } from "../data/vocabBank";
+import QuickDiagnosticWidget from "./QuickDiagnosticWidget";
 
 export default function DashboardAndAnalytics({
   viewMode = "learn", // "learn" (Dashboard + Sprint) | "review" (Skor + Analitik + Error Log + Backup)
   attemptHistory = [],
   errorLog = {},
+  vocabMastery = {},
+  dailyGoal = 10,
+  onChangeDailyGoal,
+  onRecordAttempt,
   onReviewErrorItem,
   onNavigate,
   onImportFullData,
@@ -43,10 +54,22 @@ export default function DashboardAndAnalytics({
     structure: 28,
     reading: 35,
   });
+  const [syncNotice, setSyncNotice] = useState("");
   const [backupNotice, setBackupNotice] = useState("");
   const [hideErrorAnswers, setHideErrorAnswers] = useState(true);
   const [revealedErrorIds, setRevealedErrorIds] = useState({});
+  const [referenceDate, setReferenceDate] = useState(null);
   const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setReferenceDate(new Date());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const scoreReport = useMemo(
     () =>
@@ -64,6 +87,22 @@ export default function DashboardAndAnalytics({
     [attemptHistory]
   );
 
+  const dailyActivity = useMemo(
+    () => computeDailyActivity(attemptHistory, 7, referenceDate),
+    [attemptHistory, referenceDate]
+  );
+
+  const estimatedRaw = useMemo(
+    () => estimateRawScoresFromAttempts(attemptHistory),
+    [attemptHistory]
+  );
+
+  const vocabMasteredCount = useMemo(
+    () =>
+      ACADEMIC_VOCAB_DECK.filter((c) => vocabMastery[c.id] === "hafal").length,
+    [vocabMastery]
+  );
+
   const errorEntries = useMemo(() => Object.values(errorLog || {}), [errorLog]);
   const activeErrors = errorEntries.filter((e) => e.status !== "mastered");
   const masteredErrors = errorEntries.filter((e) => e.status === "mastered");
@@ -71,10 +110,38 @@ export default function DashboardAndAnalytics({
   const sprintDay =
     SPRINT_5_DAYS.find((d) => d.day === activeDay) || SPRINT_5_DAYS[0];
 
+  const weakestTopic = subTopicStats.length > 0 ? subTopicStats[0] : null;
+  const dailyGoalPct = Math.min(
+    100,
+    Math.round((dailyActivity.todayCount / Math.max(1, dailyGoal)) * 100)
+  );
+
+  const handleSyncFromPractice = () => {
+    if (!estimatedRaw.hasData) return;
+    setRawInputs((prev) => ({
+      listening:
+        estimatedRaw.listening !== null ? estimatedRaw.listening : prev.listening,
+      structure:
+        estimatedRaw.structure !== null ? estimatedRaw.structure : prev.structure,
+      reading:
+        estimatedRaw.reading !== null ? estimatedRaw.reading : prev.reading,
+    }));
+    const parts = [];
+    if (estimatedRaw.counts.listening > 0)
+      parts.push(`Listening (${estimatedRaw.counts.listening} soal)`);
+    if (estimatedRaw.counts.structure > 0)
+      parts.push(`Structure (${estimatedRaw.counts.structure} soal)`);
+    if (estimatedRaw.counts.reading > 0)
+      parts.push(`Reading (${estimatedRaw.counts.reading} soal)`);
+    setSyncNotice(`Estimasi diisi dari akurasi latihanmu: ${parts.join(", ")}.`);
+  };
+
   const handleExport = () => {
     exportProgressToJson(storageKey, {
       attemptHistory,
       errorLog,
+      vocabMastery,
+      dailyGoal,
       rawInputs,
       targetScore,
     });
@@ -170,6 +237,113 @@ export default function DashboardAndAnalytics({
             </button>
           </div>
         </div>
+
+        {/* Target Harian & Rekomendasi Fokus Hari Ini */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5E2DA] p-5 shadow-xs space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#1B365D]">
+                  Target Latihan Hari Ini
+                </span>
+                <p className="text-sm font-bold text-slate-900 mt-0.5 font-mono tabular-nums">
+                  {dailyActivity.todayCount} / {dailyGoal} soal selesai (
+                  {dailyGoalPct}%)
+                </p>
+              </div>
+              {onChangeDailyGoal && (
+                <div className="inline-flex items-center gap-1 bg-[#F2F0EA] border border-[#E5E2DA] p-1 rounded-xl text-[11px] font-bold">
+                  {[10, 20, 30].map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => onChangeDailyGoal(g)}
+                      className={`px-2.5 py-1 rounded-lg font-mono tabular-nums transition ${
+                        dailyGoal === g
+                          ? "bg-[#1B365D] text-white"
+                          : "text-slate-700 hover:bg-white"
+                      }`}
+                    >
+                      {g}/hari
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="h-2.5 w-full rounded-full bg-[#EFECE5] overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ${
+                  dailyGoalPct >= 100 ? "bg-emerald-600" : "bg-[#1B365D]"
+                }`}
+                style={{ width: `${dailyGoalPct}%` }}
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <span>
+                {dailyGoalPct >= 100
+                  ? "Target harian tercapai. Lanjutkan review Error Log atau Vocab 550+."
+                  : weakestTopic
+                  ? `Fokus terlemah saat ini: ${weakestTopic.topic} (${weakestTopic.accuracy}%).`
+                  : "Mulai dari Cek Kesiapan 6 soal di bawah atau drill Written Expression."}
+              </span>
+              {weakestTopic && onNavigate && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate(
+                      weakestTopic.section.toLowerCase().includes("listen")
+                        ? "practice_listening"
+                        : weakestTopic.section.toLowerCase().includes("read")
+                        ? "practice_vocab"
+                        : "practice_we"
+                    )
+                  }
+                  className="font-bold text-[#1B365D] hover:underline whitespace-nowrap"
+                >
+                  Latih Area Ini →
+                </button>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate && onNavigate("practice_vocab")}
+            className="text-left bg-white hover:border-[#1B365D]/40 rounded-2xl border border-[#E5E2DA] p-5 shadow-xs flex flex-col justify-between space-y-3 transition"
+          >
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-800">
+                  <BookMarked className="w-3.5 h-3.5" />
+                  Vocab &amp; Idiom 550+
+                </span>
+                <span className="font-mono tabular-nums text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  {vocabMasteredCount}/{ACADEMIC_VOCAB_DECK.length} Hafal
+                </span>
+              </div>
+              <p className="text-base font-bold text-slate-900">
+                30 Kartu Flashcard &amp; Kuis Cepat
+              </p>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Reading academic verbs, Listening Part A idioms, dan pasangan
+                kata jebakan Structure.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1B365D]">
+              Buka Deck Flashcard
+              <ArrowRight className="w-3.5 h-3.5" />
+            </span>
+          </button>
+        </div>
+
+        {/* Cek Kesiapan Cepat (6 Soal Lintas Section) */}
+        <QuickDiagnosticWidget
+          onRecordAttempt={onRecordAttempt}
+          onNavigate={onNavigate}
+          onAskLecturer={onAskLecturer}
+        />
 
         {/* Kurikulum Sprint 5 Hari (Crash Course 550+) */}
         <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-5">
@@ -292,24 +466,43 @@ export default function DashboardAndAnalytics({
             </h3>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 bg-[#F2F0EA] border border-[#E5E2DA] p-1 rounded-xl text-xs font-bold">
-            <Target className="w-4 h-4 ml-2 text-[#1B365D]" />
-            {[500, 550, 600].map((t) => (
+          <div className="flex flex-wrap items-center gap-2">
+            {estimatedRaw.hasData && (
               <button
-                key={t}
                 type="button"
-                onClick={() => setTargetScore(t)}
-                className={`px-3 py-1.5 rounded-lg font-mono tabular-nums transition ${
-                  targetScore === t
-                    ? "bg-[#1B365D] text-white"
-                    : "text-slate-700 hover:bg-white/70"
-                }`}
+                onClick={handleSyncFromPractice}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E9F2] border border-[#D4DCE6] text-[#1B365D] text-xs font-bold transition"
               >
-                Target {t}
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Isi dari Akurasi Latihan</span>
               </button>
-            ))}
+            )}
+
+            <div className="inline-flex items-center gap-1.5 bg-[#F2F0EA] border border-[#E5E2DA] p-1 rounded-xl text-xs font-bold">
+              <Target className="w-4 h-4 ml-2 text-[#1B365D]" />
+              {[500, 550, 600].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTargetScore(t)}
+                  className={`px-3 py-1.5 rounded-lg font-mono tabular-nums transition ${
+                    targetScore === t
+                      ? "bg-[#1B365D] text-white"
+                      : "text-slate-700 hover:bg-white/70"
+                  }`}
+                >
+                  Target {t}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
+
+        {syncNotice && (
+          <p className="text-xs font-semibold text-[#1B365D] bg-[#EEF2F6] border border-[#D4DCE6] rounded-xl px-3.5 py-2">
+            {syncNotice}
+          </p>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Sliders Raw Score */}
@@ -356,12 +549,13 @@ export default function DashboardAndAnalytics({
                   min={0}
                   max={sec.max}
                   value={rawInputs[sec.key]}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    setSyncNotice("");
                     setRawInputs((prev) => ({
                       ...prev,
                       [sec.key]: Number(e.target.value),
-                    }))
-                  }
+                    }));
+                  }}
                   className={`w-full ${sec.color}`}
                 />
                 <p className="text-xs text-slate-600">
@@ -414,6 +608,64 @@ export default function DashboardAndAnalytics({
               )}
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Aktivitas Belajar 7 Hari Terakhir & Penguasaan Vocab 550+ */}
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-5 h-5 text-[#1B365D]" />
+            <h3 className="text-lg font-bold tracking-tight text-slate-900">
+              Konsistensi Latihan 7 Hari Terakhir
+            </h3>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums">
+            <span className="px-2.5 py-1 rounded-lg bg-[#F2F0EA] text-slate-700 font-bold">
+              Hari ini: {dailyActivity.todayCount}/{dailyGoal} soal
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">
+              Vocab 550+: {vocabMasteredCount}/{ACADEMIC_VOCAB_DECK.length} Hafal
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-7 gap-2 pt-2">
+          {dailyActivity.days.map((d) => {
+            const barPct =
+              d.total === 0
+                ? 0
+                : Math.max(14, Math.round((d.total / dailyActivity.maxTotal) * 100));
+            return (
+              <div
+                key={d.dateKey}
+                className="flex flex-col items-center gap-1.5"
+              >
+                <span className="text-[11px] font-mono tabular-nums font-bold text-slate-600">
+                  {d.total}
+                </span>
+                <div className="w-full h-24 rounded-xl bg-[#F4F2EC] border border-[#E5E2DA] flex items-end p-1">
+                  <div
+                    className={`w-full rounded-lg transition-all duration-300 ${
+                      d.isToday
+                        ? "bg-[#1B365D]"
+                        : d.total > 0
+                        ? "bg-emerald-600/80"
+                        : "bg-transparent"
+                    }`}
+                    style={{ height: `${barPct}%` }}
+                  />
+                </div>
+                <span
+                  className={`text-[11px] font-semibold ${
+                    d.isToday ? "text-[#1B365D] font-bold" : "text-slate-500"
+                  }`}
+                >
+                  {d.label}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
 

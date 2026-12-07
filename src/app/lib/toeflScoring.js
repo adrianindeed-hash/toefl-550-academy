@@ -283,3 +283,110 @@ export function parseImportedProgress(file) {
     reader.readAsText(file);
   });
 }
+
+const SHORT_DAY_LABELS = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+/**
+ * Compute real per-day practice volume over the last `days` local calendar days.
+ */
+export function computeDailyActivity(
+  attemptHistory = [],
+  days = 7,
+  now = null
+) {
+  if (!now || !(now instanceof Date) || Number.isNaN(now.getTime())) {
+    return {
+      days: [],
+      todayCount: 0,
+      todayCorrect: 0,
+      maxTotal: 1,
+    };
+  }
+
+  const buckets = [];
+  const byKey = {};
+
+  for (let offset = days - 1; offset >= 0; offset -= 1) {
+    const d = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - offset
+    );
+    const dateKey = getLocalDateKey(d);
+    const entry = {
+      dateKey,
+      label: SHORT_DAY_LABELS[d.getDay()],
+      dayNum: d.getDate(),
+      total: 0,
+      correct: 0,
+      isToday: offset === 0,
+    };
+    buckets.push(entry);
+    byKey[dateKey] = entry;
+  }
+
+  for (const item of attemptHistory) {
+    if (!item?.timestamp) continue;
+    const parsed = new Date(item.timestamp);
+    if (Number.isNaN(parsed.getTime())) continue;
+    const key = getLocalDateKey(parsed);
+    const bucket = byKey[key];
+    if (!bucket) continue;
+    bucket.total += 1;
+    if (item.isCorrect) bucket.correct += 1;
+  }
+
+  const todayEntry = buckets[buckets.length - 1] || { total: 0, correct: 0 };
+  const maxTotal = Math.max(1, ...buckets.map((b) => b.total));
+
+  return {
+    days: buckets,
+    todayCount: todayEntry.total,
+    todayCorrect: todayEntry.correct,
+    maxTotal,
+  };
+}
+
+/**
+ * Estimate TOEFL ITP raw scores (Listening /50, Structure /40, Reading /50)
+ * from recorded practice accuracy. Sections without attempts stay null so the
+ * caller can keep the user's current slider value.
+ */
+export function estimateRawScoresFromAttempts(attemptHistory = []) {
+  const tally = {
+    listening: { total: 0, correct: 0, max: 50 },
+    structure: { total: 0, correct: 0, max: 40 },
+    reading: { total: 0, correct: 0, max: 50 },
+  };
+
+  for (const item of attemptHistory) {
+    const sec = String(item?.section || "").toLowerCase();
+    let key = null;
+    if (sec.includes("listen")) key = "listening";
+    else if (sec.includes("struct") || sec.includes("written")) key = "structure";
+    else if (sec.includes("read")) key = "reading";
+    if (!key) continue;
+
+    tally[key].total += 1;
+    if (item.isCorrect) tally[key].correct += 1;
+  }
+
+  const project = (entry) =>
+    entry.total > 0
+      ? clamp((entry.correct / entry.total) * entry.max, 0, entry.max)
+      : null;
+
+  return {
+    listening: project(tally.listening),
+    structure: project(tally.structure),
+    reading: project(tally.reading),
+    counts: {
+      listening: tally.listening.total,
+      structure: tally.structure.total,
+      reading: tally.reading.total,
+    },
+    hasData:
+      tally.listening.total + tally.structure.total + tally.reading.total > 0,
+  };
+}
+

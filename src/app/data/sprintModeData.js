@@ -76,12 +76,12 @@ export const SPRINT_5_DAYS = [
     quickCompare: [
       {
         label: "Word Form",
-        example: "❌ an importance discovery  →  ✅ an important discovery",
+        example: "Salah: an importance discovery  ->  Benar: an important discovery",
         note: "Akhiran -ance/-tion = Noun; -ant/-al/-ive = Adjective.",
       },
       {
         label: "Pasif + Modal",
-        example: "❌ must be follow by  →  ✅ must be followed by",
+        example: "Salah: must be follow by  ->  Benar: must be followed by",
         note: "Ada sinyal 'by' = pasif (modal + be + V3).",
       },
     ],
@@ -167,8 +167,8 @@ export const SPRINT_5_DAYS = [
       },
     ],
     recommendedAction: {
-      label: "Buka Split-Screen Reading (Web Utama)",
-      targetTab: "legacy_modules",
+      label: "Buka Split-Screen Reading & Simulasi",
+      targetTab: "legacy_reading",
     },
   },
   {
