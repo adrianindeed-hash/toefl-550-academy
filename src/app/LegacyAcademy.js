@@ -48,7 +48,8 @@ import {
   AlertTriangle,
   Search,
   PanelRightClose,
-  PanelRightOpen
+  PanelRightOpen,
+  Upload
 } from "lucide-react";
 
 import {
@@ -71,12 +72,19 @@ import {
   detectPromptLanguageStyle,
   generateSmartFallbackReply
 } from "@/lib/lecturerAI";
+import {
+  computeUpdatedDailyStreak,
+  exportProgressToJson,
+  parseImportedProgress,
+  LEGACY_STORAGE_KEY,
+  V2_STORAGE_KEY
+} from "./lib/toeflScoring";
 
 // ============================================================================
 // 1. SAFE RUNTIME, STORAGE & NATURAL BILINGUAL VOICE HELPERS
 // ============================================================================
 const isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
-const STORAGE_KEY = "toefl_550_complete_syllabus_v6";
+const STORAGE_KEY = LEGACY_STORAGE_KEY;
 
 function getSpeechSynthesisSafe() {
   if (!isBrowser || !("speechSynthesis" in window)) return null;
@@ -649,6 +657,8 @@ export default function App() {
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
   const [diagnosticScore, setDiagnosticScore] = useState(null);
   const [streakCount, setStreakCount] = useState(1);
+  const [lastActiveDate, setLastActiveDate] = useState(null);
+  const [itpHistory, setItpHistory] = useState([]);
   const [gameHighScore, setGameHighScore] = useState(0);
   const [vocabHighScore, setVocabHighScore] = useState(0);
   const [listeningScore, setListeningScore] = useState(0);
@@ -668,6 +678,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showVoiceSettings, setShowVoiceSettings] = useState(false);
   const [showDosenPanel, setShowDosenPanel] = useState(true);
+  const [backupNotice, setBackupNotice] = useState("");
 
   // AI Voice & Avatar State
   const [avatarState, setAvatarState] = useState("idle");
@@ -714,6 +725,8 @@ export default function App() {
   const [itpSecondsLeft, setItpSecondsLeft] = useState(35 * 60);
   const [itpAnswers, setItpAnswers] = useState({});
   const [itpFinished, setItpFinished] = useState(false);
+  const [itpReviewSectionIdx, setItpReviewSectionIdx] = useState(0);
+  const [itpReviewWrongOnly, setItpReviewWrongOnly] = useState(true);
 
   // Lab Listening (with Speed Control + Practice vs Exam Mode)
   const [listenIndex, setListenIndex] = useState(0);
@@ -731,6 +744,7 @@ export default function App() {
   const chatEndRef = useRef(null);
   const speakSessionRef = useRef(0);
   const recognitionRef = useRef(null);
+  const importFileRef = useRef(null);
 
   // ==========================================================================
   // HYDRATION-SAFE LOAD & AUTO-SAVE TO LOCALSTORAGE
@@ -749,7 +763,13 @@ export default function App() {
             if (parsed.completedTopics) setCompletedTopics(parsed.completedTopics);
             if (Array.isArray(parsed.bookmarkedIds)) setBookmarkedIds(parsed.bookmarkedIds);
             if (typeof parsed.diagnosticScore === "number") setDiagnosticScore(parsed.diagnosticScore);
-            if (typeof parsed.streakCount === "number") setStreakCount(parsed.streakCount);
+            const updatedStreak = computeUpdatedDailyStreak(
+              parsed.streakCount,
+              parsed.lastActiveDate
+            );
+            setStreakCount(updatedStreak.streakCount);
+            setLastActiveDate(updatedStreak.lastActiveDate);
+            if (Array.isArray(parsed.itpHistory)) setItpHistory(parsed.itpHistory);
             if (typeof parsed.gameHighScore === "number") setGameHighScore(parsed.gameHighScore);
             if (typeof parsed.vocabHighScore === "number") setVocabHighScore(parsed.vocabHighScore);
             if (typeof parsed.listeningScore === "number") setListeningScore(parsed.listeningScore);
@@ -757,6 +777,10 @@ export default function App() {
             if (typeof parsed.selectedLevel === "string") setSelectedLevel(parsed.selectedLevel);
             if (typeof parsed.selectedTopicId === "string") setSelectedTopicId(parsed.selectedTopicId);
           }
+        } else {
+          const initialStreak = computeUpdatedDailyStreak(0, null);
+          setStreakCount(initialStreak.streakCount);
+          setLastActiveDate(initialStreak.lastActiveDate);
         }
       } catch {
         // Ignore storage errors
@@ -780,6 +804,8 @@ export default function App() {
           bookmarkedIds,
           diagnosticScore,
           streakCount,
+          lastActiveDate,
+          itpHistory,
           gameHighScore,
           vocabHighScore,
           listeningScore,
@@ -798,6 +824,8 @@ export default function App() {
     bookmarkedIds,
     diagnosticScore,
     streakCount,
+    lastActiveDate,
+    itpHistory,
     gameHighScore,
     vocabHighScore,
     listeningScore,
@@ -937,6 +965,60 @@ export default function App() {
     return () => clearTimeout(id);
   }, [trapGameActive, trapTimeLeft, trapScore]);
 
+  const touchDailyStreak = useCallback(() => {
+    setLastActiveDate((prevDate) => {
+      let nextDate = prevDate;
+      setStreakCount((prevStreak) => {
+        const updated = computeUpdatedDailyStreak(prevStreak, prevDate);
+        nextDate = updated.lastActiveDate;
+        return updated.streakCount;
+      });
+      return nextDate;
+    });
+  }, []);
+
+  const finalizeItpExam = useCallback(() => {
+    if (!itpExam) return;
+    const wrongIds = [];
+    for (const sec of itpExam.sections) {
+      for (const q of sec.questions) {
+        if (itpAnswers[q.id] && itpAnswers[q.id] !== q.correctKey) {
+          wrongIds.push(q.id);
+        }
+      }
+    }
+    if (wrongIds.length > 0) {
+      setBookmarkedIds((prev) => Array.from(new Set([...prev, ...wrongIds])));
+    }
+
+    const s1 = itpExam.sections[0].questions;
+    const s2 = itpExam.sections[1].questions;
+    const s3 = itpExam.sections[2].questions;
+    const r1 = s1.filter((q) => itpAnswers[q.id] === q.correctKey).length;
+    const r2 = s2.filter((q) => itpAnswers[q.id] === q.correctKey).length;
+    const r3 = s3.filter((q) => itpAnswers[q.id] === q.correctKey).length;
+    const converted = convertToeflItpScore(r1, s1.length, r2, s2.length, r3, s3.length);
+
+    const record = {
+      id: `itp-${Date.now()}`,
+      completedAt: new Date().toISOString(),
+      mode: itpMode,
+      rawS1: r1,
+      totalS1: s1.length,
+      rawS2: r2,
+      totalS2: s2.length,
+      rawS3: r3,
+      totalS3: s3.length,
+      ...converted
+    };
+
+    setItpHistory((prev) => [record, ...(Array.isArray(prev) ? prev : [])].slice(0, 20));
+    setItpReviewSectionIdx(0);
+    setItpReviewWrongOnly(true);
+    setItpFinished(true);
+    touchDailyStreak();
+  }, [itpExam, itpAnswers, itpMode, touchDailyStreak]);
+
   // Real TOEFL ITP Per-Section Timer (Auto-advances section when time runs out)
   useEffect(() => {
     if (!itpExam || itpFinished || itpShowDirections) return;
@@ -950,14 +1032,14 @@ export default function App() {
           setItpSecondsLeft(itpExam.sections[nextIdx].durationSeconds);
         } else {
           setItpSecondsLeft(0);
-          setItpFinished(true);
+          finalizeItpExam();
         }
       } else {
         setItpSecondsLeft((s) => s - 1);
       }
     }, 1000);
     return () => clearTimeout(id);
-  }, [itpExam, itpFinished, itpShowDirections, itpSecondsLeft, itpSectionIdx]);
+  }, [itpExam, itpFinished, itpShowDirections, itpSecondsLeft, itpSectionIdx, finalizeItpExam]);
 
   // ==========================================================================
   // VOICE ENGINE
@@ -1098,19 +1180,92 @@ export default function App() {
       setItpShowDirections(true);
       setItpSecondsLeft(itpExam.sections[nextIdx].durationSeconds);
     } else {
-      // Save wrong answers to Error Log automatically
-      const wrongIds = [];
-      for (const sec of itpExam.sections) {
-        for (const q of sec.questions) {
-          if (itpAnswers[q.id] && itpAnswers[q.id] !== q.correctKey) {
-            wrongIds.push(q.id);
-          }
+      finalizeItpExam();
+    }
+  };
+
+  const handleExportLegacyProgress = () => {
+    exportProgressToJson(STORAGE_KEY, {
+      userAnswers,
+      completedTopics,
+      bookmarkedIds,
+      diagnosticScore,
+      streakCount,
+      lastActiveDate,
+      itpHistory,
+      gameHighScore,
+      vocabHighScore,
+      listeningScore,
+      studentName,
+      selectedLevel,
+      selectedTopicId
+    });
+    setBackupNotice("Backup progres (.json) berhasil diunduh!");
+  };
+
+  const handleImportLegacyProgress = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const rawData = await parseImportedProgress(file);
+      const legacy =
+        rawData?.legacyProgress && typeof rawData.legacyProgress === "object"
+          ? rawData.legacyProgress
+          : rawData;
+
+      if (legacy.userAnswers && typeof legacy.userAnswers === "object") {
+        setUserAnswers(legacy.userAnswers);
+      }
+      if (legacy.completedTopics && typeof legacy.completedTopics === "object") {
+        setCompletedTopics(legacy.completedTopics);
+      }
+      if (Array.isArray(legacy.bookmarkedIds)) {
+        setBookmarkedIds(legacy.bookmarkedIds);
+      }
+      if (typeof legacy.diagnosticScore === "number") {
+        setDiagnosticScore(legacy.diagnosticScore);
+      }
+      if (typeof legacy.streakCount === "number") {
+        setStreakCount(Math.max(1, legacy.streakCount));
+      }
+      if (typeof legacy.lastActiveDate === "string") {
+        setLastActiveDate(legacy.lastActiveDate);
+      }
+      if (Array.isArray(legacy.itpHistory)) {
+        setItpHistory(legacy.itpHistory);
+      }
+      if (typeof legacy.gameHighScore === "number") {
+        setGameHighScore(legacy.gameHighScore);
+      }
+      if (typeof legacy.vocabHighScore === "number") {
+        setVocabHighScore(legacy.vocabHighScore);
+      }
+      if (typeof legacy.listeningScore === "number") {
+        setListeningScore(legacy.listeningScore);
+      }
+      if (typeof legacy.studentName === "string") {
+        setStudentName(legacy.studentName);
+      }
+      if (typeof legacy.selectedLevel === "string") {
+        setSelectedLevel(legacy.selectedLevel);
+      }
+      if (typeof legacy.selectedTopicId === "string") {
+        setSelectedTopicId(legacy.selectedTopicId);
+      }
+
+      if (rawData?.v2Progress && typeof rawData.v2Progress === "object" && isBrowser) {
+        try {
+          window.localStorage.setItem(V2_STORAGE_KEY, JSON.stringify(rawData.v2Progress));
+        } catch {
+          // Ignore storage quota errors
         }
       }
-      if (wrongIds.length > 0) {
-        setBookmarkedIds((prev) => Array.from(new Set([...prev, ...wrongIds])));
-      }
-      setItpFinished(true);
+
+      setBackupNotice("Progres, Error Log & Riwayat Simulasi ITP berhasil dipulihkan!");
+    } catch (err) {
+      setBackupNotice(err?.message || "Gagal membaca file backup JSON.");
+    } finally {
+      e.target.value = "";
     }
   };
 
@@ -1151,9 +1306,10 @@ export default function App() {
       setCompletedTopics((prev) => ({ ...prev, [currentTopic.id]: true }));
     }
 
+    touchDailyStreak();
+
     if (isCorrect) {
       setAvatarState("encouraging");
-      setStreakCount((s) => s + 1);
       speakText(`Tepat sekali! Jawaban ${optionKey} benar. ${activeQuestion.voiceWalkthrough}`);
     } else {
       setAvatarState("thinking");
@@ -2453,6 +2609,59 @@ export default function App() {
                         <p className="text-xs text-slate-300">35 Soal (12 Listen + 11 Struct + 12 Read) • 30 Menit</p>
                       </button>
                     </div>
+
+                    {/* RIWAYAT SKOR SIMULASI ITP TERSIMPAN */}
+                    {itpHistory.length > 0 && (
+                      <div className="pt-4 border-t border-slate-200 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <BarChart3 className="w-4 h-4 text-[#1E3A8A]" />
+                            <h3 className="text-sm font-extrabold text-slate-900">
+                              Riwayat Skor Simulasi ITP ({itpHistory.length})
+                            </h3>
+                          </div>
+                          <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            Skor Tertinggi: {Math.max(...itpHistory.map((h) => h.totalScore || 0))}
+                          </span>
+                        </div>
+                        <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                          {itpHistory.map((h) => (
+                            <div
+                              key={h.id}
+                              className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs"
+                            >
+                              <div className="space-y-0.5">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="px-2 py-0.5 rounded bg-blue-100 text-[#1E3A8A] text-[10px] font-black uppercase">
+                                    {h.mode === "full" ? "Full 140" : "Mini 35"}
+                                  </span>
+                                  <span className="font-bold text-slate-700">
+                                    {new Date(h.completedAt).toLocaleDateString("id-ID", {
+                                      day: "2-digit",
+                                      month: "short",
+                                      year: "numeric"
+                                    })}
+                                  </span>
+                                  <span className="text-[11px] text-slate-500">• {h.cefr}</span>
+                                </div>
+                                <div className="text-[11px] text-slate-500">
+                                  L: <strong>{h.scaledS1}</strong> ({h.rawS1}/{h.totalS1}) · S: <strong>{h.scaledS2}</strong> ({h.rawS2}/{h.totalS2}) · R: <strong>{h.scaledS3}</strong> ({h.rawS3}/{h.totalS3})
+                                </div>
+                              </div>
+                              <div
+                                className={`px-3 py-1 rounded-xl font-black text-sm border ${
+                                  h.totalScore >= 550
+                                    ? "bg-emerald-100 text-emerald-900 border-emerald-300"
+                                    : "bg-amber-100 text-amber-950 border-amber-300"
+                                }`}
+                              >
+                                {h.totalScore}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : itpFinished && itpScoreReport ? (
                   <div className="space-y-5">
@@ -2468,8 +2677,8 @@ export default function App() {
                       </div>
                       <p className="text-xs text-blue-200 max-w-md mx-auto">
                         {itpScoreReport.totalScore >= 550
-                          ? "SELAMAT! Kamu telah menembus target skor 550+!"
-                          : "Terus berlatih! Semua soal yang salah dari simulasi ini telah otomatis disimpan ke Error Log."}
+                          ? "SELAMAT! Kamu telah menembus target skor 550+! Hasil ini otomatis tersimpan ke Riwayat Skor."
+                          : "Terus berlatih! Hasil skor tersimpan ke Riwayat dan semua jawaban salah otomatis masuk Error Log."}
                       </p>
                     </div>
 
@@ -2490,6 +2699,114 @@ export default function App() {
                         <div className="text-[11px] text-slate-500">Benar: {itpScoreReport.rawS3}/{itpScoreReport.totalS3} (Skala 31–67)</div>
                       </div>
                     </div>
+
+                    {/* REVIEW JAWABAN PER SEKSI */}
+                    {itpExam?.sections?.[itpReviewSectionIdx] && (
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-sm font-extrabold text-slate-900">
+                            Review Jawaban per Seksi
+                          </h3>
+                          <button
+                            type="button"
+                            onClick={() => setItpReviewWrongOnly((v) => !v)}
+                            className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition ${
+                              itpReviewWrongOnly
+                                ? "bg-rose-50 text-rose-800 border-rose-300"
+                                : "bg-white text-slate-700 border-slate-300"
+                            }`}
+                          >
+                            {itpReviewWrongOnly ? "Filter: Salah & Kosong Saja" : "Filter: Tampilkan Semua Soal"}
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {itpExam.sections.map((s, idx) => {
+                            const rightInSec = s.questions.filter((q) => itpAnswers[q.id] === q.correctKey).length;
+                            return (
+                              <button
+                                key={s.id}
+                                type="button"
+                                onClick={() => setItpReviewSectionIdx(idx)}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
+                                  itpReviewSectionIdx === idx
+                                    ? "bg-[#1E3A8A] text-white border-[#1E3A8A]"
+                                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                                }`}
+                              >
+                                Sec {s.id} ({rightInSec}/{s.questions.length})
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                          {itpExam.sections[itpReviewSectionIdx].questions
+                            .map((q, qIdx) => ({ q, qIdx }))
+                            .filter(({ q }) => !itpReviewWrongOnly || itpAnswers[q.id] !== q.correctKey)
+                            .map(({ q, qIdx }) => {
+                              const pickedKey = itpAnswers[q.id];
+                              const isRight = pickedKey === q.correctKey;
+                              const pickedOpt = q.options?.find((o) => o.key === pickedKey);
+                              const correctOpt = q.options?.find((o) => o.key === q.correctKey);
+                              const detailNote =
+                                q.optionAnalysis?.[q.correctKey] || q.formula || q.explanation || "";
+                              return (
+                                <div
+                                  key={q.id}
+                                  className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
+                                    isRight
+                                      ? "bg-emerald-50/70 border-emerald-200"
+                                      : "bg-white border-rose-200"
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="font-extrabold text-slate-800">
+                                      No. {qIdx + 1} {q.part ? `• ${q.part}` : ""}
+                                    </span>
+                                    <span
+                                      className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                                        isRight
+                                          ? "bg-emerald-100 text-emerald-800"
+                                          : pickedKey
+                                          ? "bg-rose-100 text-rose-800"
+                                          : "bg-amber-100 text-amber-800"
+                                      }`}
+                                    >
+                                      {isRight ? "Benar" : pickedKey ? "Salah" : "Kosong"}
+                                    </span>
+                                  </div>
+                                  <p className="font-semibold text-slate-900 leading-relaxed">{q.prompt}</p>
+                                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+                                    <span className={isRight ? "text-emerald-800 font-bold" : "text-rose-700 font-bold"}>
+                                      Jawabanmu: {pickedKey ? `${pickedKey}. ${pickedOpt?.text || ""}` : "Tidak Dijawab"}
+                                    </span>
+                                    {!isRight && (
+                                      <span className="text-emerald-800 font-bold">
+                                        Kunci: {q.correctKey}. {correctOpt?.text || ""}
+                                      </span>
+                                    )}
+                                  </div>
+                                  {detailNote && (
+                                    <p className="text-[11px] text-slate-600 pt-1 border-t border-slate-100">
+                                      <strong className="text-slate-700">Pembahasan: </strong>
+                                      {detailNote}
+                                    </p>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          {itpReviewWrongOnly &&
+                            itpExam.sections[itpReviewSectionIdx].questions.every(
+                              (q) => itpAnswers[q.id] === q.correctKey
+                            ) && (
+                              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 text-center">
+                                Sempurna! Tidak ada jawaban salah di seksi ini.
+                              </div>
+                            )}
+                        </div>
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap justify-center gap-2">
                       <button
@@ -3028,18 +3345,57 @@ export default function App() {
                         <BookmarkCheck className="w-5 h-5 text-amber-600" />
                         <h3 className="text-base font-extrabold text-slate-900">Error Log &amp; Soal Tersimpan ({bookmarkedIds.length})</h3>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowCertModal(true)}
-                        className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold"
-                      >
-                        Buka Sertifikat 550+
-                      </button>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleExportLegacyProgress}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-extrabold"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>Export JSON</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => importFileRef.current?.click()}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] border border-blue-200 text-xs font-extrabold"
+                        >
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Import JSON</span>
+                        </button>
+                        <input
+                          ref={importFileRef}
+                          type="file"
+                          accept="application/json,.json"
+                          onChange={handleImportLegacyProgress}
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowCertModal(true)}
+                          className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold"
+                        >
+                          Buka Sertifikat 550+
+                        </button>
+                      </div>
                     </div>
+
+                    {backupNotice && (
+                      <div className="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 flex items-center justify-between gap-2">
+                        <span>{backupNotice}</span>
+                        <button
+                          type="button"
+                          onClick={() => setBackupNotice("")}
+                          className="text-emerald-700 hover:text-emerald-900"
+                          aria-label="Tutup notifikasi"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
 
                     {bookmarkedIds.length === 0 ? (
                       <p className="text-xs sm:text-sm text-slate-500 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                        Belum ada soal di Error Log. Soal yang kamu jawab salah di Silabus atau Diagnostic Test akan otomatis muncul di sini untuk diulang!
+                        Belum ada soal di Error Log. Soal yang kamu jawab salah di Silabus, Diagnostic Test, atau Simulasi ITP akan otomatis muncul di sini untuk diulang!
                       </p>
                     ) : (
                       <div className="space-y-3">

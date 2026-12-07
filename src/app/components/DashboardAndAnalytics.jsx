@@ -174,18 +174,13 @@ export default function DashboardAndAnalytics({
                 Strategi Taktis Khusus Pemburu TOEFL ITP
               </h3>
             </div>
-            <a
-              href="/"
-              className="text-xs font-semibold text-indigo-600 hover:underline"
-            >
-             <button
+            <button
               type="button"
               onClick={() => onNavigate && onNavigate("legacy_modules")}
               className="text-xs font-semibold text-indigo-600 hover:underline"
-              >
-               Lihat Silabus Lengkap 18 Modul →
-              </button>
-            </a>
+            >
+              Lihat Silabus Lengkap 18 Modul →
+            </button>
           </div>
 
           <div className="flex flex-wrap gap-2">

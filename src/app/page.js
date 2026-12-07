@@ -16,9 +16,14 @@ import ListeningStudioPlayer from "./components/ListeningStudioPlayer";
 import WrittenExpressionCard from "./components/WrittenExpressionCard";
 import AiTutorPanel from "./components/AiTutorPanel";
 import LegacyAcademy from "./LegacyAcademy";
-import { updateErrorLogMastery } from "./lib/toeflScoring";
+import {
+  updateErrorLogMastery,
+  computeUpdatedDailyStreak,
+  V2_STORAGE_KEY,
+  LEGACY_STORAGE_KEY,
+} from "./lib/toeflScoring";
 
-const STORAGE_KEY = "toefl_550_v2_progress";
+const STORAGE_KEY = V2_STORAGE_KEY;
 
 export default function UnifiedAcademyPage() {
   const [mainTab, setMainTab] = useState("learn"); // "learn" | "practice" | "review" | "tutor"
@@ -27,26 +32,45 @@ export default function UnifiedAcademyPage() {
 
   const [attemptHistory, setAttemptHistory] = useState([]);
   const [errorLog, setErrorLog] = useState({});
+  const [dailyStreak, setDailyStreak] = useState(1);
+  const [lastActiveDate, setLastActiveDate] = useState(null);
   const [hydrated, setHydrated] = useState(false);
 
-  // Load aman dari localStorage (bebas hydration error)
+  // Load aman dari localStorage (bebas hydration & react-hooks/set-state-in-effect error)
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.attemptHistory)) {
-          setAttemptHistory(parsed.attemptHistory);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.attemptHistory)) {
+            setAttemptHistory(parsed.attemptHistory);
+          }
+          if (parsed.errorLog && typeof parsed.errorLog === "object") {
+            setErrorLog(parsed.errorLog);
+          }
+          const updated = computeUpdatedDailyStreak(
+            parsed.dailyStreak,
+            parsed.lastActiveDate
+          );
+          setDailyStreak(updated.streakCount);
+          setLastActiveDate(updated.lastActiveDate);
+        } else {
+          const initial = computeUpdatedDailyStreak(0, null);
+          setDailyStreak(initial.streakCount);
+          setLastActiveDate(initial.lastActiveDate);
         }
-        if (parsed.errorLog && typeof parsed.errorLog === "object") {
-          setErrorLog(parsed.errorLog);
-        }
+      } catch {
+        // Abaikan jika storage korup
+      } finally {
+        if (!cancelled) setHydrated(true);
       }
-    } catch {
-      // Abaikan jika storage korup
-    } finally {
-      setHydrated(true);
-    }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Auto-save progres
@@ -55,30 +79,50 @@ export default function UnifiedAcademyPage() {
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ attemptHistory, errorLog })
+        JSON.stringify({ attemptHistory, errorLog, dailyStreak, lastActiveDate })
       );
     } catch {
       // Abaikan jika kuota penuh
     }
-  }, [attemptHistory, errorLog, hydrated]);
+  }, [attemptHistory, errorLog, dailyStreak, lastActiveDate, hydrated]);
 
-  const handleRecordAttempt = useCallback((meta) => {
-    setAttemptHistory((prev) => [
-      ...prev,
-      {
-        id: meta.id,
-        section: meta.section,
-        topic: meta.topic,
-        isCorrect: meta.isCorrect,
-        timestamp: new Date().toISOString(),
-      },
-    ]);
-    setErrorLog((prev) => updateErrorLogMastery(prev, meta, meta.isCorrect));
+  const touchDailyStreak = useCallback(() => {
+    setLastActiveDate((prevDate) => {
+      let nextDate = prevDate;
+      setDailyStreak((prevStreak) => {
+        const updated = computeUpdatedDailyStreak(prevStreak, prevDate);
+        nextDate = updated.lastActiveDate;
+        return updated.streakCount;
+      });
+      return nextDate;
+    });
   }, []);
 
-  const handleReviewErrorItem = useCallback((errItem, isCorrect) => {
-    setErrorLog((prev) => updateErrorLogMastery(prev, errItem, isCorrect));
-  }, []);
+  const handleRecordAttempt = useCallback(
+    (meta) => {
+      setAttemptHistory((prev) => [
+        ...prev,
+        {
+          id: meta.id,
+          section: meta.section,
+          topic: meta.topic,
+          isCorrect: meta.isCorrect,
+          timestamp: new Date().toISOString(),
+        },
+      ]);
+      setErrorLog((prev) => updateErrorLogMastery(prev, meta, meta.isCorrect));
+      touchDailyStreak();
+    },
+    [touchDailyStreak]
+  );
+
+  const handleReviewErrorItem = useCallback(
+    (errItem, isCorrect) => {
+      setErrorLog((prev) => updateErrorLogMastery(prev, errItem, isCorrect));
+      touchDailyStreak();
+    },
+    [touchDailyStreak]
+  );
 
   const handleNavigate = (target) => {
     if (target === "practice_listening") {
@@ -104,11 +148,28 @@ export default function UnifiedAcademyPage() {
   };
 
   const handleImportFullData = (data) => {
-    if (Array.isArray(data.attemptHistory)) {
-      setAttemptHistory(data.attemptHistory);
+    const v2Data = data?.v2Progress && typeof data.v2Progress === "object" ? data.v2Progress : data;
+    if (Array.isArray(v2Data.attemptHistory)) {
+      setAttemptHistory(v2Data.attemptHistory);
     }
-    if (data.errorLog && typeof data.errorLog === "object") {
-      setErrorLog(data.errorLog);
+    if (v2Data.errorLog && typeof v2Data.errorLog === "object") {
+      setErrorLog(v2Data.errorLog);
+    }
+    if (typeof v2Data.dailyStreak === "number") {
+      setDailyStreak(Math.max(1, v2Data.dailyStreak));
+    }
+    if (typeof v2Data.lastActiveDate === "string") {
+      setLastActiveDate(v2Data.lastActiveDate);
+    }
+    if (data?.legacyProgress && typeof data.legacyProgress === "object") {
+      try {
+        window.localStorage.setItem(
+          LEGACY_STORAGE_KEY,
+          JSON.stringify(data.legacyProgress)
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
     }
   };
 
@@ -129,21 +190,30 @@ export default function UnifiedAcademyPage() {
         } z-40 bg-white/95 backdrop-blur border-b border-slate-200`}
       >
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              setMainTab("learn");
-              setLearnSub("sprint");
-            }}
-            className="text-left focus:outline-none"
-          >
-            <h1 className="font-black text-base sm:text-lg tracking-tight text-slate-900">
-              TOEFL 550 <span className="text-indigo-600">Academy</span>
-            </h1>
-            <p className="text-[11px] text-slate-500 hidden sm:block">
-              18 Modul · Listening Studio ETS · Written Expression · Skor 310–677
-            </p>
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setMainTab("learn");
+                setLearnSub("sprint");
+              }}
+              className="text-left focus:outline-none"
+            >
+              <h1 className="font-black text-base sm:text-lg tracking-tight text-slate-900">
+                TOEFL 550 <span className="text-indigo-600">Academy</span>
+              </h1>
+              <p className="text-[11px] text-slate-500 hidden sm:block">
+                18 Modul · Listening Studio ETS · Written Expression · Skor 310–677
+              </p>
+            </button>
+            <span
+              title="Daily Streak belajar berturut-turut"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold"
+            >
+              <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-500" />
+              <span>{dailyStreak}d</span>
+            </span>
+          </div>
 
           {/* 4 Tab Inti */}
           <nav className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl overflow-x-auto max-w-full">
