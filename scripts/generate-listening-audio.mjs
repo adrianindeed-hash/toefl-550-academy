@@ -1,9 +1,7 @@
 /**
  * Generator MP3 Listening TOEFL ITP via Gemini Native TTS
- * Cara pakai di terminal laptop (folder root repo):
- *   GEMINI_API_KEY="isi_key_kamu" node scripts/generate-listening-audio.mjs
- *
- * Syarat: Node.js 18+ dan ffmpeg terpasang di laptop.
+ * Dipakai otomatis oleh GitHub Actions (.github/workflows/generate-audio.yml)
+ * atau manual: GEMINI_API_KEY="AIza..." node scripts/generate-listening-audio.mjs
  */
 
 import fs from "node:fs";
@@ -11,9 +9,6 @@ import path from "node:path";
 import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-
-import { LISTENING_PART_A_BANK } from "../src/app/data/listeningPartABank.js";
-import { LISTENING_PART_BC_BANK } from "../src/app/data/upgradeBank.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,20 +20,32 @@ const TTS_MODEL = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts"
 const NARRATOR_VOICE = "Charon";
 const PROFESSOR_VOICES = ["Orus", "Aoede"];
 
+function loadExportedConst(relativePath, exportName) {
+  const absPath = path.join(ROOT_DIR, relativePath);
+  const raw = fs.readFileSync(absPath, "utf8");
+  const cleaned = raw.replace(/export\s+const\s+/g, "const ");
+  const fn = new Function(`${cleaned}\nreturn ${exportName};`);
+  return fn();
+}
+
+const LISTENING_PART_A_BANK = loadExportedConst(
+  "src/app/data/listeningPartABank.js",
+  "LISTENING_PART_A_BANK"
+);
+const LISTENING_PART_BC_BANK = loadExportedConst(
+  "src/app/data/upgradeBank.js",
+  "LISTENING_PART_BC_BANK"
+);
+
 function checkPrerequisites() {
   if (!API_KEY) {
     console.error("❌ GEMINI_API_KEY belum diisi.");
-    console.error(
-      '   Jalankan: GEMINI_API_KEY="AIza..." node scripts/generate-listening-audio.mjs'
-    );
     process.exit(1);
   }
   try {
     execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
   } catch {
-    console.error("❌ ffmpeg belum terpasang di komputer kamu.");
-    console.error("   Windows: winget install Gyan.FFmpeg");
-    console.error("   macOS:   brew install ffmpeg");
+    console.error("❌ ffmpeg belum terpasang.");
     process.exit(1);
   }
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -58,7 +65,7 @@ async function callGeminiTts({ prompt, speechConfig }) {
   };
 
   let lastErr;
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -83,7 +90,7 @@ async function callGeminiTts({ prompt, speechConfig }) {
     } catch (err) {
       lastErr = err;
       console.warn(`   ⚠️ Percobaan ${attempt} gagal: ${err.message}`);
-      await sleep(2000 * attempt);
+      await sleep(3000 * attempt);
     }
   }
   throw lastErr;
@@ -186,7 +193,7 @@ async function generateSingleVoiceMp3(outPath, prompt, voiceName) {
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  await sleep(1200);
+  await sleep(1500);
 }
 
 async function generatePartAItem(item, index) {
@@ -233,7 +240,7 @@ ${dialogueScript}`;
       },
     });
 
-    await sleep(1000);
+    await sleep(1500);
 
     const narratorPrompt = `Read this TOEFL ITP exam question clearly in a calm, authoritative American narrator voice at a steady exam pace:
 "Number ${index + 1}. ${item.question}"`;
@@ -258,7 +265,7 @@ ${dialogueScript}`;
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  await sleep(1200);
+  await sleep(1500);
 }
 
 async function generatePartBCSet(set, setIndex) {
@@ -274,7 +281,7 @@ async function generatePartBCSet(set, setIndex) {
           voiceConfig: { prebuiltVoiceConfig: { voiceName: NARRATOR_VOICE } },
         },
       });
-      await sleep(1000);
+      await sleep(1500);
 
       let bodyPcm;
       if (set.part === "Part B") {
@@ -330,7 +337,7 @@ async function generatePartBCSet(set, setIndex) {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
-    await sleep(1200);
+    await sleep(1500);
   } else {
     console.log(`⏭️  Skip (sudah ada): ${set.id}-talk.mp3`);
   }
@@ -350,19 +357,16 @@ async function main() {
   checkPrerequisites();
   console.log("🚀 Memulai pre-generate MP3 TOEFL 550 Academy...");
 
-  // 1. Audio Cek Volume & Headphone (pembuka kunci autoplay browser)
   await generateSingleVoiceMp3(
     path.join(OUTPUT_DIR, "test-audio.mp3"),
     'Read clearly in a warm, authoritative American TOEFL narrator voice: "Audio check. If you can hear this voice clearly, adjust your volume and click Start Listening Test."',
     NARRATOR_VOICE
   );
 
-  // 2. Semua soal Listening Part A
   for (let i = 0; i < LISTENING_PART_A_BANK.length; i++) {
     await generatePartAItem(LISTENING_PART_A_BANK[i], i);
   }
 
-  // 3. Semua paket Listening Part B & C (audio utama + tiap pertanyaan)
   for (let i = 0; i < LISTENING_PART_BC_BANK.length; i++) {
     await generatePartBCSet(LISTENING_PART_BC_BANK[i], i);
   }
