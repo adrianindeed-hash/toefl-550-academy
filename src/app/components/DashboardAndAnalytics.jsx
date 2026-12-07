@@ -253,13 +253,12 @@ export default function DashboardAndAnalytics({
             <div className="pt-1">
               <button
                 onClick={() => {
-                  const target = sprintDay.recommendedAction?.targetTab;
-                  if (target === "legacy_modules") {
-                    window.location.href = "/";
-                  } else if (onNavigate && target) {
-                    onNavigate(target);
-                  }
-                }}
+                const target = sprintDay.recommendedAction?.targetTab;
+                if (onNavigate && target) {
+                onNavigate(target);
+                }
+              }}
+
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
               >
                 {sprintDay.recommendedAction?.label}
