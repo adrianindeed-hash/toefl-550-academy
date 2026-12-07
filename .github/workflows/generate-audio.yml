@@ -13,17 +13,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install ffmpeg & Edge Neural TTS
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg python3-venv
+          python3 -m venv /tmp/tts-venv
+          /tmp/tts-venv/bin/pip install --upgrade edge-tts
 
-      - name: Generate Listening MP3 via Gemini TTS
+      - name: Generate Listening MP3 (Unlimited US Neural Voices)
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EDGE_TTS_BIN: /tmp/tts-venv/bin/edge-tts
         run: node scripts/generate-listening-audio.mjs
 
       - name: Commit & push generated MP3 files
@@ -34,6 +37,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Tidak ada file MP3 baru untuk di-commit."
           else
-            git commit -m "Add pre-generated TOEFL studio MP3 audio"
+            git commit -m "Add pre-generated TOEFL studio MP3 audio (US Neural)"
             git push origin HEAD:main
           fi
