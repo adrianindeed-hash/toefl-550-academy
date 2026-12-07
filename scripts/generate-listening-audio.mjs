@@ -1,7 +1,6 @@
 /**
- * Generator MP3 Listening TOEFL ITP via Gemini Native TTS
+ * Generator MP3 Listening TOEFL ITP (Unlimited & Gratis via Microsoft Edge Neural TTS)
  * Dipakai otomatis oleh GitHub Actions (.github/workflows/generate-audio.yml)
- * atau manual: GEMINI_API_KEY="AIza..." node scripts/generate-listening-audio.mjs
  */
 
 import fs from "node:fs";
@@ -15,10 +14,13 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 const OUTPUT_DIR = path.join(ROOT_DIR, "public", "audio", "listening");
 
-const API_KEY = process.env.GEMINI_API_KEY;
-const TTS_MODEL = process.env.GEMINI_TTS_MODEL || "gemini-2.5-flash-preview-tts";
-const NARRATOR_VOICE = "Charon";
-const PROFESSOR_VOICES = ["Orus", "Aoede"];
+const EDGE_TTS_BIN = process.env.EDGE_TTS_BIN || "edge-tts";
+
+// 8 Suara Native US English Neural (Mirip standar ETS TOEFL ITP)
+const NARRATOR_VOICE = "en-US-ChristopherNeural";
+const MAN_VOICES = ["en-US-AndrewNeural", "en-US-GuyNeural", "en-US-BrianNeural"];
+const WOMAN_VOICES = ["en-US-AvaNeural", "en-US-JennyNeural", "en-US-AriaNeural"];
+const PROFESSOR_VOICES = ["en-US-BrianNeural", "en-US-EmmaNeural"];
 
 function loadExportedConst(relativePath, exportName) {
   const absPath = path.join(ROOT_DIR, relativePath);
@@ -38,14 +40,16 @@ const LISTENING_PART_BC_BANK = loadExportedConst(
 );
 
 function checkPrerequisites() {
-  if (!API_KEY) {
-    console.error("❌ GEMINI_API_KEY belum diisi.");
-    process.exit(1);
-  }
   try {
     execFileSync("ffmpeg", ["-version"], { stdio: "ignore" });
   } catch {
     console.error("❌ ffmpeg belum terpasang.");
+    process.exit(1);
+  }
+  try {
+    execFileSync(EDGE_TTS_BIN, ["--version"], { stdio: "ignore" });
+  } catch {
+    console.error(`❌ edge-tts tidak ditemukan di: ${EDGE_TTS_BIN}`);
     process.exit(1);
   }
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -53,73 +57,52 @@ function checkPrerequisites() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function callGeminiTts({ prompt, speechConfig }) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${API_KEY}`;
-
-  const payload = {
-    contents: [{ parts: [{ text: prompt }] }],
-    generationConfig: {
-      responseModalities: ["AUDIO"],
-      speechConfig,
-    },
-  };
+async function synthesizeToWav({ text, voice, rate = "+0%", outWavPath, tmpDir, tag }) {
+  const txtPath = path.join(tmpDir, `${tag}.txt`);
+  const rawMp3Path = path.join(tmpDir, `${tag}.mp3`);
+  fs.writeFileSync(txtPath, text, "utf8");
 
   let lastErr;
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
+      execFileSync(
+        EDGE_TTS_BIN,
+        [
+          "--voice",
+          voice,
+          `--rate=${rate}`,
+          "--file",
+          txtPath,
+          "--write-media",
+          rawMp3Path,
+        ],
+        { stdio: "pipe" }
+      );
 
-      if (!res.ok) {
-        throw new Error(json?.error?.message || `HTTP ${res.status}`);
-      }
-
-      const inlineData =
-        json?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)
-          ?.inlineData;
-
-      if (!inlineData?.data) {
-        throw new Error("Respons Gemini TTS tidak berisi data audio.");
-      }
-
-      return Buffer.from(inlineData.data, "base64");
+      execFileSync(
+        "ffmpeg",
+        [
+          "-y",
+          "-i",
+          rawMp3Path,
+          "-ac",
+          "1",
+          "-ar",
+          "24000",
+          "-c:a",
+          "pcm_s16le",
+          outWavPath,
+        ],
+        { stdio: "ignore" }
+      );
+      return;
     } catch (err) {
       lastErr = err;
-      console.warn(`   ⚠️ Percobaan ${attempt} gagal: ${err.message}`);
-      await sleep(3000 * attempt);
+      console.warn(`   ⚠️ Percobaan ${attempt} gagal (${tag}): ${err.message}`);
+      await sleep(1500 * attempt);
     }
   }
   throw lastErr;
-}
-
-function pcmToWav(pcmBuffer, wavPath) {
-  const sampleRate = 24000;
-  const numChannels = 1;
-  const bitsPerSample = 16;
-  const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
-  const blockAlign = (numChannels * bitsPerSample) / 8;
-  const dataSize = pcmBuffer.length;
-
-  const header = Buffer.alloc(44);
-  header.write("RIFF", 0);
-  header.writeUInt32LE(36 + dataSize, 4);
-  header.write("WAVE", 8);
-  header.write("fmt ", 12);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(numChannels, 22);
-  header.writeUInt32LE(sampleRate, 24);
-  header.writeUInt32LE(byteRate, 28);
-  header.writeUInt16LE(blockAlign, 32);
-  header.writeUInt16LE(bitsPerSample, 34);
-  header.write("data", 36);
-  header.writeUInt32LE(dataSize, 40);
-
-  fs.writeFileSync(wavPath, Buffer.concat([header, pcmBuffer]));
 }
 
 function makeSilenceWav(durationSec, wavPath) {
@@ -171,29 +154,23 @@ function concatWavToMp3(wavFiles, outMp3Path) {
   );
 }
 
-async function generateSingleVoiceMp3(outPath, prompt, voiceName) {
+async function generateSingleVoiceMp3(outPath, text, voice, rate = "-4%") {
   if (fs.existsSync(outPath)) {
     console.log(`⏭️  Skip (sudah ada): ${path.basename(outPath)}`);
     return;
   }
 
-  console.log(`🎙️  Generating: ${path.basename(outPath)} (${voiceName})...`);
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "toefl-tts-"));
+  console.log(`🎙️  Generating: ${path.basename(outPath)} (${voice})...`);
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "toefl-edge-"));
   try {
-    const pcm = await callGeminiTts({
-      prompt,
-      speechConfig: {
-        voiceConfig: { prebuiltVoiceConfig: { voiceName } },
-      },
-    });
     const wavPath = path.join(tmpDir, "clip.wav");
-    pcmToWav(pcm, wavPath);
+    await synthesizeToWav({ text, voice, rate, outWavPath: wavPath, tmpDir, tag: "single" });
     concatWavToMp3([wavPath], outPath);
     console.log(`✅ Selesai: ${path.basename(outPath)}`);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  await sleep(1500);
+  await sleep(250);
 }
 
 async function generatePartAItem(item, index) {
@@ -207,65 +184,52 @@ async function generatePartAItem(item, index) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "toefl-parta-"));
 
   try {
-    const dialogueScript = item.dialogue
-      .map((line) => `${line.speaker}: ${line.text}`)
-      .join("\n");
+    const manVoice = MAN_VOICES[index % MAN_VOICES.length];
+    const womanVoice = WOMAN_VOICES[index % WOMAN_VOICES.length];
+    const wavSequence = [];
 
-    const dialoguePrompt = `Speak this short TOEFL ITP American English campus dialogue naturally with authentic conversational rhythm, contractions, and clear intonation.
-Style direction: ${item.directionNote || "Natural American college students."}
+    for (let i = 0; i < item.dialogue.length; i++) {
+      const line = item.dialogue[i];
+      const voice = line.speaker === "Woman" ? womanVoice : manVoice;
+      const lineWav = path.join(tmpDir, `line-${i}.wav`);
+      await synthesizeToWav({
+        text: line.text,
+        voice,
+        rate: "+0%",
+        outWavPath: lineWav,
+        tmpDir,
+        tag: `line-${i}`,
+      });
+      wavSequence.push(lineWav);
 
-${dialogueScript}`;
+      if (i < item.dialogue.length - 1) {
+        const turnPause = path.join(tmpDir, `turn-pause-${i}.wav`);
+        makeSilenceWav(0.45, turnPause);
+        wavSequence.push(turnPause);
+      }
+    }
 
-    const dialoguePcm = await callGeminiTts({
-      prompt: dialoguePrompt,
-      speechConfig: {
-        multiSpeakerVoiceConfig: {
-          speakerVoiceConfigs: [
-            {
-              speaker: "Man",
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: item.voicePair?.man || "Puck" },
-              },
-            },
-            {
-              speaker: "Woman",
-              voiceConfig: {
-                prebuiltVoiceConfig: {
-                  voiceName: item.voicePair?.woman || "Kore",
-                },
-              },
-            },
-          ],
-        },
-      },
+    const qPause = path.join(tmpDir, "q-pause.wav");
+    makeSilenceWav(1.1, qPause);
+    wavSequence.push(qPause);
+
+    const qWav = path.join(tmpDir, "question.wav");
+    await synthesizeToWav({
+      text: `Number ${index + 1}. ${item.question}`,
+      voice: NARRATOR_VOICE,
+      rate: "-4%",
+      outWavPath: qWav,
+      tmpDir,
+      tag: "question",
     });
+    wavSequence.push(qWav);
 
-    await sleep(1500);
-
-    const narratorPrompt = `Read this TOEFL ITP exam question clearly in a calm, authoritative American narrator voice at a steady exam pace:
-"Number ${index + 1}. ${item.question}"`;
-
-    const narratorPcm = await callGeminiTts({
-      prompt: narratorPrompt,
-      speechConfig: {
-        voiceConfig: { prebuiltVoiceConfig: { voiceName: NARRATOR_VOICE } },
-      },
-    });
-
-    const wDialogue = path.join(tmpDir, "1-dialogue.wav");
-    const wPause = path.join(tmpDir, "2-pause.wav");
-    const wQuestion = path.join(tmpDir, "3-question.wav");
-
-    pcmToWav(dialoguePcm, wDialogue);
-    makeSilenceWav(1.1, wPause);
-    pcmToWav(narratorPcm, wQuestion);
-
-    concatWavToMp3([wDialogue, wPause, wQuestion], outPath);
+    concatWavToMp3(wavSequence, outPath);
     console.log(`✅ Selesai: ${item.id}.mp3`);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  await sleep(1500);
+  await sleep(250);
 }
 
 async function generatePartBCSet(set, setIndex) {
@@ -275,69 +239,58 @@ async function generatePartBCSet(set, setIndex) {
     console.log(`🎙️  Generating ${set.part} Talk: ${set.id}-talk.mp3...`);
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "toefl-partbc-"));
     try {
-      const introPcm = await callGeminiTts({
-        prompt: `Read this TOEFL ITP exam direction in a calm, clear American narrator voice: "${set.intro}"`,
-        speechConfig: {
-          voiceConfig: { prebuiltVoiceConfig: { voiceName: NARRATOR_VOICE } },
-        },
-      });
-      await sleep(1500);
+      const wavSequence = [];
 
-      let bodyPcm;
-      if (set.part === "Part B") {
-        const scriptText = set.script
-          .map((line) => `${line.speaker}: ${line.text}`)
-          .join("\n");
-        bodyPcm = await callGeminiTts({
-          prompt: `Perform this TOEFL ITP Part B long campus conversation naturally with American English accents, realistic pauses, and subtle emotional expression:\n\n${scriptText}`,
-          speechConfig: {
-            multiSpeakerVoiceConfig: {
-              speakerVoiceConfigs: [
-                {
-                  speaker: "Man",
-                  voiceConfig: {
-                    prebuiltVoiceConfig: {
-                      voiceName: setIndex % 2 === 0 ? "Fenrir" : "Puck",
-                    },
-                  },
-                },
-                {
-                  speaker: "Woman",
-                  voiceConfig: {
-                    prebuiltVoiceConfig: {
-                      voiceName: setIndex % 2 === 0 ? "Kore" : "Leda",
-                    },
-                  },
-                },
-              ],
-            },
-          },
+      const introWav = path.join(tmpDir, "intro.wav");
+      await synthesizeToWav({
+        text: set.intro,
+        voice: NARRATOR_VOICE,
+        rate: "-4%",
+        outWavPath: introWav,
+        tmpDir,
+        tag: "intro",
+      });
+      wavSequence.push(introWav);
+
+      const introPause = path.join(tmpDir, "intro-pause.wav");
+      makeSilenceWav(1.2, introPause);
+      wavSequence.push(introPause);
+
+      const manVoice = MAN_VOICES[(setIndex + 1) % MAN_VOICES.length];
+      const womanVoice = WOMAN_VOICES[(setIndex + 1) % WOMAN_VOICES.length];
+      const profVoice = PROFESSOR_VOICES[setIndex % PROFESSOR_VOICES.length];
+
+      for (let i = 0; i < set.script.length; i++) {
+        const line = set.script[i];
+        let voice = profVoice;
+        if (set.part === "Part B") {
+          voice = line.speaker === "Woman" ? womanVoice : manVoice;
+        }
+
+        const segWav = path.join(tmpDir, `seg-${i}.wav`);
+        await synthesizeToWav({
+          text: line.text,
+          voice,
+          rate: set.part === "Part C" ? "-3%" : "+0%",
+          outWavPath: segWav,
+          tmpDir,
+          tag: `seg-${i}`,
         });
-      } else {
-        const lectureText = set.script.map((line) => line.text).join("\n\n");
-        const profVoice = PROFESSOR_VOICES[setIndex % PROFESSOR_VOICES.length];
-        bodyPcm = await callGeminiTts({
-          prompt: `Deliver this TOEFL ITP Part C academic university mini-lecture clearly, engagingly, and at a natural professor's teaching pace with brief pauses between ideas:\n\n${lectureText}`,
-          speechConfig: {
-            voiceConfig: { prebuiltVoiceConfig: { voiceName: profVoice } },
-          },
-        });
+        wavSequence.push(segWav);
+
+        if (i < set.script.length - 1) {
+          const segPause = path.join(tmpDir, `seg-pause-${i}.wav`);
+          makeSilenceWav(set.part === "Part C" ? 0.65 : 0.4, segPause);
+          wavSequence.push(segPause);
+        }
       }
 
-      const wIntro = path.join(tmpDir, "1-intro.wav");
-      const wPause = path.join(tmpDir, "2-pause.wav");
-      const wBody = path.join(tmpDir, "3-body.wav");
-
-      pcmToWav(introPcm, wIntro);
-      makeSilenceWav(1.2, wPause);
-      pcmToWav(bodyPcm, wBody);
-
-      concatWavToMp3([wIntro, wPause, wBody], talkOutPath);
+      concatWavToMp3(wavSequence, talkOutPath);
       console.log(`✅ Selesai: ${set.id}-talk.mp3`);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
-    await sleep(1500);
+    await sleep(250);
   } else {
     console.log(`⏭️  Skip (sudah ada): ${set.id}-talk.mp3`);
   }
@@ -347,20 +300,22 @@ async function generatePartBCSet(set, setIndex) {
     const qOutPath = path.join(OUTPUT_DIR, `${q.id}.mp3`);
     await generateSingleVoiceMp3(
       qOutPath,
-      `Read this TOEFL ITP listening comprehension question clearly in a steady American narrator voice: "Question ${qIdx + 1}. ${q.prompt}"`,
-      NARRATOR_VOICE
+      `Question ${qIdx + 1}. ${q.prompt}`,
+      NARRATOR_VOICE,
+      "-4%"
     );
   }
 }
 
 async function main() {
   checkPrerequisites();
-  console.log("🚀 Memulai pre-generate MP3 TOEFL 550 Academy...");
+  console.log("🚀 Memulai pre-generate MP3 TOEFL 550 Academy (Edge Neural TTS)...");
 
   await generateSingleVoiceMp3(
     path.join(OUTPUT_DIR, "test-audio.mp3"),
-    'Read clearly in a warm, authoritative American TOEFL narrator voice: "Audio check. If you can hear this voice clearly, adjust your volume and click Start Listening Test."',
-    NARRATOR_VOICE
+    "Audio check. If you can hear this voice clearly, adjust your volume and click Start Listening Test.",
+    NARRATOR_VOICE,
+    "-4%"
   );
 
   for (let i = 0; i < LISTENING_PART_A_BANK.length; i++) {
@@ -371,7 +326,7 @@ async function main() {
     await generatePartBCSet(LISTENING_PART_BC_BANK[i], i);
   }
 
-  console.log("\n🎉 Semua file audio selesai dibuat di: public/audio/listening/");
+  console.log("\n🎉 Semua 29 file MP3 selesai dibuat di: public/audio/listening/");
 }
 
 main().catch((err) => {
