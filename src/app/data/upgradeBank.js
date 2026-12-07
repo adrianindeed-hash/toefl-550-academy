@@ -130,7 +130,8 @@ export const LISTENING_PART_BC_BANK = [
       {
         id: "lbc-partb-2-q2",
         topic: "Listening Part B: Inference",
-        prompt: "Why does the man think the woman might get into the Tuesday lab despite it being full?",
+        prompt:
+          "Why does the man think the woman might get into the Tuesday lab despite it being full?",
         options: [
           "The lab room was recently expanded.",
           "Interns are automatically given priority on the portal.",
@@ -201,7 +202,8 @@ export const LISTENING_PART_BC_BANK = [
       {
         id: "lbc-partc-1-q2",
         topic: "Listening Part C: Comparison",
-        prompt: "What advantage of geothermal energy over solar and wind power does the professor mention?",
+        prompt:
+          "What advantage of geothermal energy over solar and wind power does the professor mention?",
         options: [
           "It is much cheaper to build initially.",
           "It operates continuously without depending on the weather.",
@@ -215,7 +217,8 @@ export const LISTENING_PART_BC_BANK = [
       {
         id: "lbc-partc-1-q3",
         topic: "Listening Part C: Detail",
-        prompt: "According to the professor, what happens if hot water is extracted too rapidly?",
+        prompt:
+          "According to the professor, what happens if hot water is extracted too rapidly?",
         options: [
           "The magma cools down permanently.",
           "Sidewalks freeze over in winter.",
@@ -229,7 +232,8 @@ export const LISTENING_PART_BC_BANK = [
       {
         id: "lbc-partc-1-q4",
         topic: "Listening Part C: Detail",
-        prompt: "What secondary benefit of piped geothermal water in Reykjavik is mentioned?",
+        prompt:
+          "What secondary benefit of piped geothermal water in Reykjavik is mentioned?",
         options: [
           "It purifies drinking water for rural farms.",
           "It melts snow off city sidewalks in winter.",
@@ -286,7 +290,8 @@ export const LISTENING_PART_BC_BANK = [
       {
         id: "lbc-partc-2-q2",
         topic: "Listening Part C: Detail",
-        prompt: "Why must termites regulate the temperature inside their mounds so strictly?",
+        prompt:
+          "Why must termites regulate the temperature inside their mounds so strictly?",
         options: [
           "To protect a sensitive fungus they cultivate for food",
           "To prevent predators from entering the vents",
@@ -300,7 +305,8 @@ export const LISTENING_PART_BC_BANK = [
       {
         id: "lbc-partc-2-q3",
         topic: "Listening Part C: Detail",
-        prompt: "What role do the thick concrete slabs play in the Eastgate Centre?",
+        prompt:
+          "What role do the thick concrete slabs play in the Eastgate Centre?",
         options: [
           "They block cool night air from entering the offices.",
           "They generate solar electricity on the roof.",
@@ -329,10 +335,6 @@ export const LISTENING_PART_BC_BANK = [
   },
 ];
 
-/**
- * Soal Written Expression (Structure Part B - Nomor 16-40)
- * Format segmen agar UI menampilkan GARIS BAWAH + huruf A, B, C, D tepat di bawah kalimat.
- */
 export const WRITTEN_EXPRESSION_BANK = [
   {
     id: "we-01",
@@ -370,7 +372,7 @@ export const WRITTEN_EXPRESSION_BANK = [
       { text: ".", label: null },
     ],
     answer: "C",
-    correction: "to organize → logical organization / organizing (atau noun 'organization')",
+    correction: "to organize → logical organization / organization",
     explanation:
       "Hukum paralel pada 'and': 'clarity' (Noun) dan 'precision' (Noun) harus diikuti bentuk setara (Noun), bukan infinitive 'to organize'.",
   },
@@ -445,14 +447,14 @@ export const WRITTEN_EXPRESSION_BANK = [
       { text: "fragile", label: "B" },
       { text: ", researchers handled ", label: null },
       { text: "it", label: "C" },
-      { text: " remarkable ", label: null },
+      { text: " remarkably ", label: null },
       { text: "careful", label: "D" },
       { text: ".", label: null },
     ],
     answer: "D",
     correction: "careful → carefully",
     explanation:
-      "Untuk menjelaskan kata kerja aksi 'handled', diperlukan Adverb (kata keterangan) 'carefully', bukan Adjective 'careful'. (Catatan: 'looked fragile' benar karena 'look' adalah linking verb).",
+      "Untuk menjelaskan kata kerja aksi 'handled', diperlukan Adverb (kata keterangan) 'carefully', bukan Adjective 'careful'.",
   },
   {
     id: "we-07",
@@ -497,7 +499,7 @@ export const WRITTEN_EXPRESSION_BANK = [
   {
     id: "we-09",
     level: "Advance 550+",
-    topic: "Subject-Verb (The number of vs A number of)",
+    topic: "Subject-Verb (The number of)",
     parts: [
       { text: "The number of ", label: null },
       { text: "migratory", label: "A" },
@@ -517,7 +519,7 @@ export const WRITTEN_EXPRESSION_BANK = [
   {
     id: "we-10",
     level: "Advance 550+",
-    topic: "Comparison (Double Comparative Error)",
+    topic: "Double Comparative Error",
     parts: [
       { text: "Of all the ", label: null },
       { text: "planets", label: "A" },
