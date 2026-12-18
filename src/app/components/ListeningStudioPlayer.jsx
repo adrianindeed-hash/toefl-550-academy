@@ -463,7 +463,7 @@ export default function ListeningStudioPlayer({
                 setMode("lab");
                 setHasPlayedOnce(false);
               }}
-              className={`px-3 py-1.5 rounded-lg transition ${
+              className={`px-3 py-2 min-h-[40px] rounded-lg transition ${
                 mode === "lab"
                   ? "bg-white text-[#1B365D] shadow-2xs"
                   : "text-slate-600"
@@ -478,7 +478,7 @@ export default function ListeningStudioPlayer({
                 setMode("exam");
                 setHasPlayedOnce(false);
               }}
-              className={`px-3 py-1.5 rounded-lg transition ${
+              className={`px-3 py-2 min-h-[40px] rounded-lg transition ${
                 mode === "exam"
                   ? "bg-rose-600 text-white shadow-2xs"
                   : "text-slate-600"
@@ -495,7 +495,7 @@ export default function ListeningStudioPlayer({
                   key={r}
                   type="button"
                   onClick={() => setPlaybackRate(r)}
-                  className={`px-2.5 py-1 rounded-lg transition ${
+                  className={`px-3 py-2 min-h-[40px] min-w-[40px] rounded-lg transition ${
                     playbackRate === r
                       ? "bg-[#1B365D] text-white"
                       : "text-slate-600 hover:bg-white"
@@ -568,6 +568,8 @@ export default function ListeningStudioPlayer({
                     ? "Audio sedang diputar—fokus ke Pembicara ke-2..."
                     : mode === "exam" && hasPlayedOnce
                     ? "Audio selesai (Mode Ujian: terkunci 1x putar)"
+                    : hasPlayedOnce && mode === "lab"
+                    ? "Audio selesai diputar. Klik Putar Ulang jika perlu."
                     : "Klik Putar Audio untuk mendengarkan percakapan & pertanyaan"}
                 </p>
                 <p className="text-xs text-slate-300">
@@ -582,7 +584,7 @@ export default function ListeningStudioPlayer({
               type="button"
               onClick={handlePlayPartA}
               disabled={isPlaying || (mode === "exam" && hasPlayedOnce)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition disabled:opacity-45"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition disabled:opacity-45"
             >
               {hasPlayedOnce && mode === "lab" ? (
                 <RotateCcw className="w-4 h-4" />
@@ -734,8 +736,9 @@ export default function ListeningStudioPlayer({
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             {mode === "lab" ? (
               <button
+                type="button"
                 onClick={() => setShowTranscriptA((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600"
+                className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold text-slate-600 hover:text-[#1B365D] hover:bg-[#F2F0EA] transition"
               >
                 {showTranscriptA ? (
                   <EyeOff className="w-4 h-4" />

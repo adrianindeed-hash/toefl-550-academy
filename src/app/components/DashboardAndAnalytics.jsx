@@ -854,8 +854,9 @@ export default function DashboardAndAnalytics({
             Backup &amp; Pindah Perangkat (Export / Import JSON)
           </h3>
           <p className="text-xs text-slate-600">
-            Simpan riwayat latihan &amp; Error Log ke file `.json` agar aman saat
-            pindah dari laptop ke HP.
+            Simpan riwayat latihan &amp; Error Log ke file{" "}
+            <code className="px-1 py-0.5 rounded bg-[#EFECE5] font-mono text-xs">.json</code>{" "}
+            agar aman saat pindah dari laptop ke HP.
           </p>
           {backupNotice && (
             <p className="text-xs font-semibold text-[#1B365D] flex items-center gap-1 pt-1">

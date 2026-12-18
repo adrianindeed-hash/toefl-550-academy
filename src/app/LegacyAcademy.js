@@ -335,13 +335,13 @@ function InteractiveSentenceBreakdown({ data, showTranslation }) {
   const getTokenStyle = (token, active) => {
     if (!active) {
       if (token.role === "normal") return "text-slate-800";
-      return "text-slate-800 bg-slate-100 hover:bg-blue-100 border-b-2 border-dashed border-blue-400 cursor-pointer px-1.5 py-0.5 rounded transition-all";
+      return "text-slate-800 bg-slate-100 hover:bg-[#EEF2F6] border-b-2 border-dashed border-blue-400 cursor-pointer px-1.5 py-0.5 rounded transition-all";
     }
     switch (token.role) {
       case "trap":
         return "line-through decoration-2 decoration-rose-500 text-slate-400 bg-rose-50 px-1.5 py-0.5 rounded cursor-pointer";
       case "subject":
-        return "bg-blue-100 text-blue-900 font-bold ring-1 ring-blue-300 px-1.5 py-0.5 rounded cursor-pointer";
+        return "bg-[#EEF2F6] text-[#1B365D] font-bold ring-1 ring-blue-300 px-1.5 py-0.5 rounded cursor-pointer";
       case "verb":
         return "bg-emerald-100 text-emerald-900 font-bold ring-1 ring-emerald-300 px-1.5 py-0.5 rounded cursor-pointer";
       case "connector":
@@ -352,9 +352,9 @@ function InteractiveSentenceBreakdown({ data, showTranslation }) {
   };
 
   return (
-    <div className="mt-3 rounded-xl border border-blue-200 bg-white p-3.5 sm:p-4 shadow-2xs space-y-2.5">
+    <div className="mt-3 rounded-xl border border-[#D4DCE6] bg-white p-3.5 sm:p-4 shadow-2xs space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1E3A8A]">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1B365D]">
           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
           Latihan Coret &amp; Sorot Interaktif
         </span>
@@ -362,7 +362,7 @@ function InteractiveSentenceBreakdown({ data, showTranslation }) {
           <button
             type="button"
             onClick={() => setRevealAll((r) => !r)}
-            className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#1E3A8A] text-white hover:bg-blue-900 transition"
+            className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#1B365D] text-white hover:bg-[#142947] transition"
           >
             {revealAll ? "Sembunyikan" : "Tampilkan Semua"}
           </button>
@@ -444,7 +444,7 @@ function LecturerAvatar({ state = "idle", isMuted = false, activeLang = "id-ID" 
 
   const badgeColor =
     state === "speaking"
-      ? "bg-blue-600 text-white border-blue-700"
+      ? "bg-[#1B365D] text-white border-blue-700"
       : state === "encouraging"
       ? "bg-emerald-600 text-white border-emerald-700"
       : state === "thinking"
@@ -453,7 +453,7 @@ function LecturerAvatar({ state = "idle", isMuted = false, activeLang = "id-ID" 
 
   const frameColor =
     state === "speaking"
-      ? "border-blue-500 bg-gradient-to-b from-blue-50 to-indigo-100"
+      ? "border-[#1B365D] bg-gradient-to-b from-blue-50 to-indigo-100"
       : state === "encouraging"
       ? "border-emerald-500 bg-gradient-to-b from-emerald-50 to-teal-100"
       : state === "thinking"
@@ -493,7 +493,7 @@ function LecturerAvatar({ state = "idle", isMuted = false, activeLang = "id-ID" 
             aria-label={`Avatar ${LECTURER_NAME}`}
           >
             <rect x="14" y="22" width="92" height="44" rx="6" fill="#E2E8F0" opacity="0.45" />
-            <path d="M22 118 C24 94, 40 88, 60 88 C80 88, 96 94, 98 118 Z" fill="#1E3A8A" />
+            <path d="M22 118 C24 94, 40 88, 60 88 C80 88, 96 94, 98 118 Z" fill="#1B365D" />
             <path d="M47 88 L60 112 L73 88 Z" fill="#FFFFFF" />
             <polygon points="58,92 62,92 63,108 60,113 57,108" fill="#F59E0B" />
             <rect x="53" y="75" width="14" height="16" rx="6" fill="#E6B08A" />
@@ -551,7 +551,7 @@ function PwaInstallModal({ isOpen, onClose, deferredPrompt, onTriggerNativeInsta
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="bg-white w-full max-w-lg rounded-3xl border border-slate-200 shadow-2xl overflow-hidden">
-        <div className="bg-[#1E3A8A] px-5 py-4 text-white flex items-center justify-between">
+        <div className="bg-[#1B365D] px-5 py-4 text-white flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Download className="w-5 h-5 text-amber-300" />
             <h3 className="text-sm sm:text-base font-extrabold">Install Aplikasi (PWA)</h3>
@@ -576,21 +576,21 @@ function PwaInstallModal({ isOpen, onClose, deferredPrompt, onTriggerNativeInsta
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
               <div className="flex items-center gap-1.5 font-extrabold text-slate-900">
-                <Smartphone className="w-4 h-4 text-[#1E3A8A]" />
+                <Smartphone className="w-4 h-4 text-[#1B365D]" />
                 <span>Android</span>
               </div>
               <p className="text-[11px] text-slate-600">Ketuk ⋮ di Chrome lalu pilih <strong>Install App</strong>.</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
               <div className="flex items-center gap-1.5 font-extrabold text-slate-900">
-                <Tablet className="w-4 h-4 text-[#1E3A8A]" />
+                <Tablet className="w-4 h-4 text-[#1B365D]" />
                 <span>iPhone / iPad</span>
               </div>
               <p className="text-[11px] text-slate-600">Di Safari ketuk <strong>Share</strong> lalu <strong>Add to Home Screen</strong>.</p>
             </div>
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
               <div className="flex items-center gap-1.5 font-extrabold text-slate-900">
-                <Monitor className="w-4 h-4 text-[#1E3A8A]" />
+                <Monitor className="w-4 h-4 text-[#1B365D]" />
                 <span>Laptop / PC</span>
               </div>
               <p className="text-[11px] text-slate-600">Klik menu ⋮ lalu pilih <strong>Instal halaman sebagai aplikasi</strong>.</p>
@@ -628,20 +628,20 @@ function CertificateModal({ isOpen, onClose, studentName, onChangeName, score })
 
         <div className="p-5 space-y-4">
           <div className="relative p-6 sm:p-8 rounded-2xl border-4 border-double border-amber-500 bg-gradient-to-br from-slate-50 via-white to-amber-50/60 text-center space-y-3 shadow-inner">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1E3A8A] text-white text-[10px] font-black uppercase tracking-widest">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1B365D] text-white text-[10px] font-black uppercase tracking-widest">
               <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
               <span>TOEFL 550 Academy • Academic Program</span>
             </div>
             <div className="text-xs uppercase tracking-[0.2em] text-slate-500 font-bold pt-1">Certificate of Achievement</div>
             <p className="text-xs text-slate-600">Diberikan dengan bangga kepada:</p>
-            <div className="text-xl sm:text-2xl font-black text-[#1E3A8A] border-b-2 border-slate-300 pb-1.5 max-w-sm mx-auto">
+            <div className="text-xl sm:text-2xl font-black text-[#1B365D] border-b-2 border-slate-300 pb-1.5 max-w-sm mx-auto">
               {studentName || "Calon Peraih 550+"}
             </div>
             <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
               Telah menuntaskan kurikulum intensif 18 Modul Listening, Structure, dan Reading TOEFL ITP dengan Estimasi Skor Kesiapan:
             </p>
             <div className="inline-flex items-baseline gap-1 px-5 py-2 rounded-2xl bg-amber-400/20 border border-amber-400">
-              <span className="text-3xl font-black text-slate-900">{score}</span>
+              <span className="text-3xl font-black text-slate-900">{score ?? "--"}</span>
               <span className="text-xs font-extrabold text-amber-900">ITP SCALE</span>
             </div>
             <div className="pt-3 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-200/80">
@@ -650,7 +650,13 @@ function CertificateModal({ isOpen, onClose, studentName, onChangeName, score })
                 <div>Virtual TOEFL ITP Mentor</div>
               </div>
               <div className="text-right">
-                <div className="font-bold text-emerald-700">{score >= 550 ? "STATUS: LULUS TARGET 550+" : "STATUS: IN PROGRESS"}</div>
+                <div className="font-bold text-emerald-700">
+                  {score === null
+                    ? "STATUS: BELUM ADA TES"
+                    : score >= 550
+                    ? "STATUS: LULUS TARGET 550+"
+                    : "STATUS: IN PROGRESS"}
+                </div>
                 <div>TOEFL 550 Academy</div>
               </div>
             </div>
@@ -662,12 +668,12 @@ function CertificateModal({ isOpen, onClose, studentName, onChangeName, score })
               value={studentName}
               onChange={(e) => onChangeName(e.target.value)}
               placeholder="Ketik nama lengkapmu untuk sertifikat..."
-              className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#1E3A8A]"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:border-[#1B365D]"
             />
             <button
               type="button"
               onClick={() => isBrowser && window.print()}
-              className="px-4 py-2.5 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shrink-0"
             >
               <Download className="w-4 h-4" />
               <span>Cetak / Simpan PDF</span>
@@ -685,6 +691,7 @@ function CertificateModal({ isOpen, onClose, studentName, onChangeName, score })
 export default function LegacyAcademy({
   embedded = false,
   initialMode = "curriculum",
+  syncedEstimatedScore = null,
   onAskLecturer = null
 }) {
   const totalModulesCount = CURRICULUM.length;
@@ -947,7 +954,10 @@ export default function LegacyAcademy({
     [userAnswers]
   );
 
+  const hasLegacyActivity = Boolean(diagnosticScore) || correctAnswersCount > 0 || syncedEstimatedScore !== null;
+
   const estimatedScore = useMemo(() => {
+    if (syncedEstimatedScore !== null) return syncedEstimatedScore;
     const base = diagnosticScore || 420;
     const curriculumBonus = Math.min(110, correctAnswersCount * 3);
     const activityBonus = Math.min(
@@ -955,7 +965,7 @@ export default function LegacyAcademy({
       Math.round((gameHighScore + vocabHighScore + listeningScore * 10) / 10)
     );
     return Math.min(600, base + curriculumBonus + activityBonus);
-  }, [diagnosticScore, correctAnswersCount, gameHighScore, vocabHighScore, listeningScore]);
+  }, [syncedEstimatedScore, diagnosticScore, correctAnswersCount, gameHighScore, vocabHighScore, listeningScore]);
 
   const filteredAwl = useMemo(() => {
     if (!awlSearch.trim()) return AWL_VOCAB;
@@ -1629,7 +1639,7 @@ export default function LegacyAcademy({
         onClose={() => setShowCertModal(false)}
         studentName={studentName}
         onChangeName={setStudentName}
-        score={estimatedScore}
+        score={hasLegacyActivity ? estimatedScore : null}
       />
 
       {!embedded ? (
@@ -1768,20 +1778,20 @@ export default function LegacyAcademy({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-1.5 rounded-lg text-slate-600 hover:bg-[#F2F0EA] border border-[#E5E2DA] shrink-0"
+                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:bg-[#F2F0EA] border border-[#E5E2DA] shrink-0"
                 aria-label="Buka Daftar Silabus"
               >
                 {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
 
-              <nav className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+              <nav className="flex flex-wrap items-center gap-1.5">
                 {[
-                  { id: "curriculum", label: `Silabus ${totalModulesCount} Modul`, icon: BookOpen },
-                  { id: "diagnostic", label: "Diagnostic Test", icon: Target },
-                  { id: "exam", label: "Simulasi TOEFL ITP (Real)", icon: Timer },
+                  { id: "curriculum", label: `${totalModulesCount} Modul`, icon: BookOpen },
+                  { id: "diagnostic", label: "Diagnostic", icon: Target },
+                  { id: "exam", label: "Simulasi 140", icon: Timer },
                   { id: "listening", label: "Lab Listening", icon: Headphones },
                   { id: "arena", label: "Arena Game", icon: Gamepad2 },
-                  { id: "vault", label: "Error Log, Rumus & AWL", icon: Bookmark }
+                  { id: "vault", label: "Error & Rumus", icon: Bookmark }
                 ].map((nav) => {
                   const IconComp = nav.icon;
                   const active = appMode === nav.id;
@@ -1793,7 +1803,7 @@ export default function LegacyAcademy({
                         stopSpeaking();
                         setAppMode(nav.id);
                       }}
-                      className={`shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                      className={`shrink-0 flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all ${
                         active
                           ? "bg-[#1B365D] text-white shadow-2xs"
                           : "bg-[#FAF9F5] text-slate-700 border border-[#E5E2DA] hover:border-[#1B365D]/40"
@@ -1802,7 +1812,7 @@ export default function LegacyAcademy({
                       <IconComp className="w-3.5 h-3.5" />
                       <span>{nav.label}</span>
                       {nav.id === "vault" && bookmarkedIds.length > 0 && (
-                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono tabular-nums bg-amber-400 text-slate-950 font-black">
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-amber-400 text-slate-950 font-black">
                           {bookmarkedIds.length}
                         </span>
                       )}
@@ -1816,7 +1826,7 @@ export default function LegacyAcademy({
               <button
                 type="button"
                 onClick={() => setShowTranslations((prev) => !prev)}
-                className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border ${
+                className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border ${
                   showTranslations
                     ? "bg-emerald-50 text-emerald-800 border-emerald-300"
                     : "bg-white text-slate-600 border-[#E5E2DA]"
@@ -1829,14 +1839,14 @@ export default function LegacyAcademy({
               <button
                 type="button"
                 onClick={() => setShowCertModal(true)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold font-mono tabular-nums transition-all ${
-                  estimatedScore >= 550
+                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border text-xs font-bold font-mono tabular-nums transition-all ${
+                  hasLegacyActivity && estimatedScore >= 550
                     ? "bg-emerald-600 text-white border-emerald-700"
                     : "bg-amber-50 text-slate-900 border-amber-200 hover:bg-amber-100"
                 }`}
               >
-                <Award className={`w-3.5 h-3.5 ${estimatedScore >= 550 ? "text-amber-300" : "text-amber-600"}`} />
-                <span>Sertifikat (Est: {estimatedScore})</span>
+                <Award className={`w-3.5 h-3.5 ${hasLegacyActivity && estimatedScore >= 550 ? "text-amber-300" : "text-amber-600"}`} />
+                <span>{hasLegacyActivity ? `Sertifikat (Est: ${estimatedScore})` : "Sertifikat"}</span>
               </button>
             </div>
           </div>
@@ -1864,7 +1874,7 @@ export default function LegacyAcademy({
                       onClick={() => handleSelectTopic(topic.id, "materi")}
                       className={`w-full text-left p-2.5 rounded-xl text-xs font-semibold border ${
                         selectedTopicId === topic.id
-                          ? "bg-blue-50 border-blue-300 text-[#1E3A8A]"
+                          ? "bg-[#EEF2F6] border-[#B8C7D9] text-[#1B365D]"
                           : "bg-white border-slate-200 text-slate-700"
                       }`}
                     >
@@ -1889,7 +1899,7 @@ export default function LegacyAcademy({
           <div className={`${showRightLecturerPanel ? "lg:col-span-8" : "lg:col-span-12"} space-y-4 sm:space-y-5 min-w-0`}>
             {/* DIAGNOSTIC BANNER FOR NEW USERS */}
             {!diagnosticScore && appMode === "curriculum" && (
-              <div className="rounded-2xl bg-gradient-to-r from-[#1E3A8A] to-blue-700 p-4 sm:p-5 text-white shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="rounded-2xl bg-gradient-to-r from-[#1B365D] to-blue-700 p-4 sm:p-5 text-white shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
                   <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider bg-white/15 px-2.5 py-0.5 rounded-full mb-1.5">
                     <Sparkles className="w-3 h-3 text-amber-300" /> Langkah Pertama Disarankan
@@ -1925,7 +1935,7 @@ export default function LegacyAcademy({
                           onClick={() => handleSelectLevel(lvl)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
                             selectedLevel === lvl
-                              ? "bg-[#1E3A8A] text-white shadow-xs"
+                              ? "bg-[#1B365D] text-white shadow-xs"
                               : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                           }`}
                         >
@@ -1975,7 +1985,7 @@ export default function LegacyAcademy({
                         topic.section === "Listening"
                           ? "bg-indigo-100 text-indigo-800 border-indigo-200"
                           : topic.section === "Structure"
-                          ? "bg-blue-100 text-[#1E3A8A] border-blue-200"
+                          ? "bg-[#EEF2F6] text-[#1B365D] border-[#D4DCE6]"
                           : "bg-emerald-100 text-emerald-800 border-emerald-200";
                       return (
                         <div
@@ -1983,7 +1993,7 @@ export default function LegacyAcademy({
                           onClick={() => handleSelectTopic(topic.id, "materi")}
                           className={`cursor-pointer text-left p-3 rounded-xl border transition-all flex flex-col justify-between gap-2 ${
                             isActive
-                              ? "bg-blue-50/90 border-[#1E3A8A] ring-2 ring-[#1E3A8A]/15"
+                              ? "bg-[#EEF2F6]/90 border-[#1B365D] ring-2 ring-[#1B365D]/15"
                               : "bg-white border-slate-200 hover:border-slate-300"
                           }`}
                         >
@@ -2006,7 +2016,7 @@ export default function LegacyAcademy({
                             </div>
                           </div>
                           <div>
-                            <div className={`text-xs font-extrabold leading-snug ${isActive ? "text-[#1E3A8A]" : "text-slate-900"}`}>
+                            <div className={`text-xs font-extrabold leading-snug ${isActive ? "text-[#1B365D]" : "text-slate-900"}`}>
                               {topic.shortTitle}
                             </div>
                             <div className="text-[10px] text-slate-500 mt-0.5">{topic.moduleRef}</div>
@@ -2037,7 +2047,7 @@ export default function LegacyAcademy({
                         setActiveTab("materi");
                       }}
                       className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs font-extrabold transition-all ${
-                        activeTab === "materi" ? "bg-white text-[#1E3A8A] shadow-xs" : "text-slate-600 hover:text-slate-900"
+                        activeTab === "materi" ? "bg-white text-[#1B365D] shadow-xs" : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
                       <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -2070,7 +2080,7 @@ export default function LegacyAcademy({
                       <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                           <div className="flex items-center gap-2">
-                            <Layers className="w-4 h-4 text-[#1E3A8A]" />
+                            <Layers className="w-4 h-4 text-[#1B365D]" />
                             <h3 className="font-extrabold text-sm sm:text-base text-slate-900">
                               {currentTopic.passage.title}
                             </h3>
@@ -2078,7 +2088,7 @@ export default function LegacyAcademy({
                           <button
                             type="button"
                             onClick={() => speakText(currentTopic.passage.text, "en-US", 0.92)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-[#1E3A8A] hover:bg-blue-100 border border-blue-200"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#EEF2F6] text-[#1B365D] hover:bg-[#EEF2F6] border border-[#D4DCE6]"
                           >
                             <Volume2 className="w-3.5 h-3.5" />
                             <span>Baca Teks Inggris</span>
@@ -2116,7 +2126,7 @@ export default function LegacyAcademy({
                           <button
                             type="button"
                             onClick={() => speakText(para.voiceText)}
-                            className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-50 text-[#1E3A8A] hover:bg-blue-100 border border-blue-200"
+                            className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#EEF2F6] text-[#1B365D] hover:bg-[#EEF2F6] border border-[#D4DCE6]"
                           >
                             <Volume2 className="w-3.5 h-3.5" />
                             <span>Jelaskan</span>
@@ -2144,7 +2154,7 @@ export default function LegacyAcademy({
                                 <button
                                   type="button"
                                   onClick={() => speakText(ex.en, "en-US", 0.9)}
-                                  className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-[#1E3A8A] hover:bg-white border border-transparent hover:border-slate-200"
+                                  className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-[#1B365D] hover:bg-white border border-transparent hover:border-slate-200"
                                 >
                                   <Volume2 className="w-3.5 h-3.5" />
                                 </button>
@@ -2242,7 +2252,7 @@ export default function LegacyAcademy({
                                   setTopicExampleIndex(0);
                                 }}
                                 className={`px-2 py-1 rounded-md text-[11px] font-extrabold ${
-                                  topicPracticeLimit === lim ? "bg-[#1E3A8A] text-white" : "text-slate-600"
+                                  topicPracticeLimit === lim ? "bg-[#1B365D] text-white" : "text-slate-600"
                                 }`}
                               >
                                 {lim} Soal
@@ -2286,7 +2296,7 @@ export default function LegacyAcademy({
                             }}
                             className={`w-8 h-8 rounded-lg text-xs font-extrabold border transition-all ${
                               idx === topicExampleIndex
-                                ? "bg-[#1E3A8A] text-white border-[#1E3A8A]"
+                                ? "bg-[#1B365D] text-white border-[#1B365D]"
                                 : ans
                                 ? ans.isCorrect
                                   ? "bg-emerald-100 text-emerald-800 border-emerald-300"
@@ -2355,7 +2365,7 @@ export default function LegacyAcademy({
                                     0.94
                                   )
                                 }
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-extrabold"
                               >
                                 <Headphones className="w-4 h-4" />
                                 <span>Putar Audio Dialog</span>
@@ -2373,7 +2383,7 @@ export default function LegacyAcademy({
                               <button
                                 type="button"
                                 onClick={() => speakText(activeQuestion.prompt, "en-US", 0.92)}
-                                className="shrink-0 p-2 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-600 border border-slate-200"
+                                className="shrink-0 p-2 rounded-xl bg-slate-100 hover:bg-[#EEF2F6] text-slate-600 border border-slate-200"
                               >
                                 <Volume2 className="w-4 h-4" />
                               </button>
@@ -2414,7 +2424,7 @@ export default function LegacyAcademy({
                             const isSelected = userAns?.selectedKey === opt.key;
                             const isCorrectOpt = opt.key === activeQuestion.correctKey;
 
-                            let cardClass = "bg-white border-slate-200 hover:border-[#1E3A8A] hover:bg-blue-50/40 text-slate-800";
+                            let cardClass = "bg-white border-slate-200 hover:border-[#1B365D] hover:bg-[#EEF2F6]/60 text-slate-800";
                             if (isAnswered) {
                               if (isCorrectOpt) cardClass = "bg-emerald-50 border-emerald-500 text-emerald-950 ring-2 ring-emerald-500/20";
                               else if (isSelected) cardClass = "bg-rose-50 border-rose-400 text-rose-950";
@@ -2478,7 +2488,7 @@ export default function LegacyAcademy({
                                 <button
                                   type="button"
                                   onClick={() => speakText(activeQuestion.voiceWalkthrough)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1B365D] hover:bg-[#142947] text-white text-[11px] font-bold"
                                 >
                                   <Volume2 className="w-3.5 h-3.5" />
                                   <span>Suara</span>
@@ -2531,7 +2541,7 @@ export default function LegacyAcademy({
                               setHighlightedLine(null);
                               setShowHint(false);
                             }}
-                            className="inline-flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-extrabold bg-[#1E3A8A] text-white disabled:opacity-40"
+                            className="inline-flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-extrabold bg-[#1B365D] text-white disabled:opacity-40"
                           >
                             <span>Soal Berikutnya</span>
                             <ChevronRight className="w-4 h-4" />
@@ -2551,7 +2561,7 @@ export default function LegacyAcademy({
               <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                   <div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-100 text-[#1E3A8A]">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#EEF2F6] text-[#1B365D]">
                       Mini Diagnostic Test • 9 Soal
                     </span>
                     <h2 className="text-base sm:text-xl font-extrabold text-slate-900 mt-1">
@@ -2587,7 +2597,7 @@ export default function LegacyAcademy({
                           </div>
                           <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                             <div
-                              className="h-full bg-[#1E3A8A] transition-all"
+                              className="h-full bg-[#1B365D] transition-all"
                               style={{ width: `${((diagIndex + 1) / DIAGNOSTIC_QUESTIONS.length) * 100}%` }}
                             />
                           </div>
@@ -2608,7 +2618,7 @@ export default function LegacyAcademy({
                             <button
                               type="button"
                               onClick={() => handlePlayAudio(`diag-audio-${dq.id}`, dq.audioScript, false, 0.94)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-extrabold"
                             >
                               <Headphones className="w-4 h-4" />
                               <span>Putar Audio</span>
@@ -2622,7 +2632,7 @@ export default function LegacyAcademy({
                           {dq.options.map((opt) => {
                             const isPicked = dAns?.selectedKey === opt.key;
                             const isRight = opt.key === dq.correctKey;
-                            let cls = "bg-white border-slate-200 hover:border-[#1E3A8A] text-slate-800";
+                            let cls = "bg-white border-slate-200 hover:border-[#1B365D] text-slate-800";
                             if (dAns) {
                               if (isRight) cls = "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold";
                               else if (isPicked) cls = "bg-rose-50 border-rose-400 text-rose-950";
@@ -2667,7 +2677,7 @@ export default function LegacyAcademy({
                             <button
                               type="button"
                               onClick={() => setDiagIndex((i) => i + 1)}
-                              className="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-extrabold"
+                              className="px-4 py-2 rounded-xl bg-[#1B365D] text-white text-xs font-extrabold"
                             >
                               Soal Berikutnya →
                             </button>
@@ -2686,7 +2696,7 @@ export default function LegacyAcademy({
                   })()
                 ) : (
                   <div className="space-y-5">
-                    <div className="p-6 rounded-2xl bg-gradient-to-br from-[#1E3A8A] to-blue-800 text-white text-center space-y-2">
+                    <div className="p-6 rounded-2xl bg-gradient-to-br from-[#1B365D] to-blue-800 text-white text-center space-y-2">
                       <span className="text-[11px] font-bold uppercase tracking-widest text-amber-300">
                         Estimasi Skor Awal TOEFL ITP
                       </span>
@@ -2719,7 +2729,7 @@ export default function LegacyAcademy({
                             <button
                               type="button"
                               onClick={() => handleSelectTopic(q.recommendedTopicId, "materi")}
-                              className="px-3.5 py-2 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white text-xs font-extrabold"
+                              className="px-3.5 py-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-extrabold"
                             >
                               Pelajari {q.recommendedCode} →
                             </button>
@@ -2758,8 +2768,8 @@ export default function LegacyAcademy({
                         <p className="text-xs text-slate-600">50 Soal • 35 Menit</p>
                         <p className="text-[11px] text-slate-500">Part A (30 Short), Part B (8 Long), Part C (12 Talks) — Audio 1x Putar.</p>
                       </div>
-                      <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-1">
-                        <span className="text-[10px] font-black uppercase text-[#1E3A8A]">Section 2</span>
+                      <div className="p-4 rounded-2xl bg-[#EEF2F6]/70 border border-[#D4DCE6] space-y-1">
+                        <span className="text-[10px] font-black uppercase text-[#1B365D]">Section 2</span>
                         <h3 className="text-sm font-extrabold text-slate-900">Structure &amp; Written Expression</h3>
                         <p className="text-xs text-slate-600">40 Soal • 25 Menit</p>
                         <p className="text-[11px] text-slate-500">Part A (No. 1–15 Melengkapi Kalimat) &amp; Part B (No. 16–40 Error Recognition).</p>
@@ -2776,7 +2786,7 @@ export default function LegacyAcademy({
                       <button
                         type="button"
                         onClick={() => handleStartItpExam("full")}
-                        className="p-4 rounded-2xl bg-[#1E3A8A] hover:bg-blue-900 text-white text-left space-y-1 shadow-sm transition"
+                        className="p-4 rounded-2xl bg-[#1B365D] hover:bg-[#142947] text-white text-left space-y-1 shadow-sm transition"
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-sm font-extrabold">Mulai Full Real TOEFL ITP</span>
@@ -2803,7 +2813,7 @@ export default function LegacyAcademy({
                       <div className="pt-4 border-t border-slate-200 space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <BarChart3 className="w-4 h-4 text-[#1E3A8A]" />
+                            <BarChart3 className="w-4 h-4 text-[#1B365D]" />
                             <h3 className="text-sm font-extrabold text-slate-900">
                               Riwayat Skor Simulasi ITP ({itpHistory.length})
                             </h3>
@@ -2820,7 +2830,7 @@ export default function LegacyAcademy({
                             >
                               <div className="space-y-0.5">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="px-2 py-0.5 rounded bg-blue-100 text-[#1E3A8A] text-[10px] font-black uppercase">
+                                  <span className="px-2 py-0.5 rounded bg-[#EEF2F6] text-[#1B365D] text-[10px] font-black uppercase">
                                     {h.mode === "full" ? "Full 140" : "Mini 35"}
                                   </span>
                                   <span className="font-bold text-slate-700">
@@ -2918,7 +2928,7 @@ export default function LegacyAcademy({
                                 onClick={() => setItpReviewSectionIdx(idx)}
                                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition ${
                                   itpReviewSectionIdx === idx
-                                    ? "bg-[#1E3A8A] text-white border-[#1E3A8A]"
+                                    ? "bg-[#1B365D] text-white border-[#1B365D]"
                                     : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
                                 }`}
                               >
@@ -3000,7 +3010,7 @@ export default function LegacyAcademy({
                       <button
                         type="button"
                         onClick={() => setItpExam(null)}
-                        className="px-5 py-2.5 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white text-xs font-extrabold"
+                        className="px-5 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-extrabold"
                       >
                         Kembali ke Menu Simulasi ITP
                       </button>
@@ -3045,7 +3055,7 @@ export default function LegacyAcademy({
                     {/* TOP EXAM BAR */}
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
                       <div>
-                        <span className="text-[11px] font-black uppercase text-[#1E3A8A]">{activeItpSection.name}</span>
+                        <span className="text-[11px] font-black uppercase text-[#1B365D]">{activeItpSection.name}</span>
                         <div className="text-xs text-slate-500">
                           Soal {itpQIndex + 1} / {activeItpSection.questions.length} • Terjawab: {answeredInItpSec}/{activeItpSection.questions.length}
                         </div>
@@ -3113,7 +3123,7 @@ export default function LegacyAcademy({
                               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold ${
                                 playedAudioIds[`itp-${activeItpQuestion.groupTitle || activeItpQuestion.id}`]
                                   ? "bg-slate-700 text-slate-400 cursor-not-allowed"
-                                  : "bg-blue-600 hover:bg-blue-500 text-white"
+                                  : "bg-[#1B365D] hover:bg-[#142947] text-white"
                               }`}
                             >
                               <Headphones className="w-4 h-4" />
@@ -3128,7 +3138,7 @@ export default function LegacyAcademy({
 
                         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-extrabold text-[#1E3A8A]">
+                            <span className="font-extrabold text-[#1B365D]">
                               No. {itpQIndex + 1} {activeItpQuestion.part ? `• ${activeItpQuestion.part}` : ""}
                             </span>
                           </div>
@@ -3145,13 +3155,13 @@ export default function LegacyAcademy({
                                   }
                                   className={`w-full text-left p-3 rounded-xl border text-xs sm:text-sm flex items-center gap-3 transition ${
                                     picked
-                                      ? "bg-blue-50 border-[#1E3A8A] text-[#1E3A8A] font-bold ring-1 ring-[#1E3A8A]"
-                                      : "bg-white border-slate-200 hover:border-blue-300 text-slate-800"
+                                      ? "bg-[#EEF2F6] border-[#1B365D] text-[#1B365D] font-bold ring-1 ring-[#1B365D]"
+                                      : "bg-white border-slate-200 hover:border-[#B8C7D9] text-slate-800"
                                   }`}
                                 >
                                   <span
                                     className={`w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${
-                                      picked ? "bg-[#1E3A8A] text-white" : "bg-slate-100 text-slate-700 border border-slate-300"
+                                      picked ? "bg-[#1B365D] text-white" : "bg-slate-100 text-slate-700 border border-slate-300"
                                     }`}
                                   >
                                     {opt.key}
@@ -3176,7 +3186,7 @@ export default function LegacyAcademy({
                             <button
                               type="button"
                               onClick={() => setItpQIndex((i) => i + 1)}
-                              className="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-extrabold"
+                              className="px-4 py-2 rounded-xl bg-[#1B365D] text-white text-xs font-extrabold"
                             >
                               Berikutnya →
                             </button>
@@ -3204,7 +3214,7 @@ export default function LegacyAcademy({
                             onClick={() => setItpQIndex(idx)}
                             className={`w-7 h-7 rounded-lg text-[11px] font-extrabold border ${
                               idx === itpQIndex
-                                ? "bg-[#1E3A8A] text-white border-[#1E3A8A]"
+                                ? "bg-[#1B365D] text-white border-[#1B365D]"
                                 : itpAnswers[q.id]
                                 ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                                 : "bg-slate-50 text-slate-600 border-slate-200"
@@ -3248,7 +3258,7 @@ export default function LegacyAcademy({
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-100 text-[#1E3A8A]">Mini-Game 1 • 60 Detik</span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#EEF2F6] text-[#1B365D]">Mini-Game 1 • 60 Detik</span>
                       <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mt-1">Speed Trap Hunter</h3>
                     </div>
                     <div className="flex items-center gap-2">
@@ -3263,7 +3273,7 @@ export default function LegacyAcademy({
                         Identifikasi True Subject, Irregular Plural, Gerund, dan Inversion dalam 60 detik!
                       </p>
                       {trapScore > 0 && <div className="text-sm font-extrabold text-emerald-700">Skor Sesi Terakhir: {trapScore} Poin!</div>}
-                      <button type="button" onClick={startTrapGame} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white text-xs sm:text-sm font-extrabold">
+                      <button type="button" onClick={startTrapGame} className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs sm:text-sm font-extrabold">
                         <Zap className="w-4 h-4 text-amber-300" />
                         <span>Mulai Speed Trap Hunter</span>
                       </button>
@@ -3278,7 +3288,7 @@ export default function LegacyAcademy({
                             <p className="text-xs sm:text-sm font-bold">{item.question}</p>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                               {item.choices.map((ch) => (
-                                <button key={ch} type="button" onClick={() => answerTrapChallenge(ch)} className="p-3 rounded-xl bg-white/10 hover:bg-blue-600 border border-white/20 text-xs font-bold text-left">
+                                <button key={ch} type="button" onClick={() => answerTrapChallenge(ch)} className="p-3 rounded-xl bg-white/10 hover:bg-[#1B365D] border border-white/20 text-xs font-bold text-left">
                                   {ch}
                                 </button>
                               ))}
@@ -3314,7 +3324,7 @@ export default function LegacyAcademy({
                       <div className="space-y-3">
                         <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-base sm:text-lg font-black text-[#1E3A8A]">{item.word}</span>
+                            <span className="text-base sm:text-lg font-black text-[#1B365D]">{item.word}</span>
                             <button type="button" onClick={() => speakText(item.context, "en-US", 0.92)} className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600">
                               <Volume2 className="w-4 h-4" />
                             </button>
@@ -3323,7 +3333,7 @@ export default function LegacyAcademy({
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {item.options.map((opt) => (
-                            <button key={opt} type="button" onClick={() => answerVocabDuel(opt)} className="p-3 rounded-xl border border-slate-200 hover:border-[#1E3A8A] hover:bg-blue-50 text-left text-xs sm:text-sm font-semibold">
+                            <button key={opt} type="button" onClick={() => answerVocabDuel(opt)} className="p-3 rounded-xl border border-slate-200 hover:border-[#1B365D] hover:bg-[#EEF2F6] text-left text-xs sm:text-sm font-semibold">
                               {opt}
                             </button>
                           ))}
@@ -3364,7 +3374,7 @@ export default function LegacyAcademy({
                           type="button"
                           onClick={() => setListenSpeed(spd)}
                           className={`px-2 py-1 rounded-lg text-[11px] font-extrabold ${
-                            listenSpeed === spd ? "bg-[#1E3A8A] text-white" : "text-slate-600"
+                            listenSpeed === spd ? "bg-[#1B365D] text-white" : "text-slate-600"
                           }`}
                         >
                           {spd}x
@@ -3397,7 +3407,7 @@ export default function LegacyAcademy({
                         setShowListenScript(false);
                       }}
                       className={`w-8 h-8 rounded-xl text-xs font-extrabold border ${
-                        idx === listenIndex ? "bg-[#1E3A8A] text-white border-[#1E3A8A]" : "bg-slate-100 text-slate-700 border-slate-200"
+                        idx === listenIndex ? "bg-[#1B365D] text-white border-[#1B365D]" : "bg-slate-100 text-slate-700 border-slate-200"
                       }`}
                     >
                       {idx + 1}
@@ -3436,7 +3446,7 @@ export default function LegacyAcademy({
                               )
                             }
                             className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold ${
-                              locked ? "bg-slate-700 text-slate-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-500 text-white"
+                              locked ? "bg-slate-700 text-slate-400 cursor-not-allowed" : "bg-[#1B365D] hover:bg-[#142947] text-white"
                             }`}
                           >
                             <Headphones className="w-4 h-4" />
@@ -3466,7 +3476,7 @@ export default function LegacyAcademy({
                         {item.options.map((opt) => {
                           const isPicked = ans?.key === opt.key;
                           const isRight = opt.key === item.correctKey;
-                          let cls = "bg-white border-slate-200 hover:border-[#1E3A8A] text-slate-800";
+                          let cls = "bg-white border-slate-200 hover:border-[#1B365D] text-slate-800";
                           if (ans) {
                             if (isRight) cls = "bg-emerald-50 border-emerald-500 text-emerald-950 font-bold";
                             else if (isPicked) cls = "bg-rose-50 border-rose-400 text-rose-950";
@@ -3517,7 +3527,7 @@ export default function LegacyAcademy({
                       onClick={() => setVaultSubTab(st.id)}
                       className={`px-4 py-2 rounded-xl text-xs font-extrabold transition ${
                         vaultSubTab === st.id
-                          ? "bg-[#1E3A8A] text-white shadow-xs"
+                          ? "bg-[#1B365D] text-white shadow-xs"
                           : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
                       }`}
                     >
@@ -3545,7 +3555,7 @@ export default function LegacyAcademy({
                         <button
                           type="button"
                           onClick={() => importFileRef.current?.click()}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] border border-blue-200 text-xs font-extrabold"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#EEF2F6] hover:bg-[#EEF2F6] text-[#1B365D] border border-[#D4DCE6] text-xs font-extrabold"
                         >
                           <Upload className="w-3.5 h-3.5" />
                           <span>Import JSON</span>
@@ -3620,7 +3630,7 @@ export default function LegacyAcademy({
                           return (
                             <div key={bId} className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-[11px] font-extrabold text-[#1E3A8A]">
+                                <span className="text-[11px] font-extrabold text-[#1B365D]">
                                   {q.topicCode} • {q.skillTag}
                                 </span>
                                 <div className="flex items-center gap-1.5">
@@ -3657,7 +3667,7 @@ export default function LegacyAcademy({
                                   {q.options.map((opt) => {
                                     const isSelected = pickedKey === opt.key;
                                     const isCorrectOpt = opt.key === q.correctKey;
-                                    let optCls = "bg-white border-slate-200 hover:border-[#1E3A8A] text-slate-800";
+                                    let optCls = "bg-white border-slate-200 hover:border-[#1B365D] text-slate-800";
                                     if (pickedKey) {
                                       if (isCorrectOpt) optCls = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
                                       else if (isSelected) optCls = "bg-rose-50 border-rose-400 text-rose-900";
@@ -3704,7 +3714,7 @@ export default function LegacyAcademy({
                                     onClick={() =>
                                       setErrorDrillPicks((prev) => ({ ...prev, [bId]: q.correctKey }))
                                     }
-                                    className="text-xs font-bold text-[#1E3A8A] hover:underline"
+                                    className="text-xs font-bold text-[#1B365D] hover:underline"
                                   >
                                     Lihat Kunci &amp; Pembahasan →
                                   </button>
@@ -3731,7 +3741,7 @@ export default function LegacyAcademy({
                       return (
                         <div
                           onClick={() => setFlashcardFlipped((f) => !f)}
-                          className="cursor-pointer p-6 sm:p-8 rounded-2xl border-2 border-[#1E3A8A]/20 bg-gradient-to-br from-slate-900 to-[#1E3A8A] text-white min-h-[180px] flex flex-col justify-between"
+                          className="cursor-pointer p-6 sm:p-8 rounded-2xl border-2 border-[#1B365D]/20 bg-gradient-to-br from-slate-900 to-[#1B365D] text-white min-h-[180px] flex flex-col justify-between"
                         >
                           <div className="flex items-center justify-between text-[11px] font-bold text-amber-300">
                             <span>{card.category}</span>
@@ -3763,7 +3773,7 @@ export default function LegacyAcademy({
                           setFlashcardFlipped(false);
                           setFlashcardIndex((i) => (i + 1) % GRAMMAR_FLASHCARDS.length);
                         }}
-                        className="px-4 py-2 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold hover:bg-blue-900"
+                        className="px-4 py-2 rounded-xl bg-[#1B365D] text-white text-xs font-bold hover:bg-[#142947]"
                       >
                         Berikutnya →
                       </button>
@@ -3785,7 +3795,7 @@ export default function LegacyAcademy({
                           value={awlSearch}
                           onChange={(e) => setAwlSearch(e.target.value)}
                           placeholder="Cari kosakata / sinonim..."
-                          className="pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-[#1E3A8A] w-56"
+                          className="pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-[#1B365D] w-56"
                         />
                       </div>
                     </div>
@@ -3793,8 +3803,8 @@ export default function LegacyAcademy({
                       {filteredAwl.map((item, idx) => (
                         <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-black text-[#1E3A8A]">{item.word}</span>
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#1E3A8A]">
+                            <span className="text-sm font-black text-[#1B365D]">{item.word}</span>
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#EEF2F6] text-[#1B365D]">
                               {item.idMeaning}
                             </span>
                           </div>
@@ -3836,7 +3846,7 @@ export default function LegacyAcademy({
                         isMuted ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-slate-100 text-slate-700 border-slate-200"
                       }`}
                     >
-                      {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-[#1E3A8A]" />}
+                      {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-[#1B365D]" />}
                       <span>{isMuted ? "Muted" : "ON"}</span>
                     </button>
                   </div>
@@ -3846,7 +3856,7 @@ export default function LegacyAcademy({
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-slate-700 flex items-center gap-1">
-                        <Globe className="w-3.5 h-3.5 text-[#1E3A8A]" />
+                        <Globe className="w-3.5 h-3.5 text-[#1B365D]" />
                         <span>Bahasa:</span>
                       </span>
                       <select
@@ -3871,7 +3881,7 @@ export default function LegacyAcademy({
                         step="0.05"
                         value={speechRate}
                         onChange={(e) => setSpeechRate(parseFloat(e.target.value))}
-                        className="w-full accent-[#1E3A8A]"
+                        className="w-full accent-[#1B365D]"
                       />
                     </div>
                   </div>
@@ -3906,7 +3916,7 @@ export default function LegacyAcademy({
                       const summary = `${currentTopic.title}. ${currentTopic.paragraphs.map((p) => p.voiceText).join(" ")}`;
                       speakText(summary);
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 text-white text-xs font-bold"
+                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-bold"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>Jelaskan Topik</span>
@@ -3927,7 +3937,7 @@ export default function LegacyAcademy({
               {/* INTERACTIVE Q&A CHAT */}
               <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
                 <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-[#1E3A8A]" />
+                  <MessageSquare className="w-4 h-4 text-[#1B365D]" />
                   <span className="text-xs font-extrabold text-slate-800">Chat {LECTURER_NAME} (Auto ID ↔ EN)</span>
                 </div>
 
@@ -3937,7 +3947,7 @@ export default function LegacyAcademy({
                       <div
                         className={`max-w-[88%] px-3 py-2 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${
                           msg.sender === "user"
-                            ? "bg-[#1E3A8A] text-white rounded-br-sm"
+                            ? "bg-[#1B365D] text-white rounded-br-sm"
                             : "bg-slate-100 text-slate-800 border border-slate-200 rounded-bl-sm"
                         }`}
                       >
@@ -3963,7 +3973,7 @@ export default function LegacyAcademy({
                       type="button"
                       disabled={isSendingChat}
                       onClick={() => handleSendChat(null, chip)}
-                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-blue-50 border border-slate-200 hover:border-blue-300 text-[10px] font-bold text-slate-700 transition disabled:opacity-50"
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white hover:bg-[#EEF2F6] border border-slate-200 hover:border-[#B8C7D9] text-[10px] font-bold text-slate-700 transition disabled:opacity-50"
                     >
                       <Sparkles className="w-2.5 h-2.5 text-amber-500 shrink-0" />
                       <span>{chip}</span>
@@ -3986,9 +3996,9 @@ export default function LegacyAcademy({
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     placeholder="Tanya grammar, reading, listening (ID / EN)..."
-                    className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#1E3A8A]"
+                    className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-[#1B365D]"
                   />
-                  <button type="submit" disabled={!chatInput.trim() || isSendingChat} className="p-2 rounded-xl bg-[#1E3A8A] hover:bg-blue-900 disabled:opacity-40 text-white shrink-0">
+                  <button type="submit" disabled={!chatInput.trim() || isSendingChat} className="p-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] disabled:opacity-40 text-white shrink-0">
                     <Send className="w-4 h-4" />
                   </button>
                 </form>

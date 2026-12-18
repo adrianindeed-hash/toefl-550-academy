@@ -166,14 +166,14 @@ export default function AiTutorPanel({
       </div>
 
       {/* Contextual Quick-Prompt Chips */}
-      <div className="p-2.5 sm:p-3 bg-[#F8F7F4] border-b border-[#E5E2DA] flex items-center gap-1.5 overflow-x-auto shrink-0">
+      <div className="p-2.5 sm:p-3 bg-[#F8F7F4] border-b border-[#E5E2DA] flex flex-wrap items-center gap-1.5 shrink-0">
         {quickPrompts.map((q, i) => (
           <button
             key={i}
             type="button"
             onClick={() => sendMessage(q)}
             disabled={loading}
-            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white border border-[#E5E2DA] hover:border-[#1B365D] hover:bg-[#1B365D]/5 text-[11px] font-medium text-slate-700 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[38px] rounded-full bg-white border border-[#E5E2DA] hover:border-[#1B365D] hover:bg-[#1B365D]/5 text-[11px] font-medium text-slate-700 transition disabled:opacity-50 text-left"
           >
             <Sparkles className="w-3 h-3 text-[#1B365D] shrink-0" />
             <span>{q}</span>

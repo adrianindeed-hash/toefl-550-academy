@@ -92,7 +92,7 @@ export default function WrittenExpressionCard({
   return (
     <div className="space-y-4">
       {/* Filter Level & Skor Sesi */}
-      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-2.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shadow-xs">
         <div className="flex flex-wrap items-center gap-1.5">
           {["Semua", "Basic", "Intermediate", "Advance 550+"].map((lvl) => (
             <button
@@ -102,7 +102,7 @@ export default function WrittenExpressionCard({
                 setLevelFilter(lvl);
                 setCurrentIndex(0);
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition ${
                 levelFilter === lvl
                   ? "bg-[#1B365D] text-white"
                   : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
@@ -113,8 +113,8 @@ export default function WrittenExpressionCard({
           ))}
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-semibold">
-          <span className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono tabular-nums">
+        <div className="flex items-center gap-2 sm:gap-3 text-xs font-semibold">
+          <span className="px-3 py-2 min-h-[40px] inline-flex items-center rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-mono tabular-nums">
             Benar: {stats.correct} / {stats.answered}
           </span>
           <button
@@ -124,7 +124,7 @@ export default function WrittenExpressionCard({
               setRevealedHints({});
               setCurrentIndex(0);
             }}
-            className="inline-flex items-center gap-1 text-slate-500 hover:text-[#1B365D]"
+            className="inline-flex items-center gap-1 px-2.5 py-2 min-h-[40px] rounded-xl text-slate-600 hover:text-[#1B365D] hover:bg-[#F2F0EA] transition"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset
@@ -133,7 +133,7 @@ export default function WrittenExpressionCard({
       </div>
 
       {/* Kartu Soal Written Expression Autentik */}
-      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-6 sm:p-8 shadow-xs space-y-6">
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-4 sm:p-8 shadow-xs space-y-4 sm:space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-3 py-1 rounded-full text-xs font-bold font-mono tabular-nums bg-[#1B365D]/10 text-[#1B365D]">
@@ -159,7 +159,7 @@ export default function WrittenExpressionCard({
                     [item.id]: !prev[item.id],
                   }))
                 }
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold border transition ${
                   hintOpen
                     ? "bg-amber-50 border-amber-300 text-amber-900"
                     : "bg-[#F8F7F4] border-[#E5E2DA] text-slate-700 hover:border-amber-400"
