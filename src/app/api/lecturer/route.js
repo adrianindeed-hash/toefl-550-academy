@@ -119,7 +119,8 @@ export async function POST(request) {
       return Response.json({
         reply: generateSmartFallbackReply(message, currentTopic, activeQuestion, languageStyle),
         languageStyle,
-        source: "fallback"
+        source: "fallback",
+        fallbackReason: "missing_api_key"
       });
     }
 
@@ -130,53 +131,103 @@ export async function POST(request) {
     });
 
     const contents = normalizeGeminiContents(history, message);
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      model
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const modelChain = getModelChain();
+    let lastReason = "model_unavailable";
 
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(15_000),
-      body: JSON.stringify({
-        contents,
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 700,
-          thinkingConfig: { thinkingBudget: 0 }
-        }
-      })
-    });
+    for (const model of modelChain) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-    if (response.ok) {
-      const result = await response.json();
-      const rawReply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-      const cleanReply = sanitizeLecturerOutput(rawReply);
+      const isModernGemini = /^gemini-(3|4)/i.test(model);
+      const generationConfig = isModernGemini
+        ? { maxOutputTokens: 700 }
+        : { maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } };
 
-      if (cleanReply) {
-        return Response.json({
-          reply: cleanReply,
-          languageStyle,
-          source: "gemini"
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(15_000),
+          body: JSON.stringify({
+            contents,
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig
+          })
         });
+
+        if (response.ok) {
+          const result = await response.json();
+          const rawReply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const cleanReply = sanitizeLecturerOutput(rawReply);
+
+          if (cleanReply) {
+            return Response.json({
+              reply: cleanReply,
+              languageStyle,
+              source: "gemini",
+              model
+            });
+          }
+          lastReason = "empty_response";
+          continue;
+        }
+
+        if (response.status === 401 || response.status === 403) {
+          lastReason = "invalid_api_key";
+          break;
+        }
+        if (response.status === 429) {
+          lastReason = "quota_exceeded";
+          continue;
+        }
+        if (response.status === 404) {
+          lastReason = "model_unavailable";
+          continue;
+        }
+        lastReason = `api_error_${response.status}`;
+      } catch {
+        lastReason = "network_error";
       }
     }
 
     return Response.json({
       reply: generateSmartFallbackReply(message, currentTopic, activeQuestion, languageStyle),
       languageStyle,
-      source: "fallback"
+      source: "fallback",
+      fallbackReason: lastReason
     });
   } catch {
     return Response.json(
       {
         reply: generateSmartFallbackReply("", null, null, "id-mixed"),
         languageStyle: "id-mixed",
-        source: "fallback"
+        source: "fallback",
+        fallbackReason: "network_error"
       },
       { status: 200 }
     );
   }
+}
+
+function getModelChain() {
+  return [
+    ...new Set(
+      [
+        process.env.GEMINI_MODEL,
+        "gemini-3.5-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-2.5-flash"
+      ].filter(Boolean)
+    )
+  ];
+}
+
+export async function GET() {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY || "";
+  return Response.json({
+    ok: true,
+    hasApiKey: Boolean(apiKey),
+    defaultModelChain: getModelChain()
+  });
 }

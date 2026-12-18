@@ -55,6 +55,7 @@ export default function AiTutorPanel({
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [lastSource, setLastSource] = useState(null); // "gemini" | "fallback" | null
+  const [fallbackReason, setFallbackReason] = useState(null);
   const bottomRef = useRef(null);
   const messagesRef = useRef(messages);
 
@@ -99,13 +100,16 @@ export default function AiTutorPanel({
           return;
         }
         if (res.ok && data?.reply) {
-          setLastSource(data.source === "gemini" ? "gemini" : "fallback");
+          const isGemini = data.source === "gemini";
+          setLastSource(isGemini ? "gemini" : "fallback");
+          setFallbackReason(isGemini ? null : data.fallbackReason || null);
           setMessages((prev) => [...prev, { role: "model", text: data.reply }]);
           return;
         }
         throw new Error("Fallback");
       } catch {
         setLastSource("fallback");
+        setFallbackReason("network_error");
         const fallback = generateSmartFallbackReply(
           clean,
           { title: activeContext },
@@ -157,8 +161,29 @@ export default function AiTutorPanel({
               AI Online
             </span>
           ) : lastSource === "fallback" ? (
-            <span className="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300">
-              Mode Offline
+            <span
+              className="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300 cursor-help"
+              title={
+                fallbackReason === "missing_api_key"
+                  ? "GEMINI_API_KEY belum terpasang di server"
+                  : fallbackReason === "invalid_api_key"
+                  ? "GEMINI_API_KEY tidak valid atau ditolak Google"
+                  : fallbackReason === "quota_exceeded"
+                  ? "Kuota Gemini API sedang penuh atau rate-limited"
+                  : fallbackReason === "model_unavailable"
+                  ? "Model Gemini yang diminta tidak tersedia"
+                  : fallbackReason === "network_error"
+                  ? "Gagal terhubung ke server atau Gemini API"
+                  : fallbackReason
+                  ? `Fallback aktif (${fallbackReason})`
+                  : "Menggunakan mode offline lokal"
+              }
+            >
+              {fallbackReason === "missing_api_key"
+                ? "Mode Offline (No Key)"
+                : fallbackReason === "quota_exceeded"
+                ? "Mode Offline (Kuota)"
+                : "Mode Offline"}
             </span>
           ) : (
             <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">
