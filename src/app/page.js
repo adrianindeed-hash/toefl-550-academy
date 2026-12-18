@@ -49,6 +49,7 @@ export default function UnifiedAcademyPage() {
   const [errorLog, setErrorLog] = useState({});
   const [vocabMastery, setVocabMastery] = useState({});
   const [moduleProgress, setModuleProgress] = useState({});
+  const [moduleNotes, setModuleNotes] = useState({});
   const [lastModuleId, setLastModuleId] = useState(null);
   const [dailyGoal, setDailyGoal] = useState(10);
   const [dailyStreak, setDailyStreak] = useState(1);
@@ -82,6 +83,9 @@ export default function UnifiedAcademyPage() {
           }
           if (parsed.moduleProgress && typeof parsed.moduleProgress === "object") {
             setModuleProgress(parsed.moduleProgress);
+          }
+          if (parsed.moduleNotes && typeof parsed.moduleNotes === "object") {
+            setModuleNotes(parsed.moduleNotes);
           }
           if (typeof parsed.lastModuleId === "string") {
             setLastModuleId(parsed.lastModuleId);
@@ -132,6 +136,7 @@ export default function UnifiedAcademyPage() {
           errorLog,
           vocabMastery,
           moduleProgress,
+          moduleNotes,
           lastModuleId,
           dailyGoal,
           dailyStreak,
@@ -146,6 +151,7 @@ export default function UnifiedAcademyPage() {
     errorLog,
     vocabMastery,
     moduleProgress,
+    moduleNotes,
     lastModuleId,
     dailyGoal,
     dailyStreak,
@@ -300,6 +306,10 @@ export default function UnifiedAcademyPage() {
     }
   };
 
+  const handleChangeModuleNote = useCallback((moduleId, text) => {
+    setModuleNotes((prev) => ({ ...prev, [moduleId]: text }));
+  }, []);
+
   const handleImportFullData = (data) => {
     const v2Data = data?.v2Progress && typeof data.v2Progress === "object" ? data.v2Progress : data;
     if (Array.isArray(v2Data.attemptHistory)) {
@@ -313,6 +323,9 @@ export default function UnifiedAcademyPage() {
     }
     if (v2Data.moduleProgress && typeof v2Data.moduleProgress === "object") {
       setModuleProgress(v2Data.moduleProgress);
+    }
+    if (v2Data.moduleNotes && typeof v2Data.moduleNotes === "object") {
+      setModuleNotes(v2Data.moduleNotes);
     }
     if (typeof v2Data.lastModuleId === "string") {
       setLastModuleId(v2Data.lastModuleId);
@@ -343,6 +356,7 @@ export default function UnifiedAcademyPage() {
     setErrorLog({});
     setVocabMastery({});
     setModuleProgress({});
+    setModuleNotes({});
     setLastModuleId(null);
     setDailyStreak(1);
     setLastActiveDate(null);
@@ -530,12 +544,15 @@ export default function UnifiedAcademyPage() {
             <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
               <CurriculumHub
                 moduleProgress={moduleProgress}
+                moduleNotes={moduleNotes}
                 lastModuleId={lastModuleId}
                 sfxEnabled={sfxEnabled}
                 onFocusModeChange={setModuleFocused}
                 onSelectModule={handleSelectModule}
                 onRecordModuleAnswer={handleRecordModuleAnswer}
                 onCompleteModule={handleCompleteModule}
+                onChangeModuleNote={handleChangeModuleNote}
+                onRecordAttempt={handleRecordAttempt}
                 onAskLecturer={handleOpenLecturerWithPrompt}
                 onSwitchToSprint={() => setLearnSub("sprint")}
               />

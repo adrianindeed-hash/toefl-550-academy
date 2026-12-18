@@ -54,6 +54,7 @@ export default function AiTutorPanel({
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [lastSource, setLastSource] = useState(null); // "gemini" | "fallback" | null
   const bottomRef = useRef(null);
   const messagesRef = useRef(messages);
 
@@ -98,11 +99,13 @@ export default function AiTutorPanel({
           return;
         }
         if (res.ok && data?.reply) {
+          setLastSource(data.source === "gemini" ? "gemini" : "fallback");
           setMessages((prev) => [...prev, { role: "model", text: data.reply }]);
           return;
         }
         throw new Error("Fallback");
       } catch {
+        setLastSource("fallback");
         const fallback = generateSmartFallbackReply(
           clean,
           { title: activeContext },
@@ -149,9 +152,19 @@ export default function AiTutorPanel({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">
-            Auto Code-Switch
-          </span>
+          {lastSource === "gemini" ? (
+            <span className="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">
+              AI Online
+            </span>
+          ) : lastSource === "fallback" ? (
+            <span className="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400/20 text-amber-300">
+              Mode Offline
+            </span>
+          ) : (
+            <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">
+              Auto ID ↔ EN
+            </span>
+          )}
           {onClose && (
             <button
               type="button"

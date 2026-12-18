@@ -143,8 +143,9 @@ export async function POST(request) {
         contents,
         systemInstruction: { parts: [{ text: systemPrompt }] },
         generationConfig: {
-          temperature: 0.75,
-          maxOutputTokens: 450
+          temperature: 0.7,
+          maxOutputTokens: 700,
+          thinkingConfig: { thinkingBudget: 0 }
         }
       })
     });

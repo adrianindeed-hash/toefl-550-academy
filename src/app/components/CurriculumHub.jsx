@@ -12,9 +12,11 @@ import {
   ChevronRight,
   Sparkles,
   X,
+  Zap,
 } from "lucide-react";
 import { CURRICULUM } from "../toeflData";
 import ModuleReader from "./ModuleReader";
+import MicroDrillModal from "./MicroDrillModal";
 
 const PHASES = [
   {
@@ -52,18 +54,22 @@ const SECTION_FILTERS = [
 
 export default function CurriculumHub({
   moduleProgress = {},
+  moduleNotes = {},
   lastModuleId = null,
   sfxEnabled = true,
   onFocusModeChange,
   onSelectModule,
   onRecordModuleAnswer,
   onCompleteModule,
+  onChangeModuleNote,
+  onRecordAttempt,
   onAskLecturer,
   onSwitchToSprint,
 }) {
   const [activeModuleId, setActiveModuleId] = useState(null);
   const [sectionFilter, setSectionFilter] = useState("All");
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
+  const [microOpen, setMicroOpen] = useState(false);
 
   const completedCount = useMemo(
     () => CURRICULUM.filter((m) => moduleProgress[m.id]?.completed).length,
@@ -106,6 +112,8 @@ export default function CurriculumHub({
         moduleIndex={activeIndex}
         totalModules={CURRICULUM.length}
         progress={moduleProgress[activeModule.id]}
+        note={moduleNotes[activeModule.id] || ""}
+        onChangeNote={(val) => onChangeModuleNote?.(activeModule.id, val)}
         sfxEnabled={sfxEnabled}
         onBack={closeModule}
         onRecordModuleAnswer={onRecordModuleAnswer}
@@ -190,6 +198,15 @@ export default function CurriculumHub({
               <span>
                 {lastModuleId ? "Lanjutkan Belajar" : "Mulai Modul 01"}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMicroOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition"
+            >
+              <Zap className="w-4 h-4 text-amber-600" />
+              <span>Latihan 2 Menit</span>
             </button>
 
             {onSwitchToSprint && (
@@ -333,6 +350,13 @@ export default function CurriculumHub({
           );
         })}
       </div>
+
+      <MicroDrillModal
+        isOpen={microOpen}
+        onClose={() => setMicroOpen(false)}
+        sfxEnabled={sfxEnabled}
+        onRecordAttempt={onRecordAttempt}
+      />
     </div>
   );
 }

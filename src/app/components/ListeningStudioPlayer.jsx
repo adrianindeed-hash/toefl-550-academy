@@ -77,6 +77,29 @@ function speakFallbackLines(lines, rate = 1.0, onEnd) {
   speakNext();
 }
 
+const PARAPHRASE_DRILL = [
+  { id: "pp-01", spoken: "I couldn't agree with you more.", options: ["She strongly disagrees.", "She completely agrees.", "She needs more time to think.", "She wants to hear it again."], ans: 1, tip: "'couldn't agree more' = double negative bermakna 100% setuju." },
+  { id: "pp-02", spoken: "That's out of the question right now.", options: ["It is completely impossible.", "It wasn't on the exam.", "She forgot to ask.", "The answer is obvious."], ans: 0, tip: "'out of the question' = mustahil / tidak mungkin dilakukan." },
+  { id: "pp-03", spoken: "I'm afraid I'm broke until Friday.", options: ["He injured his arm.", "He has no money right now.", "He broke his phone.", "He is afraid of Friday's test."], ans: 1, tip: "'broke' dalam percakapan kampus berarti kehabisan uang." },
+  { id: "pp-04", spoken: "You can say that again!", options: ["Please repeat the sentence.", "I totally agree with you.", "You spoke too softly.", "That is a strange story."], ans: 1, tip: "'You can say that again!' adalah idiom persetujuan penuh." },
+  { id: "pp-05", spoken: "I wish I had studied harder for the quiz.", options: ["She studied very hard.", "She regrets not studying enough.", "She passed with ease.", "The quiz was canceled."], ans: 1, tip: "'I wish I had...' menyatakan penyesalan atas hal yang tidak terjadi di masa lalu." },
+  { id: "pp-06", spoken: "It's now or never to take her seminar.", options: ["The seminar is canceled.", "This is his only remaining chance.", "He never wants to take it.", "The class meets every day."], ans: 1, tip: "'now or never' = kesempatan terakhir yang tidak terulang." },
+  { id: "pp-07", spoken: "He barely made it to the train on time.", options: ["He missed the train.", "He almost missed the train.", "He arrived an hour early.", "He took a bus instead."], ans: 1, tip: "'barely made it' = nyaris terlambat / hampir saja tidak sempat." },
+  { id: "pp-08", spoken: "Let's call it a day and finish tomorrow.", options: ["Stop working for today.", "Call someone on the phone.", "Work through the night.", "Schedule a morning call."], ans: 0, tip: "'call it a day' = menyudahi pekerjaan untuk hari ini." },
+  { id: "pp-09", spoken: "I'm all ears—tell me what happened.", options: ["He has an earache.", "He is listening attentively.", "He doesn't care at all.", "He is wearing headphones."], ans: 1, tip: "'I'm all ears' = siap mendengarkan dengan penuh perhatian." },
+  { id: "pp-10", spoken: "The dorm couldn't be noisier tonight.", options: ["The dorm is very quiet.", "The dorm is extremely loud.", "Nobody is in the dorm.", "She likes the loud music."], ans: 1, tip: "'couldn't be noisier' = superlatif negatif bermakna sangat bising." },
+  { id: "pp-11", spoken: "Why don't I give you a hand with those boxes?", options: ["He wants to clap.", "He is offering to help carry them.", "He needs a bandage.", "He refuses to touch the boxes."], ans: 1, tip: "'give someone a hand' = menawarkan bantuan." },
+  { id: "pp-12", spoken: "I'll pass on dessert this evening.", options: ["She wants two desserts.", "She declines eating dessert.", "She will pass the plate.", "She baked a cake."], ans: 1, tip: "'pass on [something]' = menolak dengan sopan." },
+  { id: "pp-13", spoken: "She's been under the weather all week.", options: ["She loves rainy days.", "She has been feeling sick.", "She works outdoors.", "She forgot her umbrella."], ans: 1, tip: "'under the weather' = kurang sehat / sedang sakit." },
+  { id: "pp-14", spoken: "That assignment was a piece of cake.", options: ["She ate cake while studying.", "The assignment was very easy.", "The assignment was too long.", "She forgot the bakery."], ans: 1, tip: "'a piece of cake' = sangat mudah." },
+  { id: "pp-15", spoken: "I'm not quite up to going out tonight.", options: ["She doesn't feel well enough to go out.", "She is already downstairs.", "She wants to go out early.", "She forgot her coat."], ans: 0, tip: "'not up to [doing something]' = tidak cukup fit / tidak berminat melakukannya." },
+  { id: "pp-16", spoken: "It slipped my mind completely!", options: ["She dropped her notebook.", "She completely forgot about it.", "She changed her opinion.", "She memorized every detail."], ans: 1, tip: "'slip one's mind' = lupa." },
+  { id: "pp-17", spoken: "You're telling me! The exam was brutal.", options: ["Please explain the exam.", "He strongly agrees that it was hard.", "He didn't take the exam.", "He thinks it was easy."], ans: 1, tip: "'You're telling me!' = ungkapan setuju kuat ('Benar sekali!')." },
+  { id: "pp-18", spoken: "We're running short on printer paper.", options: ["The paper is too small.", "Almost out of printer paper.", "They need to run faster.", "The printer is brand new."], ans: 1, tip: "'run short on' = persediaannya hampir habis." },
+  { id: "pp-19", spoken: "I have my hands full with two lab reports.", options: ["She is carrying lab equipment.", "She is very busy right now.", "She finished both reports.", "She dropped her folders."], ans: 1, tip: "'have one's hands full' = sedang sangat sibuk." },
+  { id: "pp-20", spoken: "It's up in the air whether we'll travel.", options: ["They already booked a flight.", "The plan is still undecided.", "They are currently flying.", "The trip was canceled."], ans: 1, tip: "'up in the air' = belum pasti / masih menggantung." },
+];
+
 export default function ListeningStudioPlayer({
   sfxEnabled = true,
   onRecordAttempt,
@@ -95,6 +118,10 @@ export default function ListeningStudioPlayer({
   const [showTranscriptA, setShowTranscriptA] = useState(false);
   const [partAWrongIds, setPartAWrongIds] = useState([]);
   const [partAWrongOnly, setPartAWrongOnly] = useState(false);
+
+  // Paraphrase drill state
+  const [paraIdx, setParaIdx] = useState(0);
+  const [paraChoice, setParaChoice] = useState(null);
 
   // Part B/C state
   const [setIdx, setSetIdx] = useState(0);
@@ -440,7 +467,7 @@ export default function ListeningStudioPlayer({
     <div className="space-y-5">
       {/* Header Kontrol Part & Mode */}
       <div className="bg-white rounded-2xl border border-[#E5E2DA] p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -448,13 +475,13 @@ export default function ListeningStudioPlayer({
               setPartTab("partA");
               setHasPlayedOnce(false);
             }}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
+            className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition ${
               partTab === "partA"
                 ? "bg-[#1B365D] text-white shadow-2xs"
                 : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
             }`}
           >
-            Part A (Short Dialogues)
+            Part A (Short)
           </button>
           <button
             type="button"
@@ -463,13 +490,27 @@ export default function ListeningStudioPlayer({
               setPartTab("partBC");
               setBcPhase("idle");
             }}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold transition ${
+            className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition ${
               partTab === "partBC"
                 ? "bg-[#1B365D] text-white shadow-2xs"
                 : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
             }`}
           >
-            Part B &amp; C (Long Talk + 3–4 Soal)
+            Part B &amp; C
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              stopAllAudio();
+              setPartTab("paraphrase");
+            }}
+            className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition ${
+              partTab === "paraphrase"
+                ? "bg-teal-700 text-white shadow-2xs"
+                : "bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100"
+            }`}
+          >
+            Tebak Parafrase (20)
           </button>
         </div>
 
@@ -1069,6 +1110,115 @@ export default function ListeningStudioPlayer({
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* ==================== MINI-DRILL TEBAK PARAFRASE (20) ==================== */}
+      {partTab === "paraphrase" && (
+        <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-5 animate-view-enter">
+          {(() => {
+            const pItem = PARAPHRASE_DRILL[paraIdx] || PARAPHRASE_DRILL[0];
+            return (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold font-mono">
+                    Parafrase {paraIdx + 1} / {PARAPHRASE_DRILL.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      speakFallbackLines([{ speaker: "Woman", text: pItem.spoken }], playbackRate)
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-bold transition"
+                  >
+                    <Volume2 className="w-4 h-4" />
+                    <span>Dengar Ucapan</span>
+                  </button>
+                </div>
+
+                <div className="rounded-xl bg-[#FAF9F6] border border-[#E5E2DA] p-4">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    Ucapan Pembicara Ke-2
+                  </p>
+                  <p className="font-serif text-lg sm:text-xl text-slate-900 font-medium">
+                    &ldquo;{pItem.spoken}&rdquo;
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {pItem.options.map((opt, oIdx) => {
+                    const letter = String.fromCharCode(65 + oIdx);
+                    const isSel = paraChoice === oIdx;
+                    const isOk = oIdx === pItem.ans;
+                    let cls =
+                      "border-[#E5E2DA] bg-[#FAF9F6] hover:border-teal-600 text-slate-800";
+                    if (paraChoice !== null) {
+                      if (isOk) cls = "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
+                      else if (isSel) cls = "border-rose-400 bg-rose-50 text-rose-950";
+                      else cls = "border-[#E5E2DA] bg-white text-slate-400";
+                    }
+                    return (
+                      <button
+                        key={oIdx}
+                        type="button"
+                        disabled={paraChoice !== null}
+                        onClick={() => {
+                          setParaChoice(oIdx);
+                          const ok = oIdx === pItem.ans;
+                          if (ok) playCorrectChime(sfxEnabled);
+                          else playWrongThud(sfxEnabled);
+                          if (onRecordAttempt) {
+                            onRecordAttempt({
+                              id: pItem.id,
+                              section: "Listening",
+                              topic: "Listening Part A: Paraphrase & Idiom",
+                              prompt: pItem.spoken,
+                              correctAnswer: pItem.options[pItem.ans],
+                              explanation: pItem.tip,
+                              isCorrect: ok,
+                            });
+                          }
+                        }}
+                        className={`flex items-center gap-3 px-3.5 py-3 min-h-[48px] rounded-xl border-2 text-left text-sm transition ${cls}`}
+                      >
+                        <span className="w-7 h-7 rounded-full border border-current/25 flex items-center justify-center text-xs font-extrabold shrink-0">
+                          {letter}
+                        </span>
+                        <span className="flex-1">{opt}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {paraChoice !== null && (
+                  <div
+                    className={`rounded-xl border p-4 space-y-2 ${
+                      paraChoice === pItem.ans
+                        ? "bg-emerald-50 border-emerald-200 animate-correct-pop"
+                        : "bg-rose-50 border-rose-200 animate-wrong-shake"
+                    }`}
+                  >
+                    <p className="text-xs sm:text-sm font-bold text-slate-900">
+                      {paraChoice === pItem.ans ? "Tepat!" : `Kunci: ${String.fromCharCode(65 + pItem.ans)}`} — {pItem.tip}
+                    </p>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setParaChoice(null);
+                          setParaIdx((i) => (i + 1) % PARAPHRASE_DRILL.length);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-bold"
+                      >
+                        <span>Parafrase Berikutnya</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
     </div>

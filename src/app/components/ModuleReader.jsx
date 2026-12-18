@@ -31,6 +31,8 @@ export default function ModuleReader({
   moduleIndex,
   totalModules,
   progress,
+  note = "",
+  onChangeNote,
   sfxEnabled = true,
   onBack,
   onRecordModuleAnswer,
@@ -380,9 +382,28 @@ export default function ModuleReader({
                             key={eIdx}
                             className="rounded-xl border border-[#E5E2DA] bg-white p-3 space-y-1.5"
                           >
-                            <p className="font-serif text-sm sm:text-[15px] text-slate-900 font-medium">
-                              {ex.en}
-                            </p>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-serif text-sm sm:text-[15px] text-slate-900 font-medium">
+                                {ex.en}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => handleToggleSpeech(`ex-${pIdx}-${eIdx}`, ex.en)}
+                                aria-label="Dengar pelafalan contoh kalimat"
+                                title="Dengar pelafalan"
+                                className={`shrink-0 inline-flex items-center justify-center p-1.5 min-h-[34px] min-w-[34px] rounded-lg border transition ${
+                                  speakingKey === `ex-${pIdx}-${eIdx}`
+                                    ? "bg-[#1B365D] text-white border-[#1B365D]"
+                                    : "bg-[#FAF9F6] text-slate-600 border-[#E5E2DA] hover:text-[#1B365D]"
+                                }`}
+                              >
+                                {speakingKey === `ex-${pIdx}-${eIdx}` ? (
+                                  <Square className="w-3.5 h-3.5" />
+                                ) : (
+                                  <Volume2 className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            </div>
                             {ex.highlight && (
                               <p className="text-[11px] font-mono font-semibold text-[#1B365D]">
                                 {ex.highlight}
@@ -708,6 +729,31 @@ export default function ModuleReader({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Catatan Pribadi per Modul */}
+      {onChangeNote && (
+        <section className="bg-white rounded-2xl border border-[#E5E2DA] p-4 shadow-xs space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor={`note-${module.id}`}
+              className="text-xs font-extrabold uppercase tracking-wider text-[#1B365D]"
+            >
+              Catatan Pribadi Modul Ini
+            </label>
+            <span className="text-[11px] text-slate-400">
+              {note.trim() ? "Tersimpan otomatis" : "Opsional"}
+            </span>
+          </div>
+          <textarea
+            id={`note-${module.id}`}
+            rows={2}
+            value={note}
+            onChange={(e) => onChangeNote(e.target.value)}
+            placeholder="Tulis inti rumus atau jebakan dengan bahasamu sendiri..."
+            className="w-full rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#1B365D] resize-y"
+          />
+        </section>
       )}
     </div>
   );

@@ -352,10 +352,23 @@ export default function VocabFlashcardDeck({
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-white border border-[#E5E2DA] p-4 space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                    Konteks Kalimat TOEFL
-                  </span>
+                <div className="rounded-xl bg-white border border-[#E5E2DA] p-4 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      Konteks Kalimat TOEFL
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSpeak(activeCard.exampleSentence);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[30px] rounded-lg bg-[#FAF9F5] border border-[#E5E2DA] text-[11px] font-bold text-[#1B365D] hover:bg-[#EEF2F6]"
+                    >
+                      <Volume2 className="w-3 h-3" />
+                      <span>Dengar Contoh</span>
+                    </button>
+                  </div>
                   <p className="font-serif text-base sm:text-lg text-slate-800 leading-relaxed">
                     &ldquo;{activeCard.exampleSentence}&rdquo;
                   </p>

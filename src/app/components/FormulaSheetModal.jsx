@@ -27,6 +27,21 @@ const CHEAT_ITEMS = [
   { section: "Reading", title: "Inference & Purpose", formula: "Jawaban implied tidak tertulis literal, tapi pasti didukung logika langsung kalimat di teks." },
 ];
 
+const CONFUSABLE_PAIRS = [
+  { title: "The number of vs A number of", a: "The number of + Plural = Singular Verb (is/has)", b: "A number of + Plural = Plural Verb (are/have)", ex: "The number of applicants has risen; a number of students are waiting." },
+  { title: "Despite vs Although", a: "Despite / In spite of + Noun Phrase", b: "Although / Even though + Clause (S + V)", ex: "Despite the heavy rain vs. Although it rained heavily." },
+  { title: "Because vs Because of", a: "Because + Clause (Subject + Verb)", b: "Because of / Due to + Noun Phrase", ex: "Delayed because of fog vs. Delayed because fog covered the runway." },
+  { title: "Few vs Little", a: "Few / Many + Countable Plural (books, maps)", b: "Little / Much + Uncountable (information, water)", ex: "Few artifacts were found; little information existed." },
+  { title: "Another vs Other", a: "Another + Singular Noun (another planet)", b: "Other + Plural / Uncountable (other planets)", ex: "Other giant planets orbit the sun, not another planets." },
+  { title: "Rise vs Raise", a: "Rise (rose, risen) = tanpa objek (naik sendiri)", b: "Raise (raised, raised) = butuh objek (menaikkan)", ex: "Temperatures rise in July; the bank raised rates." },
+  { title: "Lie vs Lay", a: "Lie (lay, lain) = tanpa objek (berbaring/terletak)", b: "Lay (laid, laid) = butuh objek (meletakkan)", ex: "The island lies south; workers laid the cables." },
+  { title: "Economic vs Economical", a: "Economic = berkaitan dengan ekonomi", b: "Economical = hemat biaya / irit energi", ex: "Economic hardship vs. an economical car." },
+  { title: "Between vs Among", a: "Between = 2 pihak / entitas", b: "Among = 3 atau lebih entitas", ex: "Between two cities vs. among hundreds of species." },
+  { title: "Interested vs Interesting", a: "-ed (interested) = perasaan subjek manusia", b: "-ing (interesting) = sifat hal yang memicu minat", ex: "Historians became interested in an interesting discovery." },
+  { title: "Used to V1 vs Be used to V-ing", a: "Used to + V1 = kebiasaan masa lalu", b: "Be/Get used to + V-ing = terbiasa sekarang", ex: "She used to live here; she is used to working late." },
+  { title: "Make/Let + O + V1 vs Causative Get", a: "Make / Let / Have + O + V1 polos (tanpa 'to')", b: "Get + O + to + V1 (memakai 'to')", ex: "Altitude makes water boil; she got him to sign." },
+];
+
 const SECTION_BADGE = {
   Structure: "bg-[#EEF2F6] text-[#1B365D] border-[#D4DCE6]",
   Listening: "bg-teal-50 text-teal-800 border-teal-200",
@@ -34,6 +49,7 @@ const SECTION_BADGE = {
 };
 
 export default function FormulaSheetModal({ isOpen, onClose }) {
+  const [activeTab, setActiveTab] = useState("formulas"); // "formulas" | "pairs"
   const [query, setQuery] = useState("");
   const [secFilter, setSecFilter] = useState("Semua");
 
@@ -48,6 +64,18 @@ export default function FormulaSheetModal({ isOpen, onClose }) {
       );
     });
   }, [query, secFilter]);
+
+  const filteredPairs = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return CONFUSABLE_PAIRS;
+    return CONFUSABLE_PAIRS.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.a.toLowerCase().includes(q) ||
+        p.b.toLowerCase().includes(q) ||
+        p.ex.toLowerCase().includes(q)
+    );
+  }, [query]);
 
   if (!isOpen) return null;
 
@@ -81,60 +109,119 @@ export default function FormulaSheetModal({ isOpen, onClose }) {
         </div>
 
         <div className="p-3 sm:p-4 border-b border-[#E5E2DA] bg-[#FAF9F6] space-y-2.5 shrink-0">
+          <div className="grid grid-cols-2 gap-1.5 bg-[#EFECE5] p-1 rounded-xl border border-[#E5E2DA]">
+            <button
+              type="button"
+              onClick={() => setActiveTab("formulas")}
+              className={`py-2 min-h-[38px] rounded-lg text-xs font-bold transition ${
+                activeTab === "formulas"
+                  ? "bg-[#1B365D] text-white shadow-2xs"
+                  : "text-slate-700 hover:bg-white/70"
+              }`}
+            >
+              18 Rumus Cepat
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("pairs")}
+              className={`py-2 min-h-[38px] rounded-lg text-xs font-bold transition ${
+                activeTab === "pairs"
+                  ? "bg-[#1B365D] text-white shadow-2xs"
+                  : "text-slate-700 hover:bg-white/70"
+              }`}
+            >
+              12 Pasangan Ketukar
+            </button>
+          </div>
+
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari rumus (mis. inversion, passive, wish, main idea)..."
+              placeholder={
+                activeTab === "formulas"
+                  ? "Cari rumus (mis. inversion, passive, wish)..."
+                  : "Cari pasangan kata (mis. despite, rise, few)..."
+              }
               className="w-full pl-9 pr-3 py-2 min-h-[40px] rounded-xl bg-white border border-[#E5E2DA] text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#1B365D]"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {["Semua", "Structure", "Listening", "Reading"].map((sec) => (
-              <button
-                key={sec}
-                type="button"
-                onClick={() => setSecFilter(sec)}
-                className={`px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition ${
-                  secFilter === sec
-                    ? "bg-[#1B365D] text-white"
-                    : "bg-white border border-[#E5E2DA] text-slate-700 hover:bg-[#F2F0EA]"
-                }`}
-              >
-                {sec}
-              </button>
-            ))}
-          </div>
+          {activeTab === "formulas" && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {["Semua", "Structure", "Listening", "Reading"].map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setSecFilter(sec)}
+                  className={`px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition ${
+                    secFilter === sec
+                      ? "bg-[#1B365D] text-white"
+                      : "bg-white border border-[#E5E2DA] text-slate-700 hover:bg-[#F2F0EA]"
+                  }`}
+                >
+                  {sec}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="p-3 sm:p-4 overflow-y-auto space-y-2.5">
-          {filtered.length === 0 ? (
+          {activeTab === "formulas" ? (
+            filtered.length === 0 ? (
+              <p className="text-center text-xs sm:text-sm text-slate-500 py-8">
+                Tidak ada rumus yang cocok dengan pencarianmu.
+              </p>
+            ) : (
+              filtered.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] p-3 space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-xs sm:text-sm text-slate-900">
+                      {item.title}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${
+                        SECTION_BADGE[item.section] || ""
+                      }`}
+                    >
+                      {item.section}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-700 font-mono leading-relaxed">
+                    {item.formula}
+                  </p>
+                </div>
+              ))
+            )
+          ) : filteredPairs.length === 0 ? (
             <p className="text-center text-xs sm:text-sm text-slate-500 py-8">
-              Tidak ada rumus yang cocok dengan pencarianmu.
+              Tidak ada pasangan kata yang cocok dengan pencarianmu.
             </p>
           ) : (
-            filtered.map((item, idx) => (
+            filteredPairs.map((pair, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] p-3 space-y-1"
+                className="rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] p-3 space-y-2"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-xs sm:text-sm text-slate-900">
-                    {item.title}
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-md border text-[10px] font-bold shrink-0 ${
-                      SECTION_BADGE[item.section] || ""
-                    }`}
-                  >
-                    {item.section}
-                  </span>
+                <div className="font-bold text-xs sm:text-sm text-[#1B365D]">
+                  {pair.title}
                 </div>
-                <p className="text-xs text-slate-700 font-mono leading-relaxed">
-                  {item.formula}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="rounded-lg bg-white border border-[#E5E2DA] px-2.5 py-2 text-xs text-slate-800">
+                    {pair.a}
+                  </div>
+                  <div className="rounded-lg bg-white border border-[#E5E2DA] px-2.5 py-2 text-xs text-slate-800">
+                    {pair.b}
+                  </div>
+                </div>
+                <p className="text-[11px] font-serif italic text-slate-600">
+                  Contoh: {pair.ex}
                 </p>
               </div>
             ))
