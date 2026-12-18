@@ -233,13 +233,13 @@ export default function AiTutorPanel({
             }`}
           >
             <div
-              className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap ${
+              className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
                 msg.role === "user"
-                  ? "bg-[#1B365D] text-white rounded-br-sm"
-                  : "bg-[#F8F7F4] text-slate-800 border border-[#E5E2DA] rounded-bl-sm"
+                  ? "bg-[#1B365D] text-white rounded-br-sm whitespace-pre-wrap"
+                  : "bg-[#F8F7F4] text-slate-800 border border-[#E5E2DA] rounded-bl-sm space-y-1.5"
               }`}
             >
-              {msg.text}
+              {msg.role === "user" ? msg.text : renderRichMessage(msg.text)}
             </div>
           </div>
         ))}
@@ -277,4 +277,55 @@ export default function AiTutorPanel({
       </form>
     </div>
   );
+}
+
+function renderInlineMarkdown(text) {
+  const parts = String(text || "").split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-bold">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+      return (
+        <em key={idx} className="italic">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="px-1 py-0.5 rounded bg-black/5 font-mono text-[0.92em]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return part;
+  });
+}
+
+function renderRichMessage(text) {
+  const lines = String(text || "").split(/\r?\n/);
+  return lines.map((line, idx) => {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      return <div key={idx} className="h-1" />;
+    }
+    const bulletMatch = trimmed.match(/^(?:[-•*]|\d+\.)\s+(.*)$/);
+    if (bulletMatch) {
+      return (
+        <div key={idx} className="flex items-start gap-2 pl-1">
+          <span className="text-[#1B365D] font-bold mt-0.5">•</span>
+          <span>{renderInlineMarkdown(bulletMatch[1])}</span>
+        </div>
+      );
+    }
+    return <p key={idx}>{renderInlineMarkdown(line)}</p>;
+  });
 }

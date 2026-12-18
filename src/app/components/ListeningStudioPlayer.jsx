@@ -140,6 +140,24 @@ export default function ListeningStudioPlayer({
   const audioRef = useRef(null);
   const timerRef = useRef(null);
   const curiRef = useRef(null);
+  const checkTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled || typeof window === "undefined") return;
+      try {
+        if (window.sessionStorage.getItem("toefl550_audio_checked") === "1") {
+          setAudioChecked(true);
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const partAList =
     partAWrongOnly && partAWrongIds.length > 0
@@ -165,6 +183,10 @@ export default function ListeningStudioPlayer({
     if (curiRef.current) {
       clearInterval(curiRef.current);
       curiRef.current = null;
+    }
+    if (checkTimeoutRef.current) {
+      clearTimeout(checkTimeoutRef.current);
+      checkTimeoutRef.current = null;
     }
     setIsPlaying(false);
     setTimerSec(null);
@@ -209,7 +231,7 @@ export default function ListeningStudioPlayer({
   }, []);
 
   const playMp3WithFallback = useCallback(
-    ({ url, fallbackLines, rate = 1.0, onEnded }) => {
+    ({ url, fallbackLines, rate = 1.0, markPlayed = true, onEnded }) => {
       stopAllAudio();
       setIsPlaying(true);
       setUsingFallback(false);
@@ -223,7 +245,9 @@ export default function ListeningStudioPlayer({
         if (settled) return;
         settled = true;
         setIsPlaying(false);
-        setHasPlayedOnce(true);
+        if (markPlayed) {
+          setHasPlayedOnce(true);
+        }
         if (onEnded) onEnded();
       };
 
@@ -251,10 +275,33 @@ export default function ListeningStudioPlayer({
     [mode, stopAllAudio]
   );
 
+  const completeAudioCheck = useCallback(() => {
+    if (checkTimeoutRef.current) {
+      clearTimeout(checkTimeoutRef.current);
+      checkTimeoutRef.current = null;
+    }
+    setCheckingAudio(false);
+    setHasPlayedOnce(false);
+    setAudioChecked(true);
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem("toefl550_audio_checked", "1");
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
+  }, []);
+
   // Layar Cek Volume & Headphone (pembuka kunci autoplay HP/Safari)
   const handleAudioCheck = () => {
     playSoftChime();
     setCheckingAudio(true);
+    if (checkTimeoutRef.current) clearTimeout(checkTimeoutRef.current);
+    checkTimeoutRef.current = setTimeout(() => {
+      stopAllAudio();
+      completeAudioCheck();
+    }, 4500);
+
     playMp3WithFallback({
       url: "/audio/listening/test-audio.mp3",
       fallbackLines: [
@@ -264,10 +311,8 @@ export default function ListeningStudioPlayer({
         },
       ],
       rate: 1.0,
-      onEnded: () => {
-        setCheckingAudio(false);
-        setAudioChecked(true);
-      },
+      markPlayed: false,
+      onEnded: completeAudioCheck,
     });
   };
 
@@ -452,7 +497,10 @@ export default function ListeningStudioPlayer({
             </button>
             <button
               type="button"
-              onClick={() => setAudioChecked(true)}
+              onClick={() => {
+                stopAllAudio();
+                completeAudioCheck();
+              }}
               className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium transition"
             >
               Lewati Cek Audio
@@ -573,9 +621,7 @@ export default function ListeningStudioPlayer({
         <div className="flex items-center gap-2 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>
-            File MP3 studio untuk soal ini belum di-generate—player otomatis memakai
-            suara cadangan browser. Jalankan GitHub Actions di Langkah 6 untuk
-            mengaktifkan suara studio Gemini TTS!
+            Audio studio sedang memakai suara cadangan browser agar latihan tetap berjalan lancar.
           </span>
         </div>
       )}

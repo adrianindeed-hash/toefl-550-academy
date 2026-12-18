@@ -200,7 +200,101 @@ html[data-theme="dark"] .text-\[\#1B365D\] {
 }
 
 html[data-theme="dark"] .bg-\[\#1B365D\] {
+  background-color: #254B82 !important;
   color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .bg-\[\#1B365D\] > span,
+html[data-theme="dark"] .bg-\[\#1B365D\] > svg {
+  color: #FFFFFF !important;
+}
+
+html[data-theme="dark"] .bg-indigo-50,
+html[data-theme="dark"] .bg-indigo-50\/70 {
+  background-color: #1E253B !important;
+}
+
+html[data-theme="dark"] .border-indigo-200 {
+  border-color: #33426B !important;
+}
+
+html[data-theme="dark"] .text-indigo-700 {
+  color: #A5B4FC !important;
+}
+
+html[data-theme="dark"] .bg-emerald-50,
+html[data-theme="dark"] .bg-emerald-50\/40,
+html[data-theme="dark"] .bg-emerald-50\/70 {
+  background-color: #162B24 !important;
+}
+
+html[data-theme="dark"] .border-emerald-200,
+html[data-theme="dark"] .border-emerald-300 {
+  border-color: #245242 !important;
+}
+
+html[data-theme="dark"] .text-emerald-700,
+html[data-theme="dark"] .text-emerald-800 {
+  color: #6EE7B7 !important;
+}
+
+html[data-theme="dark"] .bg-amber-50,
+html[data-theme="dark"] .bg-amber-50\/75 {
+  background-color: #2C2416 !important;
+}
+
+html[data-theme="dark"] .border-amber-200,
+html[data-theme="dark"] .border-amber-200\/90,
+html[data-theme="dark"] .border-amber-300 {
+  border-color: #5C4720 !important;
+}
+
+html[data-theme="dark"] .text-amber-800,
+html[data-theme="dark"] .text-amber-900,
+html[data-theme="dark"] .text-amber-950 {
+  color: #FCD34D !important;
+}
+
+html[data-theme="dark"] .bg-rose-50,
+html[data-theme="dark"] .bg-rose-100 {
+  background-color: #2E1B22 !important;
+}
+
+html[data-theme="dark"] .border-rose-200 {
+  border-color: #632B3A !important;
+}
+
+html[data-theme="dark"] .text-rose-700,
+html[data-theme="dark"] .text-rose-800 {
+  color: #FDA4AF !important;
+}
+
+html[data-theme="dark"] .bg-teal-50 {
+  background-color: #152B2D !important;
+}
+
+html[data-theme="dark"] .border-teal-200 {
+  border-color: #245156 !important;
+}
+
+html[data-theme="dark"] .text-teal-800 {
+  color: #5EEAD4 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#F4F2EC\],
+html[data-theme="dark"] .bg-\[\#FAF9F5\] {
+  background-color: #222834 !important;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#EFECE5\]:hover,
+html[data-theme="dark"] .hover\:bg-white\/70:hover,
+html[data-theme="dark"] .hover\:bg-white:hover {
+  background-color: #2C3444 !important;
+}
+
+html[data-theme="dark"] nav[aria-label="Navigasi utama"] {
+  background-color: #1A1E26 !important;
+  border-color: #323A49 !important;
 }
 
 @media print {

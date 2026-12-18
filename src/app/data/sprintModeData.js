@@ -37,6 +37,12 @@ export const SPRINT_5_DAYS = [
         note: "Wajib pakai 'were' agar kalimat punya Verb utama.",
       },
     ],
+    targetModules: [
+      { id: "basic-struct-sv", code: "Modul 01", label: "Subject-Verb & Preposition" },
+      { id: "basic-struct-tenses", code: "Modul 04", label: "Tenses & Time Signal" },
+      { id: "inter-struct-clauses", code: "Modul 11", label: "Clauses & Connectors" },
+      { id: "adv-struct-1", code: "Modul 15", label: "Inversion & Reduced Clause" },
+    ],
     recommendedAction: {
       label: "Buka 18 Modul Kurikulum",
       targetTab: "legacy_modules",
@@ -85,6 +91,12 @@ export const SPRINT_5_DAYS = [
         note: "Ada sinyal 'by' = pasif (modal + be + V3).",
       },
     ],
+    targetModules: [
+      { id: "basic-struct-nouns", code: "Modul 02", label: "Nouns & Pronouns" },
+      { id: "inter-struct-passive", code: "Modul 09", label: "Passive Voice" },
+      { id: "inter-struct-gerund", code: "Modul 10", label: "Gerund & Infinitive" },
+      { id: "adv-struct-2", code: "Modul 16", label: "Parallelism & Word Form" },
+    ],
     recommendedAction: {
       label: "Drill Written Expression (Part B)",
       targetTab: "practice_we",
@@ -128,6 +140,12 @@ export const SPRINT_5_DAYS = [
         note: "Pengandaian selalu berlawanan dengan fakta.",
       },
     ],
+    targetModules: [
+      { id: "basic-listen-1", code: "Modul 05", label: "Fokus Pembicara ke-2" },
+      { id: "basic-listen-2", code: "Modul 06", label: "Sinonim & Bunyi Mirip" },
+      { id: "inter-listen-1", code: "Modul 12", label: "Negatives & Suggestions" },
+      { id: "adv-listen-1", code: "Modul 17", label: "Part B & C Talks" },
+    ],
     recommendedAction: {
       label: "Masuk Listening Studio (1x Play)",
       targetTab: "practice_listening",
@@ -166,9 +184,15 @@ export const SPRINT_5_DAYS = [
         note: "Jangan habiskan >90 detik di satu soal Inference; tandai dan lanjut.",
       },
     ],
+    targetModules: [
+      { id: "basic-read-1", code: "Modul 07", label: "Main Idea & Topic" },
+      { id: "basic-read-2", code: "Modul 08", label: "Pronoun & Vocabulary" },
+      { id: "inter-read-1", code: "Modul 14", label: "Stated & Unstated Detail" },
+      { id: "adv-read-1", code: "Modul 18", label: "Inference & Tone" },
+    ],
     recommendedAction: {
-      label: "Buka Split-Screen Reading & Simulasi",
-      targetTab: "legacy_reading",
+      label: "Buka Reading Lab (5 Bacaan)",
+      targetTab: "practice_reading",
     },
   },
   {
@@ -206,8 +230,8 @@ export const SPRINT_5_DAYS = [
       },
     ],
     recommendedAction: {
-      label: "Cek Analitik & Error Log 2x",
-      targetTab: "review",
+      label: "Mulai Simulasi TOEFL ITP",
+      targetTab: "practice_full",
     },
   },
 ];

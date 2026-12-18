@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   BookOpen,
   Headphones,
@@ -8,10 +8,7 @@ import {
   Layers,
   CheckCircle2,
   Play,
-  Flame,
   ChevronRight,
-  Sparkles,
-  X,
   Zap,
 } from "lucide-react";
 import { CURRICULUM } from "../toeflData";
@@ -56,6 +53,8 @@ export default function CurriculumHub({
   moduleProgress = {},
   moduleNotes = {},
   lastModuleId = null,
+  requestedModuleId = null,
+  onConsumeRequestedModule,
   sfxEnabled = true,
   onFocusModeChange,
   onSelectModule,
@@ -68,8 +67,25 @@ export default function CurriculumHub({
 }) {
   const [activeModuleId, setActiveModuleId] = useState(null);
   const [sectionFilter, setSectionFilter] = useState("All");
-  const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const [microOpen, setMicroOpen] = useState(false);
+
+  useEffect(() => {
+    if (!requestedModuleId) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setActiveModuleId(requestedModuleId);
+      if (onFocusModeChange) onFocusModeChange(true);
+      if (onSelectModule) onSelectModule(requestedModuleId);
+      if (onConsumeRequestedModule) onConsumeRequestedModule();
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [requestedModuleId, onConsumeRequestedModule, onFocusModeChange, onSelectModule]);
 
   const completedCount = useMemo(
     () => CURRICULUM.filter((m) => moduleProgress[m.id]?.completed).length,
@@ -134,44 +150,6 @@ export default function CurriculumHub({
 
   return (
     <div className="space-y-5">
-      {/* Compact First-Visit Onboarding Strip */}
-      {completedCount === 0 && !welcomeDismissed && (
-        <section className="rounded-2xl border border-[#D4DCE6] bg-[#EEF2F6]/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <Sparkles className="w-4 h-4 text-[#1B365D] shrink-0 mt-0.5" />
-            <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
-              <strong>Baru mulai?</strong> Tiap modul dirancang 3 langkah singkat (Materi, Jebakan ETS, Latihan). Coba{" "}
-              <button
-                type="button"
-                onClick={() => openModule(CURRICULUM[0].id)}
-                className="font-extrabold text-[#1B365D] underline underline-offset-2 hover:text-[#142947]"
-              >
-                Modul 01
-              </button>{" "}
-              atau{" "}
-              {onSwitchToSprint && (
-                <button
-                  type="button"
-                  onClick={onSwitchToSprint}
-                  className="font-extrabold text-[#1B365D] underline underline-offset-2 hover:text-[#142947]"
-                >
-                  Tes Cepat 6 Soal
-                </button>
-              )}
-              .
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setWelcomeDismissed(true)}
-            aria-label="Tutup panduan awal"
-            className="self-end sm:self-center inline-flex items-center justify-center p-2 min-h-[36px] min-w-[36px] rounded-xl text-slate-500 hover:text-slate-800 hover:bg-white/70 transition shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </section>
-      )}
-
       {/* Progress & Resume Hero Card */}
       <section className="bg-white rounded-2xl border border-[#E5E2DA] p-4 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -184,7 +162,9 @@ export default function CurriculumHub({
               Peta Belajar Target 550+
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-              3 langkah per modul: Rumus Inti, Jebakan ETS, dan Latihan.
+              {completedCount === 0
+                ? "Baru mulai? Tiap modul berisi 3 langkah singkat: Rumus Inti, Jebakan ETS, dan Latihan."
+                : "3 langkah per modul: Rumus Inti, Jebakan ETS, dan Latihan."}
             </p>
           </div>
 
@@ -200,23 +180,23 @@ export default function CurriculumHub({
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setMicroOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition"
-            >
-              <Zap className="w-4 h-4 text-amber-600" />
-              <span>Latihan 2 Menit</span>
-            </button>
-
-            {onSwitchToSprint && (
+            {completedCount === 0 && onSwitchToSprint ? (
               <button
                 type="button"
                 onClick={onSwitchToSprint}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#FAF9F6] hover:bg-[#F2F0EA] border border-[#E5E2DA] text-slate-700 text-xs sm:text-sm font-bold transition"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition"
               >
-                <Flame className="w-4 h-4 text-amber-600" />
-                <span>Mode Kebut 5 Hari</span>
+                <Zap className="w-4 h-4 text-amber-600" />
+                <span>Tes Cepat 6 Soal</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setMicroOpen(true)}
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition"
+              >
+                <Zap className="w-4 h-4 text-amber-600" />
+                <span>Latihan 2 Menit</span>
               </button>
             )}
           </div>

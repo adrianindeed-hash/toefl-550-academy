@@ -690,6 +690,7 @@ function CertificateModal({ isOpen, onClose, studentName, onChangeName, score })
 // ============================================================================
 export default function LegacyAcademy({
   embedded = false,
+  examOnly = false,
   initialMode = "curriculum",
   syncedEstimatedScore = null,
   onAskLecturer = null
@@ -1770,6 +1771,21 @@ export default function LegacyAcademy({
             </div>
           </div>
         </header>
+      ) : examOnly ? (
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-3 flex items-center justify-end print:hidden">
+          <button
+            type="button"
+            onClick={() => setShowTranslations((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-bold border ${
+              showTranslations
+                ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                : "bg-white text-slate-600 border-[#E5E2DA]"
+            }`}
+          >
+            {showTranslations ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
+            <span>Terjemahan ID: {showTranslations ? "ON" : "OFF"}</span>
+          </button>
+        </div>
       ) : (
         /* EMBEDDED SUB-WORKSPACE BAR (NO DUPLICATE BRAND HEADER OR LEGACY MODULES) */
         <div className="bg-white border-b border-[#E5E2DA] px-3 sm:px-6 py-2.5 print:hidden">
@@ -2717,13 +2733,13 @@ export default function LegacyAcademy({
                   <div className="space-y-5">
                     <div className="border-b border-slate-100 pb-4">
                       <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-800">
-                        Simulasi Resmi TOEFL ITP Level 1
+                        Simulasi Resmi TOEFL ITP · 100% Soal Unik
                       </span>
                       <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">
-                        Ujian Simulasi TOEFL ITP Lengkap (Skor Resmi 310–677)
+                        Ujian Simulasi TOEFL ITP (Skor Resmi 310–677)
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                        Format, urutan seksi, batas waktu, aturan audio 1x putar, hingga konversi skor (Section 1: 31–68, Section 2: 31–68, Section 3: 31–67) dibuat menyerupai tes <strong>TOEFL ITP Level 1 asli</strong>.
+                        Format, urutan seksi, batas waktu, aturan audio 1x putar, hingga konversi skor (Section 1: 31–68, Section 2: 31–68, Section 3: 31–67) mengikuti standar <strong>TOEFL ITP Level 1</strong> dengan <strong>120 soal 100% unik (tanpa pengulangan)</strong>.
                       </p>
                     </div>
 
@@ -2743,8 +2759,8 @@ export default function LegacyAcademy({
                       <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1">
                         <span className="text-[10px] font-black uppercase text-emerald-700">Section 3</span>
                         <h3 className="text-sm font-extrabold text-slate-900">Reading Comprehension</h3>
-                        <p className="text-xs text-slate-600">50 Soal • 55 Menit</p>
-                        <p className="text-[11px] text-slate-500">5 Teks Akademik Utuh (10 Soal per Teks) dalam tampilan Split-Screen.</p>
+                        <p className="text-xs text-slate-600">30 Soal Unik • 35 Menit</p>
+                        <p className="text-[11px] text-slate-500">5 Teks Akademik Utuh (6 Soal Unik per Teks, 0 Duplikat) dalam tampilan Split-Screen.</p>
                       </div>
                     </div>
 
@@ -2755,10 +2771,10 @@ export default function LegacyAcademy({
                         className="p-4 rounded-2xl bg-[#1B365D] hover:bg-[#142947] text-white text-left space-y-1 shadow-sm transition"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-sm font-extrabold">Mulai Full Real TOEFL ITP</span>
+                          <span className="text-sm font-extrabold">Mulai Full Simulasi TOEFL ITP</span>
                           <Play className="w-4 h-4 text-amber-300" />
                         </div>
-                        <p className="text-xs text-blue-200">140 Soal Lengkap • 115 Menit (35m + 25m + 55m)</p>
+                        <p className="text-xs text-blue-200">120 Soal Unik • 95 Menit (35m + 25m + 35m)</p>
                       </button>
 
                       <button
@@ -2770,7 +2786,7 @@ export default function LegacyAcademy({
                           <span className="text-sm font-extrabold">Mulai Mini ITP (Versi Cepat)</span>
                           <Zap className="w-4 h-4 text-amber-300" />
                         </div>
-                        <p className="text-xs text-slate-300">35 Soal (12 Listen + 11 Struct + 12 Read) • 30 Menit</p>
+                        <p className="text-xs text-slate-300">35 Soal Unik (12 Listen + 11 Struct + 12 Read) • 30 Menit</p>
                       </button>
                     </div>
 
@@ -2797,7 +2813,7 @@ export default function LegacyAcademy({
                               <div className="space-y-0.5">
                                 <div className="flex items-center gap-1.5">
                                   <span className="px-2 py-0.5 rounded bg-[#EEF2F6] text-[#1B365D] text-[10px] font-black uppercase">
-                                    {h.mode === "full" ? "Full 140" : "Mini 35"}
+                                    {h.mode === "full" ? `Full ${(h.totalS1 || 0) + (h.totalS2 || 0) + (h.totalS3 || 0)}` : "Mini 35"}
                                   </span>
                                   <span className="font-bold text-slate-700">
                                     {new Date(h.completedAt).toLocaleDateString("id-ID", {

@@ -16,11 +16,11 @@ import {
   Moon,
   Volume2,
   VolumeX,
-  Sparkles,
 } from "lucide-react";
 import DashboardAndAnalytics from "./components/DashboardAndAnalytics";
 import ListeningStudioPlayer from "./components/ListeningStudioPlayer";
 import WrittenExpressionCard from "./components/WrittenExpressionCard";
+import ReadingLabCard from "./components/ReadingLabCard";
 import VocabFlashcardDeck from "./components/VocabFlashcardDeck";
 import AiTutorPanel from "./components/AiTutorPanel";
 import CurriculumHub from "./components/CurriculumHub";
@@ -51,6 +51,7 @@ export default function UnifiedAcademyPage() {
   const [moduleProgress, setModuleProgress] = useState({});
   const [moduleNotes, setModuleNotes] = useState({});
   const [lastModuleId, setLastModuleId] = useState(null);
+  const [requestedModuleId, setRequestedModuleId] = useState(null);
   const [dailyGoal, setDailyGoal] = useState(10);
   const [dailyStreak, setDailyStreak] = useState(1);
   const [lastActiveDate, setLastActiveDate] = useState(null);
@@ -287,13 +288,16 @@ export default function UnifiedAcademyPage() {
     } else if (target === "practice_we") {
       setMainTab("practice");
       setPracticeSub("we");
+    } else if (target === "practice_reading") {
+      setMainTab("practice");
+      setPracticeSub("reading");
     } else if (target === "practice_vocab") {
       setMainTab("practice");
       setPracticeSub("vocab");
     } else if (target === "legacy_modules") {
       setMainTab("learn");
       setLearnSub("modules");
-    } else if (target === "legacy_reading") {
+    } else if (target === "legacy_reading" || target === "practice_full") {
       setMainTab("practice");
       setPracticeSub("full");
     } else if (target === "review") {
@@ -368,6 +372,12 @@ export default function UnifiedAcademyPage() {
     }
   }, []);
 
+  const handleOpenModule = useCallback((moduleId) => {
+    setMainTab("learn");
+    setLearnSub("modules");
+    setRequestedModuleId(moduleId);
+  }, []);
+
   const handleOpenLecturerWithPrompt = useCallback((promptText) => {
     setPendingTutorPrompt(promptText);
     setDrawerOpen(true);
@@ -403,7 +413,7 @@ export default function UnifiedAcademyPage() {
       badge: activeErrorCount > 0 ? activeErrorCount : 0,
       icon: BarChart3,
     },
-    { id: "tutor", label: "Lecturer AI", mobileLabel: "Tutor", icon: Bot },
+    { id: "tutor", label: "Lecturer AI", mobileLabel: "Lecturer", icon: Bot },
   ];
 
   return (
@@ -421,7 +431,7 @@ export default function UnifiedAcademyPage() {
               className="text-left focus:outline-none min-w-0"
             >
               <h1 className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 truncate">
-                TOEFL 550 <span className="text-[#1B365D]">Academy</span>
+                TOEFL 550<span className="hidden sm:inline text-[#1B365D]"> Academy</span>
               </h1>
               <p className="text-[11px] text-slate-500 hidden lg:block">
                 18 Modul · Listening Studio · Written Expression · Skor 310–677
@@ -465,10 +475,10 @@ export default function UnifiedAcademyPage() {
               type="button"
               onClick={() => setFormulaOpen(true)}
               aria-label="Buka Rumus Cepat TOEFL"
-              className="inline-flex items-center gap-1 px-2.5 py-2 min-h-[40px] rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] border border-[#D4DCE6] text-[#1B365D] text-xs font-bold transition"
+              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 min-h-[40px] rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] border border-[#D4DCE6] text-[#1B365D] text-xs font-bold transition"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Rumus</span>
+              <BookMarked className="w-3.5 h-3.5 shrink-0" />
+              <span>Rumus</span>
             </button>
 
             <button
@@ -546,6 +556,8 @@ export default function UnifiedAcademyPage() {
                 moduleProgress={moduleProgress}
                 moduleNotes={moduleNotes}
                 lastModuleId={lastModuleId}
+                requestedModuleId={requestedModuleId}
+                onConsumeRequestedModule={() => setRequestedModuleId(null)}
                 sfxEnabled={sfxEnabled}
                 onFocusModeChange={setModuleFocused}
                 onSelectModule={handleSelectModule}
@@ -568,6 +580,7 @@ export default function UnifiedAcademyPage() {
                 onChangeDailyGoal={setDailyGoal}
                 onRecordAttempt={handleRecordAttempt}
                 onNavigate={handleNavigate}
+                onOpenModule={handleOpenModule}
                 onAskLecturer={handleOpenLecturerWithPrompt}
                 storageKey={STORAGE_KEY}
               />
@@ -580,7 +593,7 @@ export default function UnifiedAcademyPage() {
       {mainTab === "practice" && (
         <div>
           <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-2 print:hidden">
-            <div className="grid grid-cols-2 sm:inline-flex gap-1.5 bg-[#EFECE5]/80 border border-[#E5E2DA] p-1 rounded-2xl w-full sm:w-auto">
+            <div className="grid grid-cols-2 sm:inline-flex flex-wrap gap-1.5 bg-[#EFECE5]/80 border border-[#E5E2DA] p-1 rounded-2xl w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setPracticeSub("listening")}
@@ -607,6 +620,18 @@ export default function UnifiedAcademyPage() {
               </button>
               <button
                 type="button"
+                onClick={() => setPracticeSub("reading")}
+                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
+                  practiceSub === "reading"
+                    ? "bg-[#1B365D] text-white shadow-2xs"
+                    : "text-slate-700 hover:bg-white/70"
+                }`}
+              >
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span>Reading Lab</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setPracticeSub("vocab")}
                 className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
                   practiceSub === "vocab"
@@ -620,14 +645,14 @@ export default function UnifiedAcademyPage() {
               <button
                 type="button"
                 onClick={() => setPracticeSub("full")}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
+                className={`col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
                   practiceSub === "full"
                     ? "bg-[#1B365D] text-white shadow-2xs"
                     : "text-slate-700 hover:bg-white/70"
                 }`}
               >
                 <FileText className="w-4 h-4 shrink-0" />
-                <span>Reading &amp; Simulasi</span>
+                <span>Simulasi</span>
               </button>
             </div>
           </div>
@@ -652,6 +677,16 @@ export default function UnifiedAcademyPage() {
             </main>
           )}
 
+          {practiceSub === "reading" && (
+            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10 animate-view-enter">
+              <ReadingLabCard
+                sfxEnabled={sfxEnabled}
+                onRecordAttempt={handleRecordAttempt}
+                onAskLecturer={handleOpenLecturerWithPrompt}
+              />
+            </main>
+          )}
+
           {practiceSub === "vocab" && (
             <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
               <VocabFlashcardDeck
@@ -664,10 +699,11 @@ export default function UnifiedAcademyPage() {
           )}
 
           {practiceSub === "full" && (
-            <div className="border-t border-[#E5E2DA] mt-2 pb-20 md:pb-0">
+            <div className="pb-20 md:pb-0">
               <LegacyAcademy
                 key="legacy-exam"
                 embedded
+                examOnly
                 initialMode="exam"
                 syncedEstimatedScore={syncedEstimatedScore}
                 onAskLecturer={handleOpenLecturerWithPrompt}

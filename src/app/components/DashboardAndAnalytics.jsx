@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
-  Compass,
   Flame,
   Calculator,
   BarChart3,
@@ -105,6 +104,7 @@ export default function DashboardAndAnalytics({
   onRecordAttempt,
   onReviewErrorItem,
   onNavigate,
+  onOpenModule,
   onImportFullData,
   onResetProgress,
   completedModulesCount = 0,
@@ -119,6 +119,7 @@ export default function DashboardAndAnalytics({
     reading: 35,
   });
   const [syncNotice, setSyncNotice] = useState("");
+  const [hasCustomizedScore, setHasCustomizedScore] = useState(false);
   const [backupNotice, setBackupNotice] = useState("");
   const [studentName, setStudentName] = useState("");
   const [showReportModal, setShowReportModal] = useState(false);
@@ -177,7 +178,7 @@ export default function DashboardAndAnalytics({
   const sprintDay =
     SPRINT_5_DAYS.find((d) => d.day === activeDay) || SPRINT_5_DAYS[0];
 
-  const weakestTopic = subTopicStats.length > 0 ? subTopicStats[0] : null;
+  const weakestTopic = subTopicStats.find((s) => s.accuracy < 85) || null;
   const dailyGoalPct = Math.min(
     100,
     Math.round((dailyActivity.todayCount / Math.max(1, dailyGoal)) * 100)
@@ -185,6 +186,7 @@ export default function DashboardAndAnalytics({
 
   const handleSyncFromPractice = () => {
     if (!estimatedRaw.hasData) return;
+    setHasCustomizedScore(true);
     setRawInputs((prev) => ({
       listening:
         estimatedRaw.listening !== null ? estimatedRaw.listening : prev.listening,
@@ -231,80 +233,10 @@ export default function DashboardAndAnalytics({
     }
   };
 
-  // ==================== VIEW 1: BELAJAR (MULAI DARI SINI + SPRINT 5 HARI) ====================
+  // ==================== VIEW 1: BELAJAR (TARGET HARIAN + DIAGNOSTIK + SPRINT 5 HARI) ====================
   if (viewMode === "learn") {
     return (
       <div className="space-y-6">
-        {/* Alur "Mulai dari Sini" */}
-        <div className="bg-[#162B4D] text-white rounded-2xl p-6 sm:p-8 border border-[#233E68] shadow-sm space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300 mb-2">
-                <Compass className="w-3.5 h-3.5" />
-                Panduan Mulai dari Sini
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
-                3 Langkah Terarah Menuju Skor 550+
-              </h2>
-            </div>
-            <div className="text-right text-xs text-slate-300 font-mono tabular-nums space-y-0.5">
-              <p>Total Latihan Tercatat: {attemptHistory.length} soal</p>
-              <p>Error Log Aktif: {activeErrors.length} soal</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <button
-              type="button"
-              onClick={() => onNavigate && onNavigate("practice_we")}
-              className="text-left p-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 transition space-y-1.5"
-            >
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                Step 1 · Cek Pola
-              </span>
-              <p className="font-bold text-base text-white">
-                Drill Written Expression A–D
-              </p>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Latih 4 penyakit utama Structure Part B dengan garis bawah asli
-                ETS.
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate && onNavigate("practice_listening")}
-              className="text-left p-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 transition space-y-1.5"
-            >
-              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
-                Step 2 · Latih Telinga
-              </span>
-              <p className="font-bold text-base text-white">
-                Listening Studio (1x Play)
-              </p>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Part A, B, dan C dengan fase Curi Start 6 detik + Peta Parafrase.
-              </p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate && onNavigate("review")}
-              className="text-left p-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 transition space-y-1.5"
-            >
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                Step 3 · Tutup Kebocoran
-              </span>
-              <p className="font-bold text-base text-white">
-                Cek Skor 310–677 &amp; Error Log
-              </p>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Pantau kelemahan per sub-topik dan luluskan Error Log (2x benar).
-              </p>
-            </button>
-          </div>
-        </div>
-
         {/* Target Harian & Rekomendasi Fokus Hari Ini */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5E2DA] p-5 shadow-xs space-y-3.5">
@@ -353,6 +285,8 @@ export default function DashboardAndAnalytics({
                   ? "Target harian tercapai. Lanjutkan review Error Log atau Vocab 550+."
                   : weakestTopic
                   ? `Fokus terlemah saat ini: ${weakestTopic.topic} (${weakestTopic.accuracy}%).`
+                  : subTopicStats.length > 0
+                  ? "Semua topik yang sudah dilatih akurasinya kuat (≥85%). Coba tantang diri di Reading Lab atau Simulasi!"
                   : "Mulai dari Cek Kesiapan 6 soal di bawah atau drill Written Expression."}
               </span>
               {weakestTopic && onNavigate && (
@@ -496,6 +430,28 @@ export default function DashboardAndAnalytics({
               </div>
             )}
 
+            {sprintDay.targetModules?.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Modul Terkait (Klik untuk Langsung Belajar)
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {sprintDay.targetModules.map((mod) => (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      onClick={() => onOpenModule && onOpenModule(mod.id)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5E2DA] hover:border-[#1B365D] text-xs font-bold text-slate-800 transition"
+                    >
+                      <span className="text-[#1B365D] font-mono">{mod.code}</span>
+                      <span>· {mod.label}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#1B365D]" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="pt-1">
               <button
                 type="button"
@@ -565,6 +521,28 @@ export default function DashboardAndAnalytics({
           </div>
         </div>
 
+        {!estimatedRaw.hasData && !hasCustomizedScore && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-950">
+            <div className="space-y-0.5">
+              <p className="font-bold">
+                Contoh Simulasi Slider (Belum Ada Data Latihan)
+              </p>
+              <p className="text-amber-900">
+                Angka 520 di bawah masih berupa contoh awal, bukan skor aslimu. Kerjakan Tes Cepat 6 Soal atau geser slider manual untuk menghitung targetmu.
+              </p>
+            </div>
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate("sprint")}
+                className="px-3.5 py-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white font-bold transition shrink-0"
+              >
+                Mulai Tes Cepat 6 Soal
+              </button>
+            )}
+          </div>
+        )}
+
         {syncNotice && (
           <p className="text-xs font-semibold text-[#1B365D] bg-[#EEF2F6] border border-[#D4DCE6] rounded-xl px-3.5 py-2">
             {syncNotice}
@@ -618,6 +596,7 @@ export default function DashboardAndAnalytics({
                   value={rawInputs[sec.key]}
                   onChange={(e) => {
                     setSyncNotice("");
+                    setHasCustomizedScore(true);
                     setRawInputs((prev) => ({
                       ...prev,
                       [sec.key]: Number(e.target.value),
@@ -647,7 +626,9 @@ export default function DashboardAndAnalytics({
           <div className="rounded-2xl bg-[#162B4D] border border-[#233E68] text-white p-6 flex flex-col justify-between space-y-4">
             <div className="text-center space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
-                Estimasi Skor TOEFL ITP
+                {!estimatedRaw.hasData && !hasCustomizedScore
+                  ? "Contoh Simulasi (Slider)"
+                  : "Estimasi Skor TOEFL ITP"}
               </p>
               <ScoreGaugeArc score={scoreReport.totalScore} target={targetScore} darkBg />
               <p className="text-xs text-slate-300 pt-1">{scoreReport.cefr}</p>

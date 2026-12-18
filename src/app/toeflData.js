@@ -3,6 +3,8 @@
 // 18 Modul Terstruktur (8 Basic + 6 Intermediate + 4 Advance 550+)
 // ============================================================================
 
+import { WRITTEN_EXPRESSION_BANK } from "./data/upgradeBank.js";
+
 export const CURRICULUM = [
   // ==========================================================================
   // LEVEL 1: BASIC (8 MODUL: 4 STRUCTURE, 2 LISTENING, 2 READING)
@@ -2931,6 +2933,66 @@ export const READING_PASSAGES_BANK = [
         },
         formula: "block natural wind corridors = obstruct natural wind flow.",
         voiceWalkthrough: "Jawabannya B. Baris 3 menyatakan gedung tinggi menghalangi jalur angin alami."
+      },
+      {
+        id: "rp-uh-5",
+        level: "Basic",
+        section: "Reading",
+        skillTag: "Reading: Vocabulary in Context",
+        evidenceLine: 4,
+        prompt: "The word 'mitigate' in line 5 is closest in meaning to:",
+        translationId: "Kata 'mitigate' pada baris ke-5 paling dekat maknanya dengan:",
+        hintId: "Atap reflektif dan taman berpohon dipasang untuk ... dampak panas perkotaan.",
+        options: [
+          { key: "A", text: "measure" },
+          { key: "B", text: "reduce" },
+          { key: "C", text: "ignore" },
+          { key: "D", text: "accelerate" }
+        ],
+        correctKey: "B",
+        breakdown: {
+          subject: "Clue: 'install reflective cool roofs and expand tree-lined parks, which cool the air'",
+          verb: "mitigate = reduce / lessen severity",
+          trap: "accelerate adalah kebalikan dari tujuan pendinginan"
+        },
+        optionAnalysis: {
+          A: "Salah: Tidak bermakna mengukur.",
+          B: "BENAR: 'mitigate' berarti mengurangi atau meredakan dampak buruk.",
+          C: "Salah: Bertentangan dengan tindakan pemasangan atap sejuk.",
+          D: "Salah: Antonimnya dalam konteks ini."
+        },
+        formula: "mitigate = reduce / alleviate / lessen.",
+        voiceWalkthrough: "Jawabannya B, reduce, karena atap reflektif dan taman bertujuan menurunkan efek panas."
+      },
+      {
+        id: "rp-uh-6",
+        level: "Basic",
+        section: "Reading",
+        skillTag: "Reading: Stated Detail",
+        evidenceLine: 3,
+        prompt: "According to line 4, what is one consequence of higher urban temperatures during summer?",
+        translationId: "Menurut baris ke-4, apa salah satu akibat suhu perkotaan yang lebih tinggi di musim panas?",
+        hintId: "Perhatikan dampak penggunaan AC pada tagihan listrik dan kualitas udara.",
+        options: [
+          { key: "A", text: "Lower demand for electricity in residential districts" },
+          { key: "B", text: "Increased electricity expenses and air pollution" },
+          { key: "C", text: "Faster wind corridors between skyscrapers" },
+          { key: "D", text: "Reduced evaporation from city parks" }
+        ],
+        correctKey: "B",
+        breakdown: {
+          subject: "Evidence: Line 4 ('higher electricity costs and greater air pollution')",
+          verb: "increase air-conditioning demand -> higher costs & pollution",
+          trap: "Opsi A membalikkan kata 'higher' menjadi 'lower'"
+        },
+        optionAnalysis: {
+          A: "Salah: Justru permintaan listrik naik.",
+          B: "BENAR: Tercantum langsung di baris ke-4.",
+          C: "Salah: Gedung tinggi justru memblokir angin (baris 3).",
+          D: "Salah: Taman membantu pendinginan lewat evaporasi (baris 5)."
+        },
+        formula: "Stated Detail: cocokkan kata kunci 'summer months' di baris 4.",
+        voiceWalkthrough: "Jawabannya B. Baris 4 menyebut biaya listrik lebih tinggi dan polusi udara lebih besar."
       }
     ]
   },
@@ -3067,6 +3129,66 @@ export const READING_PASSAGES_BANK = [
         },
         formula: "Vulnerable when active -> Ketahanan ekstrem bergantung pada fase dormant.",
         voiceWalkthrough: "Jawabannya B. Karena mereka rentan saat aktif, ketahanan ekstrem mereka bergantung pada kondisi dorman."
+      },
+      {
+        id: "rp-td-5",
+        level: "Intermediate",
+        section: "Reading",
+        skillTag: "Reading: Stated Detail",
+        evidenceLine: 3,
+        prompt: "According to the passage, how do tardigrades protect their DNA during extreme stress?",
+        translationId: "Menurut bacaan, bagaimana tardigrada melindungi DNA mereka saat kondisi ekstrem?",
+        hintId: "Cek penjelasan di baris ke-4 mengenai 'specialized proteins'.",
+        options: [
+          { key: "A", text: "By replacing DNA molecules with water droplets" },
+          { key: "B", text: "By forming a protective glass-like protein matrix inside their cells" },
+          { key: "C", text: "By increasing their metabolic rate to repair heat damage" },
+          { key: "D", text: "By migrating rapidly to cooler ocean trenches" }
+        ],
+        correctKey: "B",
+        breakdown: {
+          subject: "Evidence: Line 4 ('specialized proteins form a glass-like protective matrix')",
+          verb: "shielding fragile DNA molecules",
+          trap: "Metabolisme mereka justru turun, bukan naik (baris 2)"
+        },
+        optionAnalysis: {
+          A: "Salah: Mereka justru mengalami dehidrasi (baris 2).",
+          B: "BENAR: Parafrase langsung dari baris ke-4.",
+          C: "Salah: Metabolisme turun hingga nyaris tak terdeteksi.",
+          D: "Salah: Tidak dibahas."
+        },
+        formula: "shielding fragile DNA = protecting DNA via glass-like matrix.",
+        voiceWalkthrough: "Jawabannya B, sesuai baris 4 tentang matriks protein pelindung mirip kaca."
+      },
+      {
+        id: "rp-td-6",
+        level: "Intermediate",
+        section: "Reading",
+        skillTag: "Reading: Pronoun Referent",
+        evidenceLine: 1,
+        prompt: "The word 'their' in line 2 ('their metabolic activity') refers to:",
+        translationId: "Kata 'their' pada baris ke-2 merujuk pada:",
+        hintId: "Cari subjek jamak yang melakukan 'enter a dormant state'.",
+        options: [
+          { key: "A", text: "freezing temperatures" },
+          { key: "B", text: "tardigrades" },
+          { key: "C", text: "scientists" },
+          { key: "D", text: "DNA molecules" }
+        ],
+        correctKey: "B",
+        breakdown: {
+          subject: "Pronoun: 'their' (Plural)",
+          verb: "they enter a dormant state ... their metabolic activity",
+          trap: "scientists baru muncul di baris 4"
+        },
+        optionAnalysis: {
+          A: "Salah: Suhu tidak memiliki aktivitas metabolik.",
+          B: "BENAR: Merujuk pada 'tardigrades' (baris 1) melalui kata ganti 'they'.",
+          C: "Salah: Baru disebut di baris 4.",
+          D: "Salah: Baru disebut di baris 4."
+        },
+        formula: "Pronoun referent selalu merujuk ke kata benda yang sudah muncul sebelumnya.",
+        voiceWalkthrough: "Jawabannya B, tardigrades."
       }
     ]
   },
@@ -3203,6 +3325,66 @@ export const READING_PASSAGES_BANK = [
         },
         formula: "Hardship -> Innovation = Paradoxical outcome.",
         voiceWalkthrough: "Jawabannya B. Kata paradoxically menyoroti bahwa krisis iklim justru memicu inovasi pertanian."
+      },
+      {
+        id: "rp-lia-5",
+        level: "Advance",
+        section: "Reading",
+        skillTag: "Reading: Stated Detail",
+        evidenceLine: 3,
+        prompt: "Why did coastal towns have to reorganize maritime supply routes during the Little Ice Age?",
+        translationId: "Mengapa kota pesisir harus menata ulang rute pasokan laut selama Zaman Es Kecil?",
+        hintId: "Lihat penyebab gangguan perdagangan darat di baris ke-4.",
+        options: [
+          { key: "A", text: "Overland commerce was disrupted by frozen rivers and advancing glaciers." },
+          { key: "B", text: "Northern vineyards produced too much wine for land transport." },
+          { key: "C", text: "Oats and rye could only be grown on coastal islands." },
+          { key: "D", text: "Average temperatures rose by two degrees Celsius every decade." }
+        ],
+        correctKey: "A",
+        breakdown: {
+          subject: "Evidence: Line 4 ('frozen rivers and advancing glaciers disrupted overland commerce')",
+          verb: "forcing coastal towns to reorganize maritime supply routes",
+          trap: "Suhu justru turun, bukan naik"
+        },
+        optionAnalysis: {
+          A: "BENAR: Tercantum langsung pada baris ke-4.",
+          B: "Salah: Kebun anggur justru gagal panen (baris 2-3).",
+          C: "Salah: Tidak disebut soal pulau.",
+          D: "Salah: Suhu turun, bukan naik."
+        },
+        formula: "disrupted overland commerce -> reorganize maritime supply routes.",
+        voiceWalkthrough: "Jawabannya A. Sungai beku dan gletser mengganggu perdagangan darat."
+      },
+      {
+        id: "rp-lia-6",
+        level: "Advance",
+        section: "Reading",
+        skillTag: "Reading: Main Idea",
+        evidenceLine: 0,
+        prompt: "Which of the following best summarizes the passage?",
+        translationId: "Manakah yang paling tepat merangkum isi bacaan ini?",
+        hintId: "Gabungkan penurunan suhu (baris 1), dampak panen & dagang (baris 2-4), serta inovasi (baris 5).",
+        options: [
+          { key: "A", text: "A slight cooling period transformed European farming practices and trade networks." },
+          { key: "B", text: "Maritime navigation was invented solely to import wheat into England." },
+          { key: "C", text: "Glaciers permanently destroyed every coastal town in Europe by 1850." },
+          { key: "D", text: "European farmers preferred growing grapes over oats throughout 1300–1850." }
+        ],
+        correctKey: "A",
+        breakdown: {
+          subject: "Main Idea: Little Ice Age cooling -> transformed farming & trade",
+          verb: "Summary across lines 1-5",
+          trap: "Opsi B-D terlalu sempit atau bertentangan dengan teks"
+        },
+        optionAnalysis: {
+          A: "BENAR: Merangkum penurunan suhu dan dampaknya terhadap pertanian serta perdagangan Eropa.",
+          B: "Salah: Terlalu sempit dan tidak akurat.",
+          C: "Salah: Bertentangan dengan baris 4-5.",
+          D: "Salah: Petani justru meninggalkan anggur demi oat/rye."
+        },
+        formula: "Summary = Topik utama + dampak menyeluruh tanpa klaim ekstrem.",
+        voiceWalkthrough: "Jawabannya A karena merangkum keseluruhan dampak Zaman Es Kecil di Eropa."
       }
     ]
   },
@@ -3323,6 +3505,66 @@ export const READING_PASSAGES_BANK = [
         },
         formula: "ex- (out) + pel (drive/push) = force out.",
         voiceWalkthrough: "Jawabannya B, force out."
+      },
+      {
+        id: "rp-cr-5",
+        level: "Basic",
+        section: "Reading",
+        skillTag: "Reading: Stated Detail",
+        evidenceLine: 2,
+        prompt: "How do microscopic algae inside coral tissues support reef-building corals?",
+        translationId: "Bagaimana alga mikroskopis di dalam jaringan karang membantu karang pembentuk terumbu?",
+        hintId: "Perhatikan proses yang disebut di akhir baris ke-3.",
+        options: [
+          { key: "A", text: "They harden calcium carbonate skeletons during winter." },
+          { key: "B", text: "They provide energy to the corals via photosynthesis." },
+          { key: "C", text: "They lower coastal ocean temperatures automatically." },
+          { key: "D", text: "They scare away predatory marine species." }
+        ],
+        correctKey: "B",
+        breakdown: {
+          subject: "Evidence: Line 3 ('supply energy through photosynthesis')",
+          verb: "rely on microscopic algae ... to supply energy",
+          trap: "Opsi A, C, D tidak ada di baris 3"
+        },
+        optionAnalysis: {
+          A: "Salah: Polip karang yang mensekresikan kalsium karbonat (baris 2).",
+          B: "BENAR: Parafrase langsung dari baris ke-3.",
+          C: "Salah: Tidak disebutkan.",
+          D: "Salah: Tidak disebutkan."
+        },
+        formula: "supply energy through photosynthesis = provide energy via photosynthesis.",
+        voiceWalkthrough: "Jawabannya B. Alga memasok energi bagi karang melalui fotosintesis."
+      },
+      {
+        id: "rp-cr-6",
+        level: "Basic",
+        section: "Reading",
+        skillTag: "Reading: Inference",
+        evidenceLine: 4,
+        prompt: "What do marine biologists imply about damaged coral reef ecosystems?",
+        translationId: "Apa yang disiratkan ahli biologi kelautan mengenai ekosistem terumbu karang yang rusak?",
+        hintId: "Lihat dua langkah penting yang disebut di baris ke-5.",
+        options: [
+          { key: "A", text: "They cannot recover unless human-linked stressors like emissions and pollution are curbed." },
+          { key: "B", text: "They recover fastest when ocean temperatures continue to rise." },
+          { key: "C", text: "They no longer require symbiotic algae once bleached." },
+          { key: "D", text: "They occupy more than half of the ocean floor." }
+        ],
+        correctKey: "A",
+        breakdown: {
+          subject: "Evidence: Line 5 ('reducing carbon emissions and limiting coastal pollution are essential steps')",
+          verb: "essential steps to help recover",
+          trap: "Opsi D bertentangan dengan 'less than one percent' di baris 1"
+        },
+        optionAnalysis: {
+          A: "BENAR: Menekan emisi karbon dan polusi pesisir disebut sebagai langkah esensial untuk pemulihan.",
+          B: "Salah: Suhu naik justru memicu pemutihan (baris 4).",
+          C: "Salah: Pemutihan membuat karang rentan (baris 4).",
+          D: "Salah: Kurang dari 1% (baris 1)."
+        },
+        formula: "essential steps to recover -> pemulihan bergantung pada pengendalian emisi & polusi.",
+        voiceWalkthrough: "Jawabannya A, sesuai peringatan ahli biologi kelautan di baris ke-5."
       }
     ]
   },
@@ -3443,6 +3685,66 @@ export const READING_PASSAGES_BANK = [
         },
         formula: "Inference: improvements shifted commerce -> sea routes became competitive.",
         voiceWalkthrough: "Jawabannya A. Kemajuan navigasi membuat jalur laut mampu bersaing dengan kafilah darat."
+      },
+      {
+        id: "rp-sr-5",
+        level: "Intermediate",
+        section: "Reading",
+        skillTag: "Reading: Stated Detail",
+        evidenceLine: 2,
+        prompt: "Which of the following commodities moved eastward along the Silk Road rather than westward?",
+        translationId: "Komoditas manakah yang mengalir ke arah berlawanan (ke timur) di sepanjang Jalur Sutra?",
+        hintId: "Bandingkan sutra Tiongkok (ke barat) dengan komoditas lain di baris ke-3.",
+        options: [
+          { key: "A", text: "Chinese silk" },
+          { key: "B", text: "Roman glassware" },
+          { key: "C", text: "Papermaking manuals" },
+          { key: "D", text: "Porcelain bowls" }
+        ],
+        correctKey: "B",
+        breakdown: {
+          subject: "Evidence: Line 3 ('Chinese silk ... moving westward; Central Asian horses, Roman glassware, and Indian spices flowed in the opposite direction')",
+          verb: "opposite direction to westward = eastward",
+          trap: "Chinese silk bergerak ke barat"
+        },
+        optionAnalysis: {
+          A: "Salah: Sutra Tiongkok bergerak ke barat.",
+          B: "BENAR: Kaca Romawi mengalir ke arah berlawanan (ke timur).",
+          C: "Salah: Kertas tidak disebut sebagai komoditas arah berlawanan di baris 3.",
+          D: "Salah: Porselen tidak disebutkan di teks."
+        },
+        formula: "opposite direction of westward = eastward.",
+        voiceWalkthrough: "Jawabannya B, Roman glassware."
+      },
+      {
+        id: "rp-sr-6",
+        level: "Intermediate",
+        section: "Reading",
+        skillTag: "Reading: Main Idea",
+        evidenceLine: 0,
+        prompt: "What is the main purpose of the passage?",
+        translationId: "Apa tujuan utama penulisan bacaan ini?",
+        hintId: "Lihat kalimat pertama (struktur jaringan) hingga kalimat terakhir (peralihan ke jalur laut).",
+        options: [
+          { key: "A", text: "To explain how the Silk Road operated and how it shaped trade and cultural exchange" },
+          { key: "B", text: "To argue that oasis cities were wealthier than Mediterranean empires" },
+          { key: "C", text: "To trace the biography of a single merchant who walked 6,000 kilometers" },
+          { key: "D", text: "To prove that Indian spices were more valuable than Chinese silk" }
+        ],
+        correctKey: "A",
+        breakdown: {
+          subject: "Main Idea: Silk Road structure, goods, invisible cargo, and decline",
+          verb: "Explain operation + economic & cultural impact",
+          trap: "Baris 2 justru menyebut pedagang jarang menempuh seluruh 6.000 km sendirian"
+        },
+        optionAnalysis: {
+          A: "BENAR: Merangkum cara kerja estafet, pertukaran barang & budaya, hingga pergeseran ke laut.",
+          B: "Salah: Perbandingan kekayaan tidak dibahas.",
+          C: "Salah: Bertentangan dengan baris 2.",
+          D: "Salah: Nilai relatif tidak dibandingkan."
+        },
+        formula: "Main Purpose = Judul + rangkuman tiap baris.",
+        voiceWalkthrough: "Jawabannya A karena merangkum mekanisme serta dampak ekonomi dan budaya Jalur Sutra."
       }
     ]
   }
@@ -3809,10 +4111,10 @@ export function buildFullQuestionBank() {
   ];
 
   const generatedStructure = [];
-  for (let i = 0; i < 400; i++) {
-    const sub = svSubjects[i % svSubjects.length];
-    const mode = i % 10;
-    const isPartB = mode >= 5;
+  const seenStructPrompts = new Set();
+  for (let i = 0; i < 25; i++) {
+    const sub = svSubjects[(i + Math.floor(i / 5)) % svSubjects.length];
+    const mode = i % 5;
     let item;
 
     if (mode === 0) {
@@ -3909,122 +4211,37 @@ export function buildFullQuestionBank() {
         trap: `Kata negatif '${trig}' di awal mewajibkan inversi`,
         formula: `${trig} + [have/has/do/did] + [Subject] + [Verb].`
       };
-    } else if (mode === 5) {
-      // Part B: S-1.2 Uncountable Noun Error
-      const uncountables = ["informations", "equipments", "evidences", "researches"];
-      const badWord = uncountables[i % uncountables.length];
-      const goodWord = badWord.slice(0, -1);
-      item = {
-        level: "Basic",
-        topicCode: "S-1.2",
-        part: "Part B",
-        skillTag: "Part B (S-1.2): Uncountable Nouns",
-        prompt: `Identify the error: Modern (A) satellites have gathered (B) much valuable (C) ${badWord} regarding ${sub.pl.toLowerCase()} (D) worldwide.`,
-        translationId: `Kata benda Uncountable '${goodWord}' tidak pernah boleh diberi akhiran '-s'.`,
-        hintId: `Periksa apakah '${badWord}' termasuk Uncountable Noun!`,
-        opts: ["(A) satellites", "(B) much", `(C) ${badWord} -> seharusnya '${goodWord}'`, "(D) worldwide"],
-        ans: "C",
-        subj: "Modern satellites",
-        verb: "have gathered",
-        trap: `'${goodWord}' adalah Uncountable Noun (tanpa -s)`,
-        formula: `Uncountable Noun (${goodWord}) = TANPA '-s'.`
-      };
-    } else if (mode === 6) {
-      // Part B: S-1.3 Article A vs An
-      const silentH = ["a hour", "a honest", "a honor"];
-      const badArt = silentH[i % silentH.length];
-      item = {
-        level: "Basic",
-        topicCode: "S-1.3",
-        part: "Part B",
-        skillTag: "Part B (S-1.3): Articles A vs. An",
-        prompt: `Identify the error: The lecture on ${sub.sg.toLowerCase()} lasted (A) nearly (B) ${badArt}-long session in (C) a university (D) auditorium.`,
-        translationId: "Huruf 'h' tidak dibaca (bunyi vokal), wajib memakai 'an'.",
-        hintId: `Ucapkan '${badArt}': diawali bunyi vokal atau konsonan?`,
-        opts: ["(A) nearly", `(B) ${badArt} -> seharusnya 'an ...'`, "(C) a university", "(D) auditorium"],
-        ans: "B",
-        subj: "The lecture",
-        verb: "lasted",
-        trap: "Silent 'h' berbunyi vokal sehingga wajib 'an'",
-        formula: "Silent 'h' (hour, honest, honor) -> AN."
-      };
-    } else if (mode === 7) {
-      // Part B: S-2.3 Parallel Structure / Paired Conjunction
-      item = {
-        level: "Intermediate",
-        topicCode: "S-2.3",
-        part: "Part B",
-        skillTag: "Part B (S-2.3): Paired Conjunctions",
-        prompt: `Identify the error: ${sub.sg} ${sub.prep} (A) reflects neither (B) seasonal temperature changes (C) or sudden shifts in (D) atmospheric pressure.`,
-        translationId: "Pasangan wajib dari 'neither' adalah 'nor', bukan 'or'.",
-        hintId: "Lihat kata 'neither' lalu cek pasangannya pada opsi C!",
-        opts: ["(A) reflects", "(B) seasonal", "(C) or -> seharusnya 'nor'", "(D) atmospheric pressure"],
-        ans: "C",
-        subj: sub.sg,
-        verb: "reflects",
-        trap: "Paired Conjunction: neither wajib berpasangan dengan nor",
-        formula: "neither [X] nor [Y] (BUKAN neither ... or)."
-      };
-    } else if (mode === 8) {
-      // Part B: S-3.2 Word Form (Adverb vs Adjective)
-      item = {
-        level: "Advance",
-        topicCode: "S-3.2",
-        part: "Part B",
-        skillTag: "Part B (S-3.2): Word Forms (Adj vs. Adv)",
-        prompt: `Identify the error: New instruments allow ${sub.obj} (A) to analyze (B) digitally signals ${sub.prep} with (C) remarkable (D) precision.`,
-        translationId: "Kata benda 'signals' wajib dijelaskan oleh Adjective ('digital'), bukan Adverb ('digitally').",
-        hintId: "Periksa kata sebelum kata benda 'signals' pada opsi B!",
-        opts: ["(A) to analyze", "(B) digitally -> seharusnya Adjective 'digital'", "(C) remarkable", "(D) precision"],
-        ans: "B",
-        subj: "New instruments",
-        verb: "allow",
-        trap: "Adverb '-ly' tidak boleh menjelaskan Noun",
-        formula: "Adjective (digital) + Noun (signals)."
-      };
-    } else {
-      // Part B: S-3.2 Confusing Verb Rise vs Raise
-      item = {
-        level: "Advance",
-        topicCode: "S-3.2",
-        part: "Part B",
-        skillTag: "Part B (S-3.2): Confusing Verbs (Rise vs. Raise)",
-        prompt: `Identify the error: Because global temperatures (A) have raised rapidly in (B) recent decades, ${sub.pl.toLowerCase()} ${sub.prep} (C) have shifted (D) noticeably.`,
-        translationId: "Tidak ada objek setelah kata kerja, sehingga wajib intransitif 'have risen'.",
-        hintId: "Cek apakah ada objek setelah 'have raised' pada opsi A!",
-        opts: ["(A) have raised -> seharusnya intransitif 'have risen'", "(B) recent decades", "(C) have shifted", "(D) noticeably"],
-        ans: "A",
-        subj: "global temperatures",
-        verb: "have risen (intransitif tanpa objek)",
-        trap: "'raise' wajib objek, sedangkan 'rise/risen' tanpa objek",
-        formula: "Tanpa Objek: rise -> rose -> risen."
-      };
     }
 
-    generatedStructure.push({
-      id: `bank-struct-${i + 1}`,
-      level: item.level,
-      section: "Structure",
-      part: item.part,
-      topicCode: item.topicCode,
-      skillTag: item.skillTag,
-      sourceTag: `Bank Structure #${i + 1} (${item.part})`,
-      prompt: item.prompt,
-      translationId: item.translationId,
-      hintId: item.hintId,
-      options: item.opts.map((txt, idx) => ({ key: letters[idx], text: txt })),
-      correctKey: item.ans,
-      breakdown: { subject: item.subj, verb: item.verb, trap: item.trap },
-      optionAnalysis: {
-        A: item.ans === "A" ? `BENAR: ${item.formula}` : "Salah: Tidak sesuai aturan tata bahasa TOEFL.",
-        B: item.ans === "B" ? `BENAR: ${item.formula}` : "Salah: Jebakan struktur kalimat.",
-        C: item.ans === "C" ? `BENAR: ${item.formula}` : "Salah: Bentuk atau pasangan kata keliru.",
-        D: item.ans === "D" ? `BENAR: ${item.formula}` : "Salah: Tidak tepat secara gramatikal."
-      },
-      formula: item.formula,
-      voiceWalkthrough: `Jawabannya adalah ${item.ans}. ${item.formula}`
-    });
+    if (!seenStructPrompts.has(item.prompt)) {
+      seenStructPrompts.add(item.prompt);
+      generatedStructure.push({
+        id: `bank-struct-${i + 1}`,
+        level: item.level,
+        section: "Structure",
+        part: item.part,
+        topicCode: item.topicCode,
+        skillTag: item.skillTag,
+        sourceTag: `Bank Structure #${i + 1} (${item.part})`,
+        prompt: item.prompt,
+        translationId: item.translationId,
+        hintId: item.hintId,
+        options: item.opts.map((txt, idx) => ({ key: letters[idx], text: txt })),
+        correctKey: item.ans,
+        breakdown: { subject: item.subj, verb: item.verb, trap: item.trap },
+        optionAnalysis: {
+          A: item.ans === "A" ? `BENAR: ${item.formula}` : "Salah: Tidak sesuai aturan tata bahasa TOEFL.",
+          B: item.ans === "B" ? `BENAR: ${item.formula}` : "Salah: Jebakan struktur kalimat.",
+          C: item.ans === "C" ? `BENAR: ${item.formula}` : "Salah: Bentuk atau pasangan kata keliru.",
+          D: item.ans === "D" ? `BENAR: ${item.formula}` : "Salah: Tidak tepat secara gramatikal."
+        },
+        formula: item.formula,
+        voiceWalkthrough: `Jawabannya adalah ${item.ans}. ${item.formula}`
+      });
+    }
   }
+
+  const writtenExpressionQuestions = mapWrittenExpressionToExamQuestions();
 
   // --- 2. 350 UNIQUE LISTENING QUESTIONS (PART A 300 + PART B/C 50) ---
   const listenScenarios = [
@@ -4214,27 +4431,54 @@ export function buildFullQuestionBank() {
     )
   ];
 
-  // --- 3. 250 READING QUESTIONS (EXPANSION FOR 1,000+ TOTAL BANK) ---
-  const generatedReading = Array.from({ length: 240 }, (_, i) => {
-    const basePassage = READING_PASSAGES_BANK[i % READING_PASSAGES_BANK.length];
-    const baseQ = basePassage.questions[i % basePassage.questions.length];
-    return {
-      ...baseQ,
-      id: `bank-read-${i + 1}`,
-      topicCode: basePassage.level === "Basic" ? "R-1.1" : basePassage.level === "Intermediate" ? "R-2.1" : "R-3.1",
-      sourceTag: `Bacaan: ${basePassage.title} (#${i + 1})`,
-      passageId: basePassage.id
-    };
-  });
-
   return [
     ...baseCurriculum,
     ...bankReadingPassageQuestions,
     ...generatedStructure,
+    ...writtenExpressionQuestions,
     ...generatedListening,
-    ...partBCQuestions,
-    ...generatedReading
+    ...partBCQuestions
   ];
+}
+
+function mapWrittenExpressionToExamQuestions() {
+  return WRITTEN_EXPRESSION_BANK.map((item) => {
+    const sentence = item.parts
+      .map((p) => (p.label ? `(${p.label}) ${p.text}` : p.text))
+      .join("");
+    const options = ["A", "B", "C", "D"].map((k) => {
+      const part = item.parts.find((p) => p.label === k);
+      return { key: k, text: `(${k}) ${part ? part.text : k}` };
+    });
+    const formulaText = `${item.correction} — ${item.explanation}`;
+    return {
+      id: `we-exam-${item.id}`,
+      level: item.level,
+      section: "Structure",
+      part: "Part B",
+      topicCode: item.level === "Basic" ? "S-1.2" : item.level === "Intermediate" ? "S-2.1" : "S-3.2",
+      skillTag: `Part B: ${item.topic}`,
+      sourceTag: `Written Expression (${item.id.toUpperCase()})`,
+      prompt: `Identify the error: ${sentence}`,
+      translationId: item.explanation,
+      hintId: item.hint,
+      options,
+      correctKey: item.answer,
+      breakdown: {
+        subject: item.topic,
+        verb: item.correction,
+        trap: item.hint
+      },
+      optionAnalysis: {
+        A: item.answer === "A" ? `BENAR: ${formulaText}` : "Salah: Frasa ini sudah tepat secara tata bahasa.",
+        B: item.answer === "B" ? `BENAR: ${formulaText}` : "Salah: Frasa ini sudah tepat secara tata bahasa.",
+        C: item.answer === "C" ? `BENAR: ${formulaText}` : "Salah: Frasa ini sudah tepat secara tata bahasa.",
+        D: item.answer === "D" ? `BENAR: ${formulaText}` : "Salah: Frasa ini sudah tepat secara tata bahasa."
+      },
+      formula: formulaText,
+      voiceWalkthrough: `Jawabannya adalah ${item.answer}. ${formulaText}`
+    };
+  });
 }
 
 // ============================================================================
@@ -4285,7 +4529,7 @@ export function buildRealToeflItpExam(fullBank, mode = "full") {
   );
   const section1Questions = [...s1PartA, ...s1PartB, ...s1PartC]; // 50 (Full) or 12 (Mini)
 
-  // Section 2: Structure (Part A: 1-15, Part B: 16-40)
+  // Section 2: Structure (Part A: 1-15, Part B: 16-40 — 100% Unik)
   const structPartA = fullBank.filter((q) => q.section === "Structure" && q.part === "Part A");
   const structPartB = fullBank.filter((q) => q.section === "Structure" && q.part === "Part B");
   const section2Questions = [
@@ -4293,32 +4537,19 @@ export function buildRealToeflItpExam(fullBank, mode = "full") {
     ...structPartB.slice(0, isFull ? 25 : 6)
   ]; // 40 (Full) or 11 (Mini)
 
-  // Section 3: Reading Comprehension (5 Passages x 10 Questions = 50 in Full, or 3 Passages x 4 = 12 in Mini)
-  const allPassages = [
-    ...READING_PASSAGES_BANK,
-    ...CURRICULUM.filter((t) => t.section === "Reading" && t.passage?.lines).map((t) => ({
-      id: `itp-curr-${t.id}`,
-      level: t.level,
-      title: t.passage.title,
-      lines: t.passage.lines,
-      translationId: t.passage.translationId,
-      questions: t.questions
-    }))
-  ];
-
-  const selectedPassages = allPassages.slice(0, isFull ? 5 : 3);
+  // Section 3: Reading Comprehension (5 Passages x 6 Unique Questions = 30 in Full, or 3 Passages x 4 = 12 in Mini)
+  const selectedPassages = READING_PASSAGES_BANK.slice(0, isFull ? 5 : 3);
   const section3Questions = [];
   selectedPassages.forEach((p, pIdx) => {
-    const targetPerPassage = isFull ? 10 : 4;
+    const targetPerPassage = isFull ? p.questions.length : Math.min(4, p.questions.length);
     for (let k = 0; k < targetPerPassage; k++) {
-      const baseQ = p.questions[k % p.questions.length];
+      const baseQ = p.questions[k];
       section3Questions.push({
         ...baseQ,
         id: `itp-r-${pIdx + 1}-q${k + 1}`,
         passageIndex: pIdx,
         passageTitle: p.title,
-        passageLines: p.lines,
-        prompt: k >= p.questions.length ? `[Passage ${pIdx + 1} • Q${k + 1}] ${baseQ.prompt}` : baseQ.prompt
+        passageLines: p.lines
       });
     }
   });
@@ -4348,7 +4579,7 @@ export function buildRealToeflItpExam(fullBank, mode = "full") {
         id: 3,
         name: "Section 3: Reading Comprehension",
         shortName: "Reading",
-        durationSeconds: isFull ? 55 * 60 : 14 * 60,
+        durationSeconds: isFull ? 35 * 60 : 14 * 60,
         directions:
           "In this section you will read several academic passages. Each one is followed by multiple-choice questions about it. Choose the one best answer (A), (B), (C), or (D) based on what is stated or implied in the passage.",
         questions: section3Questions
