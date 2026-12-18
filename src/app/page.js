@@ -18,6 +18,7 @@ import ListeningStudioPlayer from "./components/ListeningStudioPlayer";
 import WrittenExpressionCard from "./components/WrittenExpressionCard";
 import VocabFlashcardDeck from "./components/VocabFlashcardDeck";
 import AiTutorPanel from "./components/AiTutorPanel";
+import CurriculumHub from "./components/CurriculumHub";
 import LegacyAcademy from "./LegacyAcademy";
 import {
   updateErrorLogMastery,
@@ -33,12 +34,14 @@ const STORAGE_KEY = V2_STORAGE_KEY;
 
 export default function UnifiedAcademyPage() {
   const [mainTab, setMainTab] = useState("learn"); // "learn" | "practice" | "review" | "tutor"
-  const [learnSub, setLearnSub] = useState("sprint"); // "sprint" | "modules"
+  const [learnSub, setLearnSub] = useState("modules"); // "modules" | "sprint"
   const [practiceSub, setPracticeSub] = useState("listening"); // "listening" | "we" | "vocab" | "full"
 
   const [attemptHistory, setAttemptHistory] = useState([]);
   const [errorLog, setErrorLog] = useState({});
   const [vocabMastery, setVocabMastery] = useState({});
+  const [moduleProgress, setModuleProgress] = useState({});
+  const [lastModuleId, setLastModuleId] = useState(null);
   const [dailyGoal, setDailyGoal] = useState(10);
   const [dailyStreak, setDailyStreak] = useState(1);
   const [lastActiveDate, setLastActiveDate] = useState(null);
@@ -63,6 +66,12 @@ export default function UnifiedAcademyPage() {
           }
           if (parsed.vocabMastery && typeof parsed.vocabMastery === "object") {
             setVocabMastery(parsed.vocabMastery);
+          }
+          if (parsed.moduleProgress && typeof parsed.moduleProgress === "object") {
+            setModuleProgress(parsed.moduleProgress);
+          }
+          if (typeof parsed.lastModuleId === "string") {
+            setLastModuleId(parsed.lastModuleId);
           }
           if (typeof parsed.dailyGoal === "number" && parsed.dailyGoal >= 5) {
             setDailyGoal(parsed.dailyGoal);
@@ -99,6 +108,8 @@ export default function UnifiedAcademyPage() {
           attemptHistory,
           errorLog,
           vocabMastery,
+          moduleProgress,
+          lastModuleId,
           dailyGoal,
           dailyStreak,
           lastActiveDate,
@@ -111,6 +122,8 @@ export default function UnifiedAcademyPage() {
     attemptHistory,
     errorLog,
     vocabMastery,
+    moduleProgress,
+    lastModuleId,
     dailyGoal,
     dailyStreak,
     lastActiveDate,
@@ -163,6 +176,56 @@ export default function UnifiedAcademyPage() {
     [touchDailyStreak]
   );
 
+  const handleSelectModule = useCallback((moduleId) => {
+    setLastModuleId(moduleId);
+  }, []);
+
+  const handleRecordModuleAnswer = useCallback(
+    (moduleId, q, chosenKey, isCorrect) => {
+      setLastModuleId(moduleId);
+      setModuleProgress((prev) => {
+        const cur = prev[moduleId] || { completed: false, answers: {} };
+        return {
+          ...prev,
+          [moduleId]: {
+            ...cur,
+            answers: {
+              ...(cur.answers || {}),
+              [q.id]: { choice: chosenKey, isCorrect },
+            },
+          },
+        };
+      });
+      handleRecordAttempt({
+        id: q.id,
+        section: q.section || "Structure",
+        topic: q.skillTag || moduleId,
+        isCorrect,
+        question: q.prompt,
+        explanation: q.formula || q.optionAnalysis?.[q.correctKey] || "",
+      });
+    },
+    [handleRecordAttempt]
+  );
+
+  const handleCompleteModule = useCallback(
+    (moduleId) => {
+      setLastModuleId(moduleId);
+      setModuleProgress((prev) => {
+        const cur = prev[moduleId] || { completed: false, answers: {} };
+        return {
+          ...prev,
+          [moduleId]: {
+            ...cur,
+            completed: true,
+          },
+        };
+      });
+      touchDailyStreak();
+    },
+    [touchDailyStreak]
+  );
+
   const handleNavigate = (target) => {
     if (target === "practice_listening") {
       setMainTab("practice");
@@ -199,6 +262,12 @@ export default function UnifiedAcademyPage() {
     }
     if (v2Data.vocabMastery && typeof v2Data.vocabMastery === "object") {
       setVocabMastery(v2Data.vocabMastery);
+    }
+    if (v2Data.moduleProgress && typeof v2Data.moduleProgress === "object") {
+      setModuleProgress(v2Data.moduleProgress);
+    }
+    if (typeof v2Data.lastModuleId === "string") {
+      setLastModuleId(v2Data.lastModuleId);
     }
     if (typeof v2Data.dailyGoal === "number" && v2Data.dailyGoal >= 5) {
       setDailyGoal(v2Data.dailyGoal);
@@ -331,6 +400,18 @@ export default function UnifiedAcademyPage() {
             <div className="grid grid-cols-2 sm:inline-flex gap-1.5 bg-[#EFECE5]/80 border border-[#E5E2DA] p-1 rounded-2xl w-full sm:w-auto">
               <button
                 type="button"
+                onClick={() => setLearnSub("modules")}
+                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition ${
+                  learnSub === "modules"
+                    ? "bg-[#1B365D] text-white shadow-2xs"
+                    : "text-slate-700 hover:bg-white/70"
+                }`}
+              >
+                <Layers className="w-4 h-4 shrink-0" />
+                <span>Peta 18 Modul</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setLearnSub("sprint")}
                 className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition ${
                   learnSub === "sprint"
@@ -341,22 +422,22 @@ export default function UnifiedAcademyPage() {
                 <Flame className="w-4 h-4 shrink-0" />
                 <span>Sprint 5 Hari</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setLearnSub("modules")}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition ${
-                  learnSub === "modules"
-                    ? "bg-[#1B365D] text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/70"
-                }`}
-              >
-                <Layers className="w-4 h-4 shrink-0" />
-                <span>18 Modul &amp; Silabus</span>
-              </button>
             </div>
           </div>
 
-          {learnSub === "sprint" ? (
+          {learnSub === "modules" ? (
+            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
+              <CurriculumHub
+                moduleProgress={moduleProgress}
+                lastModuleId={lastModuleId}
+                onSelectModule={handleSelectModule}
+                onRecordModuleAnswer={handleRecordModuleAnswer}
+                onCompleteModule={handleCompleteModule}
+                onAskLecturer={handleOpenLecturerWithPrompt}
+                onSwitchToSprint={() => setLearnSub("sprint")}
+              />
+            </main>
+          ) : (
             <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
               <DashboardAndAnalytics
                 viewMode="learn"
@@ -371,16 +452,6 @@ export default function UnifiedAcademyPage() {
                 storageKey={STORAGE_KEY}
               />
             </main>
-          ) : (
-            <div className="border-t border-[#E5E2DA] mt-2 pb-20 md:pb-0">
-              <LegacyAcademy
-                key="legacy-modules"
-                embedded
-                initialMode="curriculum"
-                syncedEstimatedScore={syncedEstimatedScore}
-                onAskLecturer={handleOpenLecturerWithPrompt}
-              />
-            </div>
           )}
         </div>
       )}
