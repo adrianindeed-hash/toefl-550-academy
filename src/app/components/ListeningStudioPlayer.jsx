@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { LISTENING_PART_A_BANK } from "../data/listeningPartABank";
 import { LISTENING_PART_BC_BANK } from "../data/upgradeBank";
+import { playCorrectChime, playWrongThud } from "../lib/soundFx";
 
 function playSoftChime() {
   if (typeof window === "undefined") return;
@@ -77,6 +78,7 @@ function speakFallbackLines(lines, rate = 1.0, onEnd) {
 }
 
 export default function ListeningStudioPlayer({
+  sfxEnabled = true,
   onRecordAttempt,
   onAskLecturer,
 }) {
@@ -91,6 +93,8 @@ export default function ListeningStudioPlayer({
   const [partAIdx, setPartAIdx] = useState(0);
   const [selectedA, setSelectedA] = useState(null);
   const [showTranscriptA, setShowTranscriptA] = useState(false);
+  const [partAWrongIds, setPartAWrongIds] = useState([]);
+  const [partAWrongOnly, setPartAWrongOnly] = useState(false);
 
   // Part B/C state
   const [setIdx, setSetIdx] = useState(0);
@@ -110,7 +114,11 @@ export default function ListeningStudioPlayer({
   const timerRef = useRef(null);
   const curiRef = useRef(null);
 
-  const currentA = LISTENING_PART_A_BANK[partAIdx];
+  const partAList =
+    partAWrongOnly && partAWrongIds.length > 0
+      ? LISTENING_PART_A_BANK.filter((item) => partAWrongIds.includes(item.id))
+      : LISTENING_PART_A_BANK;
+  const currentA = partAList[partAIdx] || partAList[0];
   const currentSet = LISTENING_PART_BC_BANK[setIdx];
   const currentQBC = currentSet.questions[qIdxBC];
 
@@ -266,6 +274,15 @@ export default function ListeningStudioPlayer({
     }
     setSelectedA(optionIdx);
     const isCorrect = optionIdx === currentA.answerIndex;
+    if (isCorrect) {
+      playCorrectChime(sfxEnabled);
+      setPartAWrongIds((prev) => prev.filter((id) => id !== currentA.id));
+    } else {
+      playWrongThud(sfxEnabled);
+      setPartAWrongIds((prev) =>
+        prev.includes(currentA.id) ? prev : [...prev, currentA.id]
+      );
+    }
     if (onRecordAttempt) {
       onRecordAttempt({
         id: currentA.id,
@@ -284,7 +301,7 @@ export default function ListeningStudioPlayer({
     setSelectedA(null);
     setHasPlayedOnce(false);
     setShowTranscriptA(false);
-    setPartAIdx((prev) => (prev + 1) % LISTENING_PART_A_BANK.length);
+    setPartAIdx((prev) => (prev + 1) % partAList.length);
   };
 
   // Mulai Paket Part B/C dengan Fase "Curi Start" 6 Detik
@@ -360,6 +377,8 @@ export default function ListeningStudioPlayer({
     }
     setAnswersBC((prev) => ({ ...prev, [q.id]: optIdx }));
     const isCorrect = optIdx === q.answerIndex;
+    if (isCorrect) playCorrectChime(sfxEnabled);
+    else playWrongThud(sfxEnabled);
     if (onRecordAttempt) {
       onRecordAttempt({
         id: q.id,
@@ -538,16 +557,52 @@ export default function ListeningStudioPlayer({
               )}
             </div>
 
+            {partAWrongIds.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  stopAllAudio();
+                  setSelectedA(null);
+                  setHasPlayedOnce(false);
+                  setShowTranscriptA(false);
+                  setPartAIdx(0);
+                  setPartAWrongOnly((v) => !v);
+                }}
+                className={`px-3 py-1.5 min-h-[36px] rounded-full text-xs font-bold transition ${
+                  partAWrongOnly
+                    ? "bg-rose-600 text-white"
+                    : "bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100"
+                }`}
+              >
+                {partAWrongOnly
+                  ? `Semua (${LISTENING_PART_A_BANK.length})`
+                  : `Salah Saja (${partAWrongIds.length})`}
+              </button>
+            )}
+
             {timerSec !== null && (
               <div
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold font-mono tabular-nums ${
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold font-mono tabular-nums ${
                   timerSec <= 4
                     ? "bg-rose-100 text-rose-700 animate-pulse"
                     : "bg-[#1B365D]/10 text-[#1B365D]"
                 }`}
               >
-                <Clock className="w-3.5 h-3.5" />
-                {timerSec} detik
+                <svg className="w-5 h-5 -rotate-90" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="3" />
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="9"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    strokeDasharray="56.55"
+                    strokeDashoffset={56.55 * (1 - Math.max(0, Math.min(12, timerSec)) / 12)}
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span>{timerSec}s</span>
               </div>
             )}
           </div>
@@ -557,10 +612,19 @@ export default function ListeningStudioPlayer({
             <div className="flex items-center gap-3">
               <div
                 className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                  isPlaying ? "bg-amber-400 text-slate-950 animate-pulse" : "bg-white/10 text-amber-300"
+                  isPlaying ? "bg-amber-400 text-slate-950" : "bg-white/10 text-amber-300"
                 }`}
               >
-                <Volume2 className="w-6 h-6" />
+                {isPlaying ? (
+                  <div className="flex items-end gap-1 h-5" aria-label="Audio sedang diputar">
+                    <span className="eq-bar w-1 h-5 rounded-full bg-slate-950" style={{ animationDelay: "0ms" }} />
+                    <span className="eq-bar w-1 h-4 rounded-full bg-slate-950" style={{ animationDelay: "180ms" }} />
+                    <span className="eq-bar w-1 h-5 rounded-full bg-slate-950" style={{ animationDelay: "340ms" }} />
+                    <span className="eq-bar w-1 h-3 rounded-full bg-slate-950" style={{ animationDelay: "120ms" }} />
+                  </div>
+                ) : (
+                  <Volume2 className="w-6 h-6" />
+                )}
               </div>
               <div>
                 <p className="font-semibold text-sm">
@@ -645,7 +709,15 @@ export default function ListeningStudioPlayer({
 
           {/* Pembahasan, Sorot Pembicara ke-2, & Peta Parafrase */}
           {(selectedA !== null || (mode === "lab" && showTranscriptA)) && (
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-4">
+            <div
+              className={`rounded-2xl border p-5 space-y-4 ${
+                selectedA === currentA.answerIndex
+                  ? "border-emerald-200 bg-emerald-50/40 animate-correct-pop"
+                  : selectedA !== null
+                  ? "border-rose-200 bg-rose-50/40 animate-wrong-shake"
+                  : "border-slate-200 bg-slate-50"
+              }`}
+            >
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Transkrip & Sorotan Kalimat Kunci

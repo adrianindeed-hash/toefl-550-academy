@@ -37,6 +37,64 @@ import { SPRINT_5_DAYS } from "../data/sprintModeData";
 import { ACADEMIC_VOCAB_DECK } from "../data/vocabBank";
 import QuickDiagnosticWidget from "./QuickDiagnosticWidget";
 
+function ScoreGaugeArc({ score, target = 550, darkBg = true }) {
+  const min = 310;
+  const max = 677;
+  const pct = Math.max(0, Math.min(1, (score - min) / (max - min)));
+  const targetPct = Math.max(0, Math.min(1, (target - min) / (max - min)));
+  const arcLen = 226.2; // pi * 72
+  const offset = arcLen * (1 - pct);
+  const angleRad = Math.PI * (1 - targetPct);
+  const tx = 90 + 72 * Math.cos(angleRad);
+  const ty = 90 - 72 * Math.sin(angleRad);
+  const met = score >= target;
+
+  return (
+    <div className="relative flex flex-col items-center">
+      <svg
+        viewBox="0 0 180 104"
+        className="w-44 h-26 overflow-visible"
+        role="img"
+        aria-label={`Skor prediksi ${score} dari 677`}
+      >
+        <path
+          d="M 18 90 A 72 72 0 0 1 162 90"
+          fill="none"
+          stroke={darkBg ? "rgba(255,255,255,0.16)" : "#E5E2DA"}
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 18 90 A 72 72 0 0 1 162 90"
+          fill="none"
+          stroke={met ? "#34D399" : "#FBBF24"}
+          strokeWidth="12"
+          strokeLinecap="round"
+          strokeDasharray={arcLen}
+          strokeDashoffset={offset}
+          style={{ transition: "stroke-dashoffset 450ms ease" }}
+        />
+        <circle
+          cx={tx}
+          cy={ty}
+          r="4.5"
+          fill="#FFFFFF"
+          stroke="#1B365D"
+          strokeWidth="2"
+        />
+      </svg>
+      <div className="-mt-11 text-center">
+        <p className={`text-4xl font-black font-mono tabular-nums tracking-tight ${darkBg ? "text-white" : "text-slate-900"}`}>
+          {score}
+        </p>
+        <p className={`text-[11px] font-bold ${darkBg ? "text-slate-300" : "text-slate-500"}`}>
+          Target {target} · Skala 310–677
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardAndAnalytics({
   viewMode = "learn", // "learn" (Dashboard + Sprint) | "review" (Skor + Analitik + Error Log + Backup)
   attemptHistory = [],
@@ -585,16 +643,14 @@ export default function DashboardAndAnalytics({
             ))}
           </div>
 
-          {/* Kartu Skor Total */}
+          {/* Kartu Skor Total dengan SVG Score Gauge */}
           <div className="rounded-2xl bg-[#162B4D] border border-[#233E68] text-white p-6 flex flex-col justify-between space-y-4">
-            <div>
+            <div className="text-center space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
                 Estimasi Skor TOEFL ITP
               </p>
-              <p className="text-5xl font-black font-mono tabular-nums tracking-tight mt-2">
-                {scoreReport.totalScore}
-              </p>
-              <p className="text-xs text-slate-300 mt-1">{scoreReport.cefr}</p>
+              <ScoreGaugeArc score={scoreReport.totalScore} target={targetScore} darkBg />
+              <p className="text-xs text-slate-300 pt-1">{scoreReport.cefr}</p>
             </div>
             <div className="p-3.5 rounded-xl bg-white/[0.08] border border-white/12 text-xs leading-relaxed">
               {scoreReport.isTargetMet ? (
@@ -1029,11 +1085,8 @@ export default function DashboardAndAnalytics({
                 <div className="text-xl sm:text-2xl font-black text-slate-900 border-b border-[#E5E2DA] pb-2 max-w-sm mx-auto">
                   {studentName.trim() || "Peserta Latihan 550+"}
                 </div>
-                <div className="inline-flex items-baseline gap-1.5 px-5 py-2.5 rounded-2xl bg-[#1B365D] text-white">
-                  <span className="text-3xl font-black font-mono tabular-nums">
-                    {scoreReport.totalScore}
-                  </span>
-                  <span className="text-xs font-bold text-amber-300">/ 677</span>
+                <div className="py-1">
+                  <ScoreGaugeArc score={scoreReport.totalScore} target={targetScore} darkBg={false} />
                 </div>
                 <div className="grid grid-cols-3 gap-2 pt-2 text-xs">
                   <div className="rounded-xl bg-white border border-[#E5E2DA] p-2">

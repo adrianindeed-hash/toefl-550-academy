@@ -12,6 +12,11 @@ import {
   FileText,
   MessageSquare,
   BookMarked,
+  Sun,
+  Moon,
+  Volume2,
+  VolumeX,
+  Sparkles,
 } from "lucide-react";
 import DashboardAndAnalytics from "./components/DashboardAndAnalytics";
 import ListeningStudioPlayer from "./components/ListeningStudioPlayer";
@@ -19,7 +24,10 @@ import WrittenExpressionCard from "./components/WrittenExpressionCard";
 import VocabFlashcardDeck from "./components/VocabFlashcardDeck";
 import AiTutorPanel from "./components/AiTutorPanel";
 import CurriculumHub from "./components/CurriculumHub";
+import FormulaSheetModal from "./components/FormulaSheetModal";
+import CelebrationToast from "./components/CelebrationToast";
 import LegacyAcademy from "./LegacyAcademy";
+import { playCelebrateFanfare } from "./lib/soundFx";
 import {
   updateErrorLogMastery,
   computeUpdatedDailyStreak,
@@ -48,6 +56,11 @@ export default function UnifiedAcademyPage() {
   const [hydrated, setHydrated] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [pendingTutorPrompt, setPendingTutorPrompt] = useState(null);
+  const [theme, setTheme] = useState("light");
+  const [sfxEnabled, setSfxEnabled] = useState(true);
+  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [moduleFocused, setModuleFocused] = useState(false);
+  const [celebration, setCelebration] = useState(null);
 
   // Load aman dari localStorage (bebas hydration & react-hooks/set-state-in-effect error)
   useEffect(() => {
@@ -92,6 +105,16 @@ export default function UnifiedAcademyPage() {
       } finally {
         if (!cancelled) setHydrated(true);
       }
+      try {
+        const savedTheme = window.localStorage.getItem("toefl550_theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          setTheme(savedTheme);
+        }
+        const savedSfx = window.localStorage.getItem("toefl550_sfx");
+        if (savedSfx === "false") setSfxEnabled(false);
+      } catch {
+        // Ignore preference read errors
+      }
     });
     return () => {
       cancelled = true;
@@ -129,6 +152,26 @@ export default function UnifiedAcademyPage() {
     lastActiveDate,
     hydrated,
   ]);
+
+  // Sinkron tema & SFX
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.theme = theme;
+    }
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem("toefl550_theme", theme);
+      window.localStorage.setItem("toefl550_sfx", String(sfxEnabled));
+    } catch {
+      // Ignore preference save errors
+    }
+  }, [theme, sfxEnabled, hydrated]);
+
+  useEffect(() => {
+    if (!celebration) return;
+    const t = setTimeout(() => setCelebration(null), 4000);
+    return () => clearTimeout(t);
+  }, [celebration]);
 
   const touchDailyStreak = useCallback(() => {
     setLastActiveDate((prevDate) => {
@@ -222,8 +265,13 @@ export default function UnifiedAcademyPage() {
         };
       });
       touchDailyStreak();
+      playCelebrateFanfare(sfxEnabled);
+      setCelebration({
+        title: "Modul Tuntas!",
+        subtitle: "Progres tersimpan & siap lanjut ke modul berikutnya.",
+      });
     },
-    [touchDailyStreak]
+    [touchDailyStreak, sfxEnabled]
   );
 
   const handleNavigate = (target) => {
@@ -397,60 +445,94 @@ export default function UnifiedAcademyPage() {
             })}
           </nav>
 
-          {/* Tombol Kontekstual Tanya AI di Header (menggantikan FAB yang menutupi soal) */}
-          {mainTab !== "tutor" ? (
+          {/* Tombol Utilitas Header: Rumus Cepat, SFX, Dark Mode, Tanya AI */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-label={`Buka chat ${LECTURER_NAME}`}
-              className="shrink-0 inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[40px] rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs sm:text-sm font-bold transition shadow-2xs"
+              onClick={() => setFormulaOpen(true)}
+              aria-label="Buka Rumus Cepat TOEFL"
+              className="inline-flex items-center gap-1 px-2.5 py-2 min-h-[40px] rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] border border-[#D4DCE6] text-[#1B365D] text-xs font-bold transition"
             >
-              <MessageSquare className="w-4 h-4" />
-              <span>Tanya AI</span>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Rumus</span>
             </button>
-          ) : (
-            <div className="w-2 md:hidden" aria-hidden="true" />
-          )}
+
+            <button
+              type="button"
+              onClick={() => setSfxEnabled((v) => !v)}
+              aria-label={sfxEnabled ? "Matikan efek suara" : "Aktifkan efek suara"}
+              title={sfxEnabled ? "Efek suara aktif" : "Efek suara mati"}
+              className="inline-flex items-center justify-center p-2 min-h-[40px] min-w-[40px] rounded-xl bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition"
+            >
+              {sfxEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+              aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode malam"}
+              title={theme === "dark" ? "Mode Terang" : "Mode Malam"}
+              className="inline-flex items-center justify-center p-2 min-h-[40px] min-w-[40px] rounded-xl bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition"
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            {mainTab !== "tutor" && (
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                aria-label={`Buka chat ${LECTURER_NAME}`}
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[40px] rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs sm:text-sm font-bold transition shadow-2xs"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span className="hidden sm:inline">Tanya AI</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
       {/* ==================== TAB 1: BELAJAR ==================== */}
       {mainTab === "learn" && (
-        <div>
-          <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-2 print:hidden">
-            <div className="grid grid-cols-2 sm:inline-flex gap-1.5 bg-[#EFECE5]/80 border border-[#E5E2DA] p-1 rounded-2xl w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={() => setLearnSub("modules")}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition ${
-                  learnSub === "modules"
-                    ? "bg-[#1B365D] text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/70"
-                }`}
-              >
-                <Layers className="w-4 h-4 shrink-0" />
-                <span>Peta 18 Modul</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setLearnSub("sprint")}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition ${
-                  learnSub === "sprint"
-                    ? "bg-[#1B365D] text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/70"
-                }`}
-              >
-                <Flame className="w-4 h-4 shrink-0" />
-                <span>Sprint 5 Hari</span>
-              </button>
+        <div key="tab-learn" className="animate-view-enter">
+          {!(learnSub === "modules" && moduleFocused) && (
+            <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-2 print:hidden">
+              <div className="grid grid-cols-2 sm:inline-flex gap-1.5 bg-[#EFECE5]/80 border border-[#E5E2DA] p-1 rounded-2xl w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => setLearnSub("modules")}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition ${
+                    learnSub === "modules"
+                      ? "bg-[#1B365D] text-white shadow-2xs"
+                      : "text-slate-700 hover:bg-white/70"
+                  }`}
+                >
+                  <Layers className="w-4 h-4 shrink-0" />
+                  <span>Peta 18 Modul</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLearnSub("sprint")}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition ${
+                    learnSub === "sprint"
+                      ? "bg-[#1B365D] text-white shadow-2xs"
+                      : "text-slate-700 hover:bg-white/70"
+                  }`}
+                >
+                  <Flame className="w-4 h-4 shrink-0" />
+                  <span>Sprint 5 Hari</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {learnSub === "modules" ? (
             <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
               <CurriculumHub
                 moduleProgress={moduleProgress}
                 lastModuleId={lastModuleId}
+                sfxEnabled={sfxEnabled}
+                onFocusModeChange={setModuleFocused}
                 onSelectModule={handleSelectModule}
                 onRecordModuleAnswer={handleRecordModuleAnswer}
                 onCompleteModule={handleCompleteModule}
@@ -534,8 +616,9 @@ export default function UnifiedAcademyPage() {
           </div>
 
           {practiceSub === "listening" && (
-            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
+            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10 animate-view-enter">
               <ListeningStudioPlayer
+                sfxEnabled={sfxEnabled}
                 onRecordAttempt={handleRecordAttempt}
                 onAskLecturer={handleOpenLecturerWithPrompt}
               />
@@ -543,8 +626,9 @@ export default function UnifiedAcademyPage() {
           )}
 
           {practiceSub === "we" && (
-            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
+            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10 animate-view-enter">
               <WrittenExpressionCard
+                sfxEnabled={sfxEnabled}
                 onRecordAttempt={handleRecordAttempt}
                 onAskLecturer={handleOpenLecturerWithPrompt}
               />
@@ -667,6 +751,16 @@ export default function UnifiedAcademyPage() {
           </div>
         </div>
       )}
+
+      <FormulaSheetModal
+        isOpen={formulaOpen}
+        onClose={() => setFormulaOpen(false)}
+      />
+
+      <CelebrationToast
+        celebration={celebration}
+        onClose={() => setCelebration(null)}
+      />
     </div>
   );
 }

@@ -37,6 +37,12 @@ const PHASES = [
   },
 ];
 
+const SECTION_BADGE = {
+  Structure: "bg-[#EEF2F6] text-[#1B365D]",
+  Listening: "bg-teal-50 text-teal-800",
+  Reading: "bg-amber-50 text-amber-900",
+};
+
 const SECTION_FILTERS = [
   { id: "All", label: "Semua (18)", icon: Layers },
   { id: "Structure", label: "Structure (9)", icon: BookOpen },
@@ -47,6 +53,8 @@ const SECTION_FILTERS = [
 export default function CurriculumHub({
   moduleProgress = {},
   lastModuleId = null,
+  sfxEnabled = true,
+  onFocusModeChange,
   onSelectModule,
   onRecordModuleAnswer,
   onCompleteModule,
@@ -78,10 +86,16 @@ export default function CurriculumHub({
 
   const openModule = (modId) => {
     setActiveModuleId(modId);
+    if (onFocusModeChange) onFocusModeChange(true);
     if (onSelectModule) onSelectModule(modId);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  };
+
+  const closeModule = () => {
+    setActiveModuleId(null);
+    if (onFocusModeChange) onFocusModeChange(false);
   };
 
   if (activeModule) {
@@ -92,14 +106,15 @@ export default function CurriculumHub({
         moduleIndex={activeIndex}
         totalModules={CURRICULUM.length}
         progress={moduleProgress[activeModule.id]}
-        onBack={() => setActiveModuleId(null)}
+        sfxEnabled={sfxEnabled}
+        onBack={closeModule}
         onRecordModuleAnswer={onRecordModuleAnswer}
         onCompleteModule={onCompleteModule}
         onNextModule={() => {
           if (activeIndex < CURRICULUM.length - 1) {
             openModule(CURRICULUM[activeIndex + 1].id);
           } else {
-            setActiveModuleId(null);
+            closeModule();
           }
         }}
         onAskLecturer={onAskLecturer}
@@ -160,8 +175,8 @@ export default function CurriculumHub({
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
               Peta Belajar Target 550+
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
-              Pelajari tiap modul dalam 3 langkah ringkas: Materi &amp; Rumus, Jebakan ETS, lalu Latihan Soal yang otomatis terhubung ke Tab Review.
+            <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
+              3 langkah per modul: Rumus Inti, Jebakan ETS, dan Latihan.
             </p>
           </div>
 
@@ -288,7 +303,7 @@ export default function CurriculumHub({
                           <span className="px-2 py-0.5 rounded-md bg-[#F2F0EA] text-slate-800 font-mono tabular-nums">
                             {String(mod.globalNum).padStart(2, "0")}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-[#EEF2F6] text-[#1B365D]">
+                          <span className={`px-2 py-0.5 rounded-md ${SECTION_BADGE[mod.section] || "bg-[#EEF2F6] text-[#1B365D]"}`}>
                             {mod.section}
                           </span>
                           {isDone ? (

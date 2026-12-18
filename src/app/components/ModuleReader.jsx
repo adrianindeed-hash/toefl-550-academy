@@ -16,13 +16,22 @@ import {
   MessageSquare,
   Sparkles,
   Check,
+  ChevronDown,
 } from "lucide-react";
+import { playCorrectChime, playWrongThud } from "../lib/soundFx";
+
+const SECTION_CHIP = {
+  Structure: "bg-[#EEF2F6] text-[#1B365D] border border-[#D4DCE6]",
+  Listening: "bg-teal-50 text-teal-800 border border-teal-200",
+  Reading: "bg-amber-50 text-amber-900 border border-amber-200",
+};
 
 export default function ModuleReader({
   module,
   moduleIndex,
   totalModules,
   progress,
+  sfxEnabled = true,
   onBack,
   onRecordModuleAnswer,
   onCompleteModule,
@@ -155,7 +164,7 @@ export default function ModuleReader({
             <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
               {module.level}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#F2F0EA] text-slate-700">
+            <span className={`px-2.5 py-0.5 rounded-full ${SECTION_CHIP[module.section] || "bg-[#F2F0EA] text-slate-700"}`}>
               {module.section}
             </span>
             {isCompleted && (
@@ -215,7 +224,7 @@ export default function ModuleReader({
 
       {/* ==================== STEP 1: MATERI & RUMUS ==================== */}
       {step === 1 && (
-        <div className="space-y-4">
+        <div key="step-1" className="space-y-4 animate-view-enter">
           {module.passage && (
             <div className="bg-white rounded-2xl border border-[#E5E2DA] p-4 sm:p-6 shadow-xs space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -275,14 +284,11 @@ export default function ModuleReader({
                 {para.heading}
               </h3>
 
-              {para.bodyId && (
-                <p className="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-                  {para.bodyId}
-                </p>
-              )}
-
               {para.englishRule && (
                 <div className="bg-[#1B365D] text-amber-200 font-mono text-xs sm:text-sm px-4 py-3 rounded-xl leading-relaxed overflow-x-auto">
+                  <span className="text-[10px] uppercase tracking-wider text-amber-300/80 block mb-1">
+                    Rumus Inti
+                  </span>
                   {para.englishRule}
                 </div>
               )}
@@ -352,32 +358,45 @@ export default function ModuleReader({
                 </div>
               )}
 
-              {Array.isArray(para.examples) && para.examples.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Contoh Kalimat &amp; Pola
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {para.examples.map((ex, eIdx) => (
-                      <div
-                        key={eIdx}
-                        className="rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] p-3 space-y-1.5"
-                      >
-                        <p className="font-serif text-sm sm:text-[15px] text-slate-900 font-medium">
-                          {ex.en}
-                        </p>
-                        {ex.highlight && (
-                          <p className="text-[11px] font-mono font-semibold text-[#1B365D]">
-                            {ex.highlight}
-                          </p>
-                        )}
-                        {showId && ex.id && (
-                          <p className="text-xs text-slate-600">{ex.id}</p>
-                        )}
+              {(para.bodyId || (Array.isArray(para.examples) && para.examples.length > 0)) && (
+                <details
+                  open={pIdx === 0}
+                  className="group rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] px-3.5 py-2.5"
+                >
+                  <summary className="cursor-pointer list-none flex items-center justify-between gap-2 text-xs sm:text-sm font-bold text-[#1B365D]">
+                    <span>Lihat penjelasan lengkap &amp; contoh ({para.examples?.length || 0})</span>
+                    <ChevronDown className="w-4 h-4 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="pt-3 space-y-3 border-t border-[#E5E2DA]/70 mt-2.5">
+                    {para.bodyId && (
+                      <p className="text-sm text-slate-700 leading-relaxed">
+                        {para.bodyId}
+                      </p>
+                    )}
+                    {Array.isArray(para.examples) && para.examples.length > 0 && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        {para.examples.map((ex, eIdx) => (
+                          <div
+                            key={eIdx}
+                            className="rounded-xl border border-[#E5E2DA] bg-white p-3 space-y-1.5"
+                          >
+                            <p className="font-serif text-sm sm:text-[15px] text-slate-900 font-medium">
+                              {ex.en}
+                            </p>
+                            {ex.highlight && (
+                              <p className="text-[11px] font-mono font-semibold text-[#1B365D]">
+                                {ex.highlight}
+                              </p>
+                            )}
+                            {showId && ex.id && (
+                              <p className="text-xs text-slate-600">{ex.id}</p>
+                            )}
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
                   </div>
-                </div>
+                </details>
               )}
             </section>
           ))}
@@ -400,14 +419,11 @@ export default function ModuleReader({
 
       {/* ==================== STEP 2: JEBAKAN TOEFL ==================== */}
       {step === 2 && (
-        <div className="space-y-4">
+        <div key="step-2" className="space-y-4 animate-view-enter">
           <div className="bg-white rounded-2xl border border-[#E5E2DA] p-4 sm:p-6 shadow-xs space-y-3">
             <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
               Jebakan Khas ETS pada Topik Ini
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600">
-              Pahami perbandingan bentuk salah vs benar di bawah ini sebelum masuk ke latihan soal.
-            </p>
 
             <div className="space-y-3">
               {(module.traps || []).map((trap, idx) => (
@@ -470,7 +486,7 @@ export default function ModuleReader({
 
       {/* ==================== STEP 3: LATIHAN MODUL ==================== */}
       {step === 3 && (
-        <div className="space-y-4">
+        <div key="step-3" className="space-y-4 animate-view-enter">
           {module.passage?.lines && (
             <details className="bg-white rounded-2xl border border-[#E5E2DA] p-4 shadow-xs" open>
               <summary className="cursor-pointer font-extrabold text-sm text-[#1B365D]">
@@ -581,14 +597,12 @@ export default function ModuleReader({
                         key={opt.key}
                         type="button"
                         disabled={Boolean(chosenKey)}
-                        onClick={() =>
-                          onRecordModuleAnswer(
-                            module.id,
-                            q,
-                            opt.key,
-                            opt.key === q.correctKey
-                          )
-                        }
+                        onClick={() => {
+                          const ok = opt.key === q.correctKey;
+                          if (ok) playCorrectChime(sfxEnabled);
+                          else playWrongThud(sfxEnabled);
+                          onRecordModuleAnswer(module.id, q, opt.key, ok);
+                        }}
                         className={`flex items-center gap-3 px-3.5 py-3 min-h-[48px] rounded-xl border-2 text-left text-sm transition ${cls}`}
                       >
                         <span className="w-7 h-7 rounded-full border border-current/25 flex items-center justify-center text-xs font-extrabold shrink-0">
@@ -604,8 +618,8 @@ export default function ModuleReader({
                   <div
                     className={`rounded-xl border p-3.5 sm:p-4 space-y-2.5 ${
                       userAns.isCorrect
-                        ? "bg-emerald-50/70 border-emerald-200"
-                        : "bg-rose-50/70 border-rose-200"
+                        ? "bg-emerald-50/70 border-emerald-200 animate-correct-pop"
+                        : "bg-rose-50/70 border-rose-200 animate-wrong-shake"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">

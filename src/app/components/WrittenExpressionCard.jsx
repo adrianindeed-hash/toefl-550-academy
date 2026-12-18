@@ -12,8 +12,10 @@ import {
   Keyboard,
 } from "lucide-react";
 import { WRITTEN_EXPRESSION_BANK } from "../data/upgradeBank";
+import { playCorrectChime, playWrongThud } from "../lib/soundFx";
 
 export default function WrittenExpressionCard({
+  sfxEnabled = true,
   onRecordAttempt,
   onAskLecturer,
 }) {
@@ -22,10 +24,21 @@ export default function WrittenExpressionCard({
   const [answers, setAnswers] = useState({});
   const [revealedHints, setRevealedHints] = useState({});
 
+  const wrongIds = useMemo(
+    () =>
+      WRITTEN_EXPRESSION_BANK.filter(
+        (q) => answers[q.id] && answers[q.id] !== q.answer
+      ).map((q) => q.id),
+    [answers]
+  );
+
   const filteredItems = useMemo(() => {
+    if (levelFilter === "Salah") {
+      return WRITTEN_EXPRESSION_BANK.filter((item) => wrongIds.includes(item.id));
+    }
     if (levelFilter === "Semua") return WRITTEN_EXPRESSION_BANK;
     return WRITTEN_EXPRESSION_BANK.filter((item) => item.level === levelFilter);
-  }, [levelFilter]);
+  }, [levelFilter, wrongIds]);
 
   const item = filteredItems[currentIndex] || filteredItems[0];
   const selected = item ? answers[item.id] : undefined;
@@ -48,6 +61,8 @@ export default function WrittenExpressionCard({
       if (!item || answers[item.id]) return;
       setAnswers((prev) => ({ ...prev, [item.id]: label }));
       const isCorrect = label === item.answer;
+      if (isCorrect) playCorrectChime(sfxEnabled);
+      else playWrongThud(sfxEnabled);
       const sentencePlain = item.parts.map((p) => p.text).join("");
 
       if (onRecordAttempt) {
@@ -62,7 +77,7 @@ export default function WrittenExpressionCard({
         });
       }
     },
-    [item, answers, onRecordAttempt]
+    [item, answers, onRecordAttempt, sfxEnabled]
   );
 
   // Keyboard shortcuts: A/B/C/D to answer, Left/Right to move between questions
@@ -111,6 +126,22 @@ export default function WrittenExpressionCard({
               {lvl}
             </button>
           ))}
+          {wrongIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setLevelFilter("Salah");
+                setCurrentIndex(0);
+              }}
+              className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition ${
+                levelFilter === "Salah"
+                  ? "bg-rose-600 text-white"
+                  : "bg-rose-50 border border-rose-200 text-rose-800 hover:bg-rose-100"
+              }`}
+            >
+              Salah Saja ({wrongIds.length})
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 text-xs font-semibold">
@@ -133,7 +164,10 @@ export default function WrittenExpressionCard({
       </div>
 
       {/* Kartu Soal Written Expression Autentik */}
-      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-4 sm:p-8 shadow-xs space-y-4 sm:space-y-6">
+      <div
+        key={item.id}
+        className="bg-white rounded-2xl border border-[#E5E2DA] p-4 sm:p-8 shadow-xs space-y-4 sm:space-y-6 animate-view-enter"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-3 py-1 rounded-full text-xs font-bold font-mono tabular-nums bg-[#1B365D]/10 text-[#1B365D]">
@@ -276,8 +310,8 @@ export default function WrittenExpressionCard({
           <div
             className={`rounded-xl p-5 border space-y-3 ${
               selected === item.answer
-                ? "bg-emerald-50 border-emerald-200"
-                : "bg-rose-50 border-rose-200"
+                ? "bg-emerald-50 border-emerald-200 animate-correct-pop"
+                : "bg-rose-50 border-rose-200 animate-wrong-shake"
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
