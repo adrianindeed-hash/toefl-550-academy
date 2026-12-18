@@ -290,6 +290,22 @@ export default function UnifiedAcademyPage() {
     }
   };
 
+  const handleResetProgress = useCallback(() => {
+    setAttemptHistory([]);
+    setErrorLog({});
+    setVocabMastery({});
+    setModuleProgress({});
+    setLastModuleId(null);
+    setDailyStreak(1);
+    setLastActiveDate(null);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const handleOpenLecturerWithPrompt = useCallback((promptText) => {
     setPendingTutorPrompt(promptText);
     setDrawerOpen(true);
@@ -298,6 +314,11 @@ export default function UnifiedAcademyPage() {
   const activeErrorCount = Object.values(errorLog).filter(
     (e) => e.status !== "mastered"
   ).length;
+
+  const completedModulesCount = useMemo(
+    () => Object.values(moduleProgress).filter((m) => m?.completed).length,
+    [moduleProgress]
+  );
 
   const syncedEstimatedScore = useMemo(() => {
     const raw = estimateRawScoresFromAttempts(attemptHistory);
@@ -568,6 +589,8 @@ export default function UnifiedAcademyPage() {
             onReviewErrorItem={handleReviewErrorItem}
             onNavigate={handleNavigate}
             onImportFullData={handleImportFullData}
+            onResetProgress={handleResetProgress}
+            completedModulesCount={completedModulesCount}
             onAskLecturer={handleOpenLecturerWithPrompt}
             storageKey={STORAGE_KEY}
           />

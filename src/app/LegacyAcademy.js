@@ -1771,84 +1771,50 @@ export default function LegacyAcademy({
           </div>
         </header>
       ) : (
-        /* EMBEDDED SUB-WORKSPACE BAR (NO DUPLICATE BRAND HEADER) */
+        /* EMBEDDED SUB-WORKSPACE BAR (NO DUPLICATE BRAND HEADER OR LEGACY MODULES) */
         <div className="bg-white border-b border-[#E5E2DA] px-3 sm:px-6 py-2.5 print:hidden">
           <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-xl text-slate-600 hover:bg-[#F2F0EA] border border-[#E5E2DA] shrink-0"
-                aria-label="Buka Daftar Silabus"
-              >
-                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-              </button>
+            <nav className="flex flex-wrap items-center gap-1.5">
+              {[
+                { id: "exam", label: "Simulasi 140", icon: Timer },
+                { id: "diagnostic", label: "Diagnostic", icon: Target },
+                { id: "arena", label: "Arena Game", icon: Gamepad2 }
+              ].map((nav) => {
+                const IconComp = nav.icon;
+                const active = appMode === nav.id;
+                return (
+                  <button
+                    key={nav.id}
+                    type="button"
+                    onClick={() => {
+                      stopSpeaking();
+                      setAppMode(nav.id);
+                    }}
+                    className={`shrink-0 flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all ${
+                      active
+                        ? "bg-[#1B365D] text-white shadow-2xs"
+                        : "bg-[#FAF9F5] text-slate-700 border border-[#E5E2DA] hover:border-[#1B365D]/40"
+                    }`}
+                  >
+                    <IconComp className="w-3.5 h-3.5" />
+                    <span>{nav.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
 
-              <nav className="flex flex-wrap items-center gap-1.5">
-                {[
-                  { id: "curriculum", label: `${totalModulesCount} Modul`, icon: BookOpen },
-                  { id: "diagnostic", label: "Diagnostic", icon: Target },
-                  { id: "exam", label: "Simulasi 140", icon: Timer },
-                  { id: "listening", label: "Lab Listening", icon: Headphones },
-                  { id: "arena", label: "Arena Game", icon: Gamepad2 },
-                  { id: "vault", label: "Error & Rumus", icon: Bookmark }
-                ].map((nav) => {
-                  const IconComp = nav.icon;
-                  const active = appMode === nav.id;
-                  return (
-                    <button
-                      key={nav.id}
-                      type="button"
-                      onClick={() => {
-                        stopSpeaking();
-                        setAppMode(nav.id);
-                      }}
-                      className={`shrink-0 flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold transition-all ${
-                        active
-                          ? "bg-[#1B365D] text-white shadow-2xs"
-                          : "bg-[#FAF9F5] text-slate-700 border border-[#E5E2DA] hover:border-[#1B365D]/40"
-                      }`}
-                    >
-                      <IconComp className="w-3.5 h-3.5" />
-                      <span>{nav.label}</span>
-                      {nav.id === "vault" && bookmarkedIds.length > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-amber-400 text-slate-950 font-black">
-                          {bookmarkedIds.length}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowTranslations((prev) => !prev)}
-                className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border ${
-                  showTranslations
-                    ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-                    : "bg-white text-slate-600 border-[#E5E2DA]"
-                }`}
-              >
-                {showTranslations ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
-                <span>Terjemahan ID: {showTranslations ? "ON" : "OFF"}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowCertModal(true)}
-                className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl border text-xs font-bold font-mono tabular-nums transition-all ${
-                  hasLegacyActivity && estimatedScore >= 550
-                    ? "bg-emerald-600 text-white border-emerald-700"
-                    : "bg-amber-50 text-slate-900 border-amber-200 hover:bg-amber-100"
-                }`}
-              >
-                <Award className={`w-3.5 h-3.5 ${hasLegacyActivity && estimatedScore >= 550 ? "text-amber-300" : "text-amber-600"}`} />
-                <span>{hasLegacyActivity ? `Sertifikat (Est: ${estimatedScore})` : "Sertifikat"}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowTranslations((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border ${
+                showTranslations
+                  ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                  : "bg-white text-slate-600 border-[#E5E2DA]"
+              }`}
+            >
+              {showTranslations ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
+              <span>Terjemahan ID: {showTranslations ? "ON" : "OFF"}</span>
+            </button>
           </div>
         </div>
       )}

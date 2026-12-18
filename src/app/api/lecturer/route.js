@@ -6,7 +6,7 @@ import {
 } from "@/lib/lecturerAI";
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 25;
+const RATE_LIMIT_MAX_REQUESTS = 12;
 const ipHits = new Map();
 
 function checkRateLimit(request) {
@@ -44,7 +44,7 @@ function normalizeGeminiContents(history, currentMessage) {
 
   for (const item of safeHistory) {
     if (!item || typeof item.text !== "string") continue;
-    const text = item.text.trim();
+    const text = item.text.trim().slice(0, 700);
     if (!text) continue;
     const role = item.sender === "user" || item.role === "user" ? "user" : "model";
 
@@ -91,7 +91,7 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const message = typeof body?.message === "string" ? body.message.trim().slice(0, 2000) : "";
+    const message = typeof body?.message === "string" ? body.message.trim().slice(0, 1000) : "";
 
     if (!message) {
       return Response.json(
@@ -130,13 +130,15 @@ export async function POST(request) {
     });
 
     const contents = normalizeGeminiContents(history, message);
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`;
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      model
+    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const response = await fetch(apiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(15_000),
       body: JSON.stringify({
         contents,
         systemInstruction: { parts: [{ text: systemPrompt }] },

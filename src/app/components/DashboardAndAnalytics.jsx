@@ -20,6 +20,10 @@ import {
   Calendar,
   BookMarked,
   RefreshCw,
+  Award,
+  Printer,
+  Trash2,
+  X,
 } from "lucide-react";
 import {
   calculateToeflScore,
@@ -44,6 +48,8 @@ export default function DashboardAndAnalytics({
   onReviewErrorItem,
   onNavigate,
   onImportFullData,
+  onResetProgress,
+  completedModulesCount = 0,
   onAskLecturer,
   storageKey = "toefl_550_v2_progress",
 }) {
@@ -56,6 +62,9 @@ export default function DashboardAndAnalytics({
   });
   const [syncNotice, setSyncNotice] = useState("");
   const [backupNotice, setBackupNotice] = useState("");
+  const [studentName, setStudentName] = useState("");
+  const [showReportModal, setShowReportModal] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [hideErrorAnswers, setHideErrorAnswers] = useState(true);
   const [revealedErrorIds, setRevealedErrorIds] = useState({});
   const [referenceDate, setReferenceDate] = useState(null);
@@ -847,51 +856,231 @@ export default function DashboardAndAnalytics({
         )}
       </div>
 
-      {/* Export / Import Progres 1 Klik */}
-      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h3 className="text-base font-bold text-slate-900">
-            Backup &amp; Pindah Perangkat (Export / Import JSON)
-          </h3>
-          <p className="text-xs text-slate-600">
-            Simpan riwayat latihan &amp; Error Log ke file{" "}
-            <code className="px-1 py-0.5 rounded bg-[#EFECE5] font-mono text-xs">.json</code>{" "}
-            agar aman saat pindah dari laptop ke HP.
-          </p>
-          {backupNotice && (
-            <p className="text-xs font-semibold text-[#1B365D] flex items-center gap-1 pt-1">
-              <AlertCircle className="w-3.5 h-3.5" />
-              {backupNotice}
+      {/* Kartu Skor Prediksi & Sertifikat Latihan V2 */}
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#1B365D]">
+              <Award className="w-4 h-4 text-amber-600" />
+              <span>Kartu Skor Prediksi &amp; Sertifikat Latihan</span>
+            </div>
+            <p className="text-xs text-slate-600">
+              Cetak atau simpan sebagai PDF progres belajar kamu ({completedModulesCount}/18 Modul · Skor Simulasi {scoreReport.totalScore}).
             </p>
-          )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowReportModal(true)}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs sm:text-sm font-bold transition shrink-0"
+          >
+            <Printer className="w-4 h-4" />
+            <span>Buka &amp; Cetak Score Report</span>
+          </button>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleExport}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#162B4D] hover:bg-[#142947] text-white text-xs font-semibold"
-          >
-            <Download className="w-4 h-4" />
-            Export .JSON
-          </button>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F2F0EA] hover:bg-[#E8E4DA] text-[#1B365D] border border-[#E5E2DA] text-xs font-semibold"
-          >
-            <Upload className="w-4 h-4" />
-            Import .JSON
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json"
-            onChange={handleImport}
-            className="hidden"
-          />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div className="rounded-xl bg-[#FAF9F6] border border-[#E5E2DA] p-3">
+            <div className="text-[11px] text-slate-500 font-semibold">Total Prediksi</div>
+            <div className="text-xl font-black text-[#1B365D] font-mono tabular-nums">
+              {scoreReport.totalScore}
+            </div>
+          </div>
+          <div className="rounded-xl bg-[#FAF9F6] border border-[#E5E2DA] p-3">
+            <div className="text-[11px] text-slate-500 font-semibold">Listening</div>
+            <div className="text-xl font-bold text-slate-900 font-mono tabular-nums">
+              {scoreReport.scaled.listening}
+            </div>
+          </div>
+          <div className="rounded-xl bg-[#FAF9F6] border border-[#E5E2DA] p-3">
+            <div className="text-[11px] text-slate-500 font-semibold">Structure</div>
+            <div className="text-xl font-bold text-slate-900 font-mono tabular-nums">
+              {scoreReport.scaled.structure}
+            </div>
+          </div>
+          <div className="rounded-xl bg-[#FAF9F6] border border-[#E5E2DA] p-3">
+            <div className="text-[11px] text-slate-500 font-semibold">Reading</div>
+            <div className="text-xl font-bold text-slate-900 font-mono tabular-nums">
+              {scoreReport.scaled.reading}
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* Export / Import Progres & Reset Aman */}
+      <div className="bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="text-base font-bold text-slate-900">
+              Backup &amp; Pindah Perangkat (Export / Import JSON)
+            </h3>
+            <p className="text-xs text-slate-600">
+              Simpan riwayat latihan &amp; Error Log ke file{" "}
+              <code className="px-1 py-0.5 rounded bg-[#EFECE5] font-mono text-xs">.json</code>{" "}
+              agar aman saat pindah dari laptop ke HP.
+            </p>
+            {backupNotice && (
+              <p className="text-xs font-semibold text-[#1B365D] flex items-center gap-1 pt-1">
+                <AlertCircle className="w-3.5 h-3.5" />
+                {backupNotice}
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExport}
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-xl bg-[#162B4D] hover:bg-[#142947] text-white text-xs font-semibold"
+            >
+              <Download className="w-4 h-4" />
+              Export .JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-xl bg-[#F2F0EA] hover:bg-[#E8E4DA] text-[#1B365D] border border-[#E5E2DA] text-xs font-semibold"
+            >
+              <Upload className="w-4 h-4" />
+              Import .JSON
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json"
+              onChange={handleImport}
+              className="hidden"
+            />
+          </div>
+        </div>
+
+        {onResetProgress && (
+          <div className="pt-4 border-t border-[#E5E2DA] flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-slate-500">
+              Ingin mulai ulang dari nol? Hapus seluruh riwayat latihan, Error Log, dan progres 18 modul di perangkat ini.
+            </p>
+            {!confirmReset ? (
+              <button
+                type="button"
+                onClick={() => setConfirmReset(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold transition"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Reset Progres</span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onResetProgress();
+                    setConfirmReset(false);
+                    setBackupNotice("Seluruh progres latihan berhasil direset.");
+                  }}
+                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition"
+                >
+                  Ya, Hapus Semua
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(false)}
+                  className="px-3.5 py-2 min-h-[40px] rounded-xl bg-[#F2F0EA] hover:bg-[#E8E4DA] text-slate-700 text-xs font-bold transition"
+                >
+                  Batal
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Modal Score Report Cetak PDF */}
+      {showReportModal && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowReportModal(false)}
+        >
+          <div
+            className="bg-white w-full max-w-xl rounded-3xl border border-[#E5E2DA] shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#1B365D] px-5 py-3.5 text-white flex items-center justify-between print:hidden">
+              <div className="flex items-center gap-2">
+                <Award className="w-5 h-5 text-amber-300" />
+                <span className="text-sm font-extrabold">Score Report Simulasi TOEFL 550 Academy</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowReportModal(false)}
+                className="p-2 min-h-[36px] min-w-[36px] rounded-lg bg-white/10 hover:bg-white/20 text-white"
+                aria-label="Tutup Score Report"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="p-5 sm:p-6 rounded-2xl border-2 border-[#1B365D]/20 bg-[#FAF9F6] text-center space-y-3">
+                <div className="text-[11px] font-extrabold uppercase tracking-widest text-[#1B365D]">
+                  TOEFL 550 Academy • Score Report Latihan
+                </div>
+                <div className="text-xl sm:text-2xl font-black text-slate-900 border-b border-[#E5E2DA] pb-2 max-w-sm mx-auto">
+                  {studentName.trim() || "Peserta Latihan 550+"}
+                </div>
+                <div className="inline-flex items-baseline gap-1.5 px-5 py-2.5 rounded-2xl bg-[#1B365D] text-white">
+                  <span className="text-3xl font-black font-mono tabular-nums">
+                    {scoreReport.totalScore}
+                  </span>
+                  <span className="text-xs font-bold text-amber-300">/ 677</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-2 text-xs">
+                  <div className="rounded-xl bg-white border border-[#E5E2DA] p-2">
+                    <div className="text-slate-500">Listening</div>
+                    <div className="font-extrabold text-slate-900 font-mono">
+                      {scoreReport.scaled.listening}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-white border border-[#E5E2DA] p-2">
+                    <div className="text-slate-500">Structure</div>
+                    <div className="font-extrabold text-slate-900 font-mono">
+                      {scoreReport.scaled.structure}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-white border border-[#E5E2DA] p-2">
+                    <div className="text-slate-500">Reading</div>
+                    <div className="font-extrabold text-slate-900 font-mono">
+                      {scoreReport.scaled.reading}
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[11px] text-slate-500 pt-1">
+                  Kurikulum: {completedModulesCount}/18 Modul Tuntas · Catatan: Score Report simulasi latihan (bukan sertifikat resmi ETS).
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2 print:hidden">
+                <input
+                  type="text"
+                  value={studentName}
+                  onChange={(e) => setStudentName(e.target.value)}
+                  placeholder="Ketik nama lengkap untuk laporan..."
+                  className="flex-1 px-3.5 py-2.5 min-h-[42px] rounded-xl border border-[#E5E2DA] text-xs sm:text-sm focus:outline-none focus:border-[#1B365D]"
+                />
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs sm:text-sm font-bold shrink-0"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>Cetak / Simpan PDF</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

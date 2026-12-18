@@ -181,7 +181,7 @@ export default function ModuleReader({
             { id: 2, label: "2. Jebakan", full: "2. Jebakan TOEFL", icon: AlertTriangle },
             {
               id: 3,
-              label: `3. Latihan (${answeredCount}/${questions.length})`,
+              label: "3. Latihan",
               full: `3. Latihan (${answeredCount}/${questions.length})`,
               icon: CheckCircle2,
             },
