@@ -1771,22 +1771,7 @@ export default function LegacyAcademy({
             </div>
           </div>
         </header>
-      ) : examOnly ? (
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-3 flex items-center justify-end print:hidden">
-          <button
-            type="button"
-            onClick={() => setShowTranslations((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-bold border ${
-              showTranslations
-                ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-                : "bg-white text-slate-600 border-[#E5E2DA]"
-            }`}
-          >
-            {showTranslations ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
-            <span>Terjemahan ID: {showTranslations ? "ON" : "OFF"}</span>
-          </button>
-        </div>
-      ) : (
+      ) : examOnly ? null : (
         /* EMBEDDED SUB-WORKSPACE BAR (NO DUPLICATE BRAND HEADER OR LEGACY MODULES) */
         <div className="bg-white border-b border-[#E5E2DA] px-3 sm:px-6 py-2.5 print:hidden">
           <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
@@ -2731,16 +2716,30 @@ export default function LegacyAcademy({
               <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5">
                 {!itpExam ? (
                   <div className="space-y-5">
-                    <div className="border-b border-slate-100 pb-4">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-800">
-                        Simulasi Resmi TOEFL ITP · 100% Soal Unik
-                      </span>
-                      <h2 className="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">
-                        Ujian Simulasi TOEFL ITP (Skor Resmi 310–677)
-                      </h2>
-                      <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                        Format, urutan seksi, batas waktu, aturan audio 1x putar, hingga konversi skor (Section 1: 31–68, Section 2: 31–68, Section 3: 31–67) mengikuti standar <strong>TOEFL ITP Level 1</strong> dengan <strong>120 soal 100% unik (tanpa pengulangan)</strong>.
-                      </p>
+                    <div className="border-b border-slate-100 pb-4 flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-800">
+                          Simulasi Resmi TOEFL ITP · 100% Soal Unik
+                        </span>
+                        <h2 className="font-display text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">
+                          Ujian Simulasi TOEFL ITP (Skor Resmi 310–677)
+                        </h2>
+                        <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                          Format, urutan seksi, batas waktu, aturan audio 1x putar, hingga konversi skor (Section 1: 31–68, Section 2: 31–68, Section 3: 31–67) mengikuti standar <strong>TOEFL ITP Level 1</strong> dengan <strong>120 soal 100% unik (tanpa pengulangan)</strong>.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowTranslations((prev) => !prev)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold border transition active:scale-95 shrink-0 ${
+                          showTranslations
+                            ? "bg-emerald-50 text-emerald-800 border-emerald-300"
+                            : "bg-[#F2F0EA] text-slate-700 border-[#E5E2DA]"
+                        }`}
+                      >
+                        {showTranslations ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
+                        <span>Terjemahan ID: {showTranslations ? "ON" : "OFF"}</span>
+                      </button>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

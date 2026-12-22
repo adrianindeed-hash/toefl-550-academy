@@ -423,25 +423,25 @@ export default function UnifiedAcademyPage() {
       {/* Header Utama 1 Web — Responsif tanpa horizontal scroll */}
       <header className="sticky top-0 z-40 bg-[#FAF9F6]/85 backdrop-blur-xl border-b border-[#E5E2DA]/80 print:hidden">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0">
             <button
               type="button"
               onClick={() => {
                 setMainTab("learn");
                 setLearnSub("sprint");
               }}
-              className="text-left focus:outline-none min-w-0"
+              className="text-left focus:outline-none shrink-0"
             >
-              <h1 className="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 truncate">
+              <h1 className="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 whitespace-nowrap">
                 TOEFL 550<span className="hidden sm:inline text-[#1B365D]"> Academy</span>
               </h1>
-              <p className="text-[11px] text-slate-500 hidden lg:block">
-                18 Modul · Listening Studio · Written Expression · Skor 310–677
+              <p className="text-[11px] text-slate-500 hidden xl:block whitespace-nowrap">
+                18 Modul · Listening · Reading · Skor 310–677
               </p>
             </button>
             <span
               title="Daily Streak belajar berturut-turut"
-              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/90 text-amber-900 text-xs font-bold font-mono tabular-nums"
+              className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-50 border border-amber-200/90 text-amber-900 text-[11px] sm:text-xs font-bold font-mono tabular-nums"
             >
               <Flame className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
               <span>{dailyStreak}d</span>
@@ -484,7 +484,7 @@ export default function UnifiedAcademyPage() {
               type="button"
               onClick={() => setFormulaOpen(true)}
               aria-label="Buka Rumus Cepat TOEFL"
-              className="btn-pill-ghost px-2.5 sm:px-3 min-h-[40px] bg-[#EEF2F6] hover:bg-[#E2E8F0] border border-[#D4DCE6] text-[#1B365D] text-xs font-bold"
+              className="btn-pill-ghost px-2.5 sm:px-3 min-h-[36px] sm:min-h-[40px] bg-[#EEF2F6] hover:bg-[#E2E8F0] border border-[#D4DCE6] text-[#1B365D] text-xs font-bold"
             >
               <BookMarked className="w-3.5 h-3.5 shrink-0" />
               <span>Rumus</span>
@@ -495,7 +495,7 @@ export default function UnifiedAcademyPage() {
               onClick={() => setSfxEnabled((v) => !v)}
               aria-label={sfxEnabled ? "Matikan efek suara" : "Aktifkan efek suara"}
               title={sfxEnabled ? "Efek suara aktif" : "Efek suara mati"}
-              className="inline-flex items-center justify-center p-2 min-h-[40px] min-w-[40px] rounded-full bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition active:scale-95"
+              className="hidden sm:inline-flex items-center justify-center p-2 min-h-[40px] min-w-[40px] rounded-full bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition active:scale-95"
             >
               {sfxEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
@@ -505,7 +505,7 @@ export default function UnifiedAcademyPage() {
               onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
               aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode malam"}
               title={theme === "dark" ? "Mode Terang" : "Mode Malam"}
-              className="inline-flex items-center justify-center p-2 min-h-[40px] min-w-[40px] rounded-full bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition active:scale-95"
+              className="inline-flex items-center justify-center p-2 min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] rounded-full bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition active:scale-95"
             >
               {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -515,7 +515,7 @@ export default function UnifiedAcademyPage() {
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label={`Buka chat ${LECTURER_NAME}`}
-                className="btn-pill-primary !min-h-[40px] !px-3 sm:!px-4 !py-2 text-xs sm:text-sm"
+                className="btn-pill-primary !min-h-[36px] sm:!min-h-[40px] !px-2.5 sm:!px-4 !py-1.5 sm:!py-2 text-xs sm:text-sm"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span className="hidden sm:inline">Tanya AI</span>

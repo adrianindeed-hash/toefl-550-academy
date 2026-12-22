@@ -300,7 +300,7 @@ export default function CurriculumHub({
                       whileTap={{ scale: 0.985 }}
                       transition={{ type: "spring", stiffness: 420, damping: 28 }}
                       onClick={() => openModule(mod.id)}
-                      className={`card-elevated group text-left rounded-2xl border p-4 flex items-start justify-between gap-3 ${
+                      className={`card-elevated h-full group text-left rounded-2xl border p-4 flex items-start justify-between gap-3 ${
                         isDone
                           ? "bg-emerald-50/40 border-emerald-200 hover:border-emerald-400 hover:shadow-md"
                           : isLast

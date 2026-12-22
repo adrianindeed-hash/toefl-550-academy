@@ -186,6 +186,8 @@ export default function DashboardAndAnalytics({
     Math.round((dailyActivity.todayCount / Math.max(1, dailyGoal)) * 100)
   );
 
+  const isLowSample = attemptHistory.length > 0 && attemptHistory.length < 10;
+
   const handleSyncFromPractice = () => {
     if (!estimatedRaw.hasData) return;
     setHasCustomizedScore(true);
@@ -204,7 +206,10 @@ export default function DashboardAndAnalytics({
       parts.push(`Structure (${estimatedRaw.counts.structure} soal)`);
     if (estimatedRaw.counts.reading > 0)
       parts.push(`Reading (${estimatedRaw.counts.reading} soal)`);
-    setSyncNotice(`Estimasi diisi dari akurasi latihanmu: ${parts.join(", ")}.`);
+    const sampleNote = isLowSample
+      ? " (Sampel awal — kerjakan minimal 10 soal lintas section agar prediksi akurat)"
+      : "";
+    setSyncNotice(`Estimasi diisi dari akurasi latihanmu: ${parts.join(", ")}.${sampleNote}`);
   };
 
   const handleExport = () => {
@@ -287,8 +292,10 @@ export default function DashboardAndAnalytics({
                   ? "Target harian tercapai. Lanjutkan review Error Log atau Vocab 550+."
                   : weakestTopic
                   ? `Fokus terlemah saat ini: ${weakestTopic.topic} (${weakestTopic.accuracy}%).`
-                  : subTopicStats.length > 0
+                  : attemptHistory.length >= 5 && subTopicStats.length > 0
                   ? "Semua topik yang sudah dilatih akurasinya kuat (≥85%). Coba tantang diri di Reading Lab atau Simulasi!"
+                  : attemptHistory.length > 0
+                  ? `Baru ${attemptHistory.length} soal tercatat — selesaikan minimal 5 soal agar analisis area lemahmu muncul akurat.`
                   : "Mulai dari Cek Kesiapan 6 soal di bawah atau drill Written Expression."}
               </span>
               {weakestTopic && onNavigate && (
@@ -655,7 +662,11 @@ export default function DashboardAndAnalytics({
               <p className="text-xs text-slate-300 pt-1">{scoreReport.cefr}</p>
             </div>
             <div className="p-3.5 rounded-xl bg-white/[0.08] border border-white/12 text-xs leading-relaxed">
-              {scoreReport.isTargetMet ? (
+              {isLowSample && hasCustomizedScore ? (
+                <span className="text-amber-200">
+                  Sampel masih kecil ({attemptHistory.length} soal). Kerjakan minimal 10 soal atau Mini ITP 35 soal untuk memvalidasi skor target {targetScore}.
+                </span>
+              ) : scoreReport.isTargetMet ? (
                 <span className="text-emerald-300 font-semibold inline-flex items-start gap-1.5">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
@@ -711,7 +722,7 @@ export default function DashboardAndAnalytics({
                 <span className="text-[11px] font-mono tabular-nums font-bold text-slate-600">
                   {d.total}
                 </span>
-                <div className="w-full h-24 rounded-xl bg-[#F4F2EC] border border-[#E5E2DA] flex items-end p-1">
+                <div className="w-full h-16 sm:h-20 rounded-xl bg-[#F4F2EC] border border-[#E5E2DA] flex items-end p-1">
                   <div
                     className={`w-full rounded-lg transition-all duration-300 ${
                       d.isToday
