@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import {
   BookOpen,
   Headphones,
@@ -417,9 +418,10 @@ export default function UnifiedAcademyPage() {
   ];
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-[#F8F7F4] text-slate-900">
       {/* Header Utama 1 Web — Responsif tanpa horizontal scroll */}
-      <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur border-b border-[#E5E2DA] print:hidden">
+      <header className="sticky top-0 z-40 bg-[#FAF9F6]/85 backdrop-blur-xl border-b border-[#E5E2DA]/80 print:hidden">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
@@ -430,7 +432,7 @@ export default function UnifiedAcademyPage() {
               }}
               className="text-left focus:outline-none min-w-0"
             >
-              <h1 className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 truncate">
+              <h1 className="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 truncate">
                 TOEFL 550<span className="hidden sm:inline text-[#1B365D]"> Academy</span>
               </h1>
               <p className="text-[11px] text-slate-500 hidden lg:block">
@@ -439,7 +441,7 @@ export default function UnifiedAcademyPage() {
             </button>
             <span
               title="Daily Streak belajar berturut-turut"
-              className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-full bg-amber-50 border border-amber-200/90 text-amber-900 text-xs font-bold font-mono tabular-nums"
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/90 text-amber-900 text-xs font-bold font-mono tabular-nums"
             >
               <Flame className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
               <span>{dailyStreak}d</span>
@@ -447,7 +449,7 @@ export default function UnifiedAcademyPage() {
           </div>
 
           {/* 4 Tab Inti Desktop */}
-          <nav className="hidden md:flex items-center gap-1 bg-[#EFECE5] border border-[#E5E2DA] p-1 rounded-2xl">
+          <nav className="hidden md:flex items-center gap-1 bg-[#EFECE5]/90 border border-[#E5E2DA] p-1 rounded-full">
             {navItems.map((tab) => {
               const Icon = tab.icon;
               const active = mainTab === tab.id;
@@ -456,14 +458,21 @@ export default function UnifiedAcademyPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setMainTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-sm font-bold transition whitespace-nowrap ${
+                  className={`relative inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full text-sm font-bold transition-colors whitespace-nowrap ${
                     active
-                      ? "bg-white text-[#1B365D] shadow-2xs border border-[#E5E2DA]"
+                      ? "text-[#1B365D]"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                  <span>{tab.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="desktop-main-tab"
+                      transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-white shadow-sm border border-[#E5E2DA]"
+                    />
+                  )}
+                  <Icon className="w-4 h-4 relative z-10" />
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -475,7 +484,7 @@ export default function UnifiedAcademyPage() {
               type="button"
               onClick={() => setFormulaOpen(true)}
               aria-label="Buka Rumus Cepat TOEFL"
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-2 min-h-[40px] rounded-xl bg-[#EEF2F6] hover:bg-[#E2E8F0] border border-[#D4DCE6] text-[#1B365D] text-xs font-bold transition"
+              className="btn-pill-ghost px-2.5 sm:px-3 min-h-[40px] bg-[#EEF2F6] hover:bg-[#E2E8F0] border border-[#D4DCE6] text-[#1B365D] text-xs font-bold"
             >
               <BookMarked className="w-3.5 h-3.5 shrink-0" />
               <span>Rumus</span>
@@ -486,7 +495,7 @@ export default function UnifiedAcademyPage() {
               onClick={() => setSfxEnabled((v) => !v)}
               aria-label={sfxEnabled ? "Matikan efek suara" : "Aktifkan efek suara"}
               title={sfxEnabled ? "Efek suara aktif" : "Efek suara mati"}
-              className="inline-flex items-center justify-center p-2 min-h-[40px] min-w-[40px] rounded-xl bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition"
+              className="inline-flex items-center justify-center p-2 min-h-[40px] min-w-[40px] rounded-full bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition active:scale-95"
             >
               {sfxEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
@@ -496,7 +505,7 @@ export default function UnifiedAcademyPage() {
               onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
               aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode malam"}
               title={theme === "dark" ? "Mode Terang" : "Mode Malam"}
-              className="inline-flex items-center justify-center p-2 min-h-[40px] min-w-[40px] rounded-xl bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition"
+              className="inline-flex items-center justify-center p-2 min-h-[40px] min-w-[40px] rounded-full bg-[#F2F0EA] hover:bg-[#E8E4DA] border border-[#E5E2DA] text-slate-700 transition active:scale-95"
             >
               {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -506,7 +515,7 @@ export default function UnifiedAcademyPage() {
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label={`Buka chat ${LECTURER_NAME}`}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 min-h-[40px] rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs sm:text-sm font-bold transition shadow-2xs"
+                className="btn-pill-primary !min-h-[40px] !px-3 sm:!px-4 !py-2 text-xs sm:text-sm"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span className="hidden sm:inline">Tanya AI</span>
@@ -516,35 +525,56 @@ export default function UnifiedAcademyPage() {
         </div>
       </header>
 
+      <AnimatePresence mode="wait">
       {/* ==================== TAB 1: BELAJAR ==================== */}
       {mainTab === "learn" && (
-        <div key="tab-learn" className="animate-view-enter">
+        <motion.div
+          key="tab-learn"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        >
           {!(learnSub === "modules" && moduleFocused) && (
             <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-2 print:hidden">
-              <div className="grid grid-cols-2 sm:inline-flex gap-1.5 bg-[#EFECE5]/80 border border-[#E5E2DA] p-1 rounded-2xl w-full sm:w-auto">
+              <div className="grid grid-cols-2 sm:inline-flex gap-1.5 bg-[#EFECE5]/80 border border-[#E5E2DA] p-1 rounded-full w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setLearnSub("modules")}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition ${
+                  className={`relative inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[42px] rounded-full text-xs sm:text-sm font-bold transition-colors ${
                     learnSub === "modules"
-                      ? "bg-[#1B365D] text-white shadow-2xs"
-                      : "text-slate-700 hover:bg-white/70"
+                      ? "text-white"
+                      : "text-slate-700 hover:text-slate-900"
                   }`}
                 >
-                  <Layers className="w-4 h-4 shrink-0" />
-                  <span>Peta 18 Modul</span>
+                  {learnSub === "modules" && (
+                    <motion.span
+                      layoutId="learn-sub-tab"
+                      transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[#1B365D] shadow-sm"
+                    />
+                  )}
+                  <Layers className="w-4 h-4 shrink-0 relative z-10" />
+                  <span className="relative z-10">Peta 18 Modul</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setLearnSub("sprint")}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition ${
+                  className={`relative inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[42px] rounded-full text-xs sm:text-sm font-bold transition-colors ${
                     learnSub === "sprint"
-                      ? "bg-[#1B365D] text-white shadow-2xs"
-                      : "text-slate-700 hover:bg-white/70"
+                      ? "text-white"
+                      : "text-slate-700 hover:text-slate-900"
                   }`}
                 >
-                  <Flame className="w-4 h-4 shrink-0" />
-                  <span>Sprint 5 Hari</span>
+                  {learnSub === "sprint" && (
+                    <motion.span
+                      layoutId="learn-sub-tab"
+                      transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[#1B365D] shadow-sm"
+                    />
+                  )}
+                  <Flame className="w-4 h-4 shrink-0 relative z-10" />
+                  <span className="relative z-10">Sprint 5 Hari</span>
                 </button>
               </div>
             </div>
@@ -586,79 +616,59 @@ export default function UnifiedAcademyPage() {
               />
             </main>
           )}
-        </div>
+        </motion.div>
       )}
 
       {/* ==================== TAB 2: LATIHAN ==================== */}
       {mainTab === "practice" && (
-        <div>
+        <motion.div
+          key="tab-practice"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-2 print:hidden">
-            <div className="grid grid-cols-2 sm:inline-flex flex-wrap gap-1.5 bg-[#EFECE5]/80 border border-[#E5E2DA] p-1 rounded-2xl w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={() => setPracticeSub("listening")}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
-                  practiceSub === "listening"
-                    ? "bg-[#1B365D] text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/70"
-                }`}
-              >
-                <Headphones className="w-4 h-4 shrink-0" />
-                <span>Listening</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPracticeSub("we")}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
-                  practiceSub === "we"
-                    ? "bg-[#1B365D] text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/70"
-                }`}
-              >
-                <PenTool className="w-4 h-4 shrink-0" />
-                <span>Written Exp.</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPracticeSub("reading")}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
-                  practiceSub === "reading"
-                    ? "bg-[#1B365D] text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/70"
-                }`}
-              >
-                <BookOpen className="w-4 h-4 shrink-0" />
-                <span>Reading Lab</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPracticeSub("vocab")}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
-                  practiceSub === "vocab"
-                    ? "bg-[#1B365D] text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/70"
-                }`}
-              >
-                <BookMarked className="w-4 h-4 shrink-0" />
-                <span>Vocab 550+</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPracticeSub("full")}
-                className={`col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[42px] rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
-                  practiceSub === "full"
-                    ? "bg-[#1B365D] text-white shadow-2xs"
-                    : "text-slate-700 hover:bg-white/70"
-                }`}
-              >
-                <FileText className="w-4 h-4 shrink-0" />
-                <span>Simulasi</span>
-              </button>
+            <div className="grid grid-cols-2 sm:inline-flex flex-wrap gap-1.5 bg-[#EFECE5]/80 border border-[#E5E2DA] p-1 rounded-2xl sm:rounded-full w-full sm:w-auto">
+              {[
+                { id: "listening", label: "Listening", icon: Headphones },
+                { id: "we", label: "Written Exp.", icon: PenTool },
+                { id: "reading", label: "Reading Lab", icon: BookOpen },
+                { id: "vocab", label: "Vocab 550+", icon: BookMarked },
+                { id: "full", label: "Simulasi", icon: FileText, spanFull: true },
+              ].map((sub) => {
+                const SubIcon = sub.icon;
+                const active = practiceSub === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => setPracticeSub(sub.id)}
+                    className={`${
+                      sub.spanFull ? "col-span-2 sm:col-span-1 " : ""
+                    }relative inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] rounded-full text-xs sm:text-sm font-bold transition-colors whitespace-nowrap ${
+                      active
+                        ? "text-white"
+                        : "text-slate-700 hover:text-slate-900"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="practice-sub-tab"
+                        transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-[#1B365D] shadow-sm"
+                      />
+                    )}
+                    <SubIcon className="w-4 h-4 shrink-0 relative z-10" />
+                    <span className="relative z-10">{sub.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {practiceSub === "listening" && (
-            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10 animate-view-enter">
+            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
               <ListeningStudioPlayer
                 sfxEnabled={sfxEnabled}
                 onRecordAttempt={handleRecordAttempt}
@@ -668,7 +678,7 @@ export default function UnifiedAcademyPage() {
           )}
 
           {practiceSub === "we" && (
-            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10 animate-view-enter">
+            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
               <WrittenExpressionCard
                 sfxEnabled={sfxEnabled}
                 onRecordAttempt={handleRecordAttempt}
@@ -678,7 +688,7 @@ export default function UnifiedAcademyPage() {
           )}
 
           {practiceSub === "reading" && (
-            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10 animate-view-enter">
+            <main className="max-w-6xl mx-auto px-3 sm:px-4 py-3 sm:py-4 pb-24 md:pb-10">
               <ReadingLabCard
                 sfxEnabled={sfxEnabled}
                 onRecordAttempt={handleRecordAttempt}
@@ -710,12 +720,19 @@ export default function UnifiedAcademyPage() {
               />
             </div>
           )}
-        </div>
+        </motion.div>
       )}
 
       {/* ==================== TAB 3: REVIEW ==================== */}
       {mainTab === "review" && (
-        <main className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-24 md:pb-10">
+        <motion.main
+          key="tab-review"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-24 md:pb-10"
+        >
           <DashboardAndAnalytics
             viewMode="review"
             attemptHistory={attemptHistory}
@@ -731,79 +748,107 @@ export default function UnifiedAcademyPage() {
             onAskLecturer={handleOpenLecturerWithPrompt}
             storageKey={STORAGE_KEY}
           />
-        </main>
+        </motion.main>
       )}
 
       {/* ==================== TAB 4: LECTURER AI ==================== */}
       {mainTab === "tutor" && (
-        <main className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-24 md:pb-10">
+        <motion.main
+          key="tab-tutor"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-5xl mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-24 md:pb-10"
+        >
           <AiTutorPanel
             activeContext={`TOEFL 550 Academy (${mainTab} - ${practiceSub})`}
             pendingPrompt={pendingTutorPrompt}
             onConsumePendingPrompt={() => setPendingTutorPrompt(null)}
           />
-        </main>
+        </motion.main>
       )}
+      </AnimatePresence>
 
-      {/* MOBILE BOTTOM NAVIGATION BAR (4 Tab, 0 horizontal clip) */}
+      {/* MOBILE BOTTOM NAVIGATION BAR (4 Tab, Apple Pill Bar) */}
       <nav
         aria-label="Navigasi utama"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF9F6]/95 backdrop-blur border-t border-[#E5E2DA] pb-[env(safe-area-inset-bottom,0px)] print:hidden"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-xl border-t border-[#E5E2DA] pb-[env(safe-area-inset-bottom,0px)] print:hidden"
       >
         <div className="grid grid-cols-4 gap-1 px-2 py-1.5">
           {navItems.map((tab) => {
             const Icon = tab.icon;
             const active = mainTab === tab.id;
             return (
-              <button
+              <motion.button
                 key={tab.id}
                 type="button"
+                whileTap={{ scale: 0.94 }}
                 onClick={() => setMainTab(tab.id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[54px] rounded-xl text-[11px] font-bold transition ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[54px] rounded-full text-[11px] font-bold transition-colors ${
                   active
-                    ? "bg-[#1B365D] text-white shadow-2xs"
+                    ? "text-white"
                     : "text-slate-600 hover:bg-[#EFECE5]"
                 }`}
               >
-                <Icon className="w-4 h-4" />
-                <span>{tab.mobileLabel}</span>
+                {active && (
+                  <motion.span
+                    layoutId="mobile-main-tab"
+                    transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                    className="absolute inset-0 rounded-full bg-[#1B365D] shadow-sm"
+                  />
+                )}
+                <Icon className="w-4 h-4 relative z-10" />
+                <span className="relative z-10">{tab.mobileLabel}</span>
                 {tab.badge > 0 && (
                   <span
-                    className={`absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center ${
+                    className={`relative z-10 absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center ${
                       active ? "bg-amber-400 text-slate-900" : "bg-rose-600 text-white"
                     }`}
                   >
                     {tab.badge}
                   </span>
                 )}
-              </button>
+              </motion.button>
             );
           })}
         </div>
       </nav>
 
-      {/* QUICK CHAT DRAWER (dipicu dari tombol Header Tanya AI atau tombol Tanya Lecturer di soal) */}
-      {mainTab !== "tutor" && drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center sm:justify-end sm:p-5 print:hidden"
-          onClick={() => setDrawerOpen(false)}
-        >
-          <div
-            className="w-full sm:w-[420px] h-[82vh] sm:h-[620px] max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
+      {/* QUICK CHAT DRAWER (Spring Animated) */}
+      <AnimatePresence>
+        {mainTab !== "tutor" && drawerOpen && (
+          <motion.div
+            key="lecturer-drawer-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center sm:justify-end sm:p-5 print:hidden"
+            onClick={() => setDrawerOpen(false)}
           >
-            <AiTutorPanel
-              compact
-              activeContext={`TOEFL 550 Academy (${mainTab} - ${
-                mainTab === "practice" ? practiceSub : learnSub
-              })`}
-              pendingPrompt={pendingTutorPrompt}
-              onConsumePendingPrompt={() => setPendingTutorPrompt(null)}
-              onClose={() => setDrawerOpen(false)}
-            />
-          </div>
-        </div>
-      )}
+            <motion.div
+              key="lecturer-drawer-panel"
+              initial={{ opacity: 0, x: 40, scale: 0.97 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 32, scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 360, damping: 30 }}
+              className="w-full sm:w-[420px] h-[82vh] sm:h-[620px] max-h-[90vh]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <AiTutorPanel
+                compact
+                activeContext={`TOEFL 550 Academy (${mainTab} - ${
+                  mainTab === "practice" ? practiceSub : learnSub
+                })`}
+                pendingPrompt={pendingTutorPrompt}
+                onConsumePendingPrompt={() => setPendingTutorPrompt(null)}
+                onClose={() => setDrawerOpen(false)}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <FormulaSheetModal
         isOpen={formulaOpen}
@@ -815,5 +860,6 @@ export default function UnifiedAcademyPage() {
         onClose={() => setCelebration(null)}
       />
     </div>
+    </MotionConfig>
   );
 }

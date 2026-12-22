@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { X, Search, BookOpen } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 
 const CHEAT_ITEMS = [
   // Structure (9)
@@ -77,97 +78,121 @@ export default function FormulaSheetModal({ isOpen, onClose }) {
     );
   }, [query]);
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Rumus Cepat TOEFL 550+"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white w-full max-w-2xl max-h-[88vh] rounded-3xl border border-[#E5E2DA] shadow-2xl flex flex-col overflow-hidden animate-view-enter"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="bg-[#1B365D] px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-amber-300" />
-            <h2 className="text-sm sm:text-base font-extrabold">
-              Cheat Sheet: 18 Rumus Cepat TOEFL 550+
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup Rumus Cepat"
-            className="p-2 min-h-[36px] min-w-[36px] rounded-xl bg-white/10 hover:bg-white/20 text-white"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="formula-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Rumus Cepat TOEFL 550+"
+          onClick={onClose}
+        >
+          <motion.div
+            key="formula-modal-card"
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            className="bg-white w-full max-w-2xl max-h-[88vh] rounded-3xl border border-[#E5E2DA] shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
           >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+            <div className="bg-[#1B365D] px-4 sm:px-5 py-3.5 text-white flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-amber-300" />
+                <h2 className="font-display text-sm sm:text-base font-extrabold">
+                  Cheat Sheet: 18 Rumus Cepat TOEFL 550+
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Tutup Rumus Cepat"
+                className="p-2 min-h-[36px] min-w-[36px] rounded-full bg-white/10 hover:bg-white/20 text-white transition active:scale-95"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-        <div className="p-3 sm:p-4 border-b border-[#E5E2DA] bg-[#FAF9F6] space-y-2.5 shrink-0">
-          <div className="grid grid-cols-2 gap-1.5 bg-[#EFECE5] p-1 rounded-xl border border-[#E5E2DA]">
-            <button
-              type="button"
-              onClick={() => setActiveTab("formulas")}
-              className={`py-2 min-h-[38px] rounded-lg text-xs font-bold transition ${
-                activeTab === "formulas"
-                  ? "bg-[#1B365D] text-white shadow-2xs"
-                  : "text-slate-700 hover:bg-white/70"
-              }`}
-            >
-              18 Rumus Cepat
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("pairs")}
-              className={`py-2 min-h-[38px] rounded-lg text-xs font-bold transition ${
-                activeTab === "pairs"
-                  ? "bg-[#1B365D] text-white shadow-2xs"
-                  : "text-slate-700 hover:bg-white/70"
-              }`}
-            >
-              12 Pasangan Ketukar
-            </button>
-          </div>
-
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                activeTab === "formulas"
-                  ? "Cari rumus (mis. inversion, passive, wish)..."
-                  : "Cari pasangan kata (mis. despite, rise, few)..."
-              }
-              className="w-full pl-9 pr-3 py-2 min-h-[40px] rounded-xl bg-white border border-[#E5E2DA] text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#1B365D]"
-            />
-          </div>
-
-          {activeTab === "formulas" && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {["Semua", "Structure", "Listening", "Reading"].map((sec) => (
+            <div className="p-3 sm:p-4 border-b border-[#E5E2DA] bg-[#FAF9F6] space-y-2.5 shrink-0">
+              <div className="grid grid-cols-2 gap-1.5 bg-[#EFECE5] p-1 rounded-full border border-[#E5E2DA]">
                 <button
-                  key={sec}
                   type="button"
-                  onClick={() => setSecFilter(sec)}
-                  className={`px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold transition ${
-                    secFilter === sec
-                      ? "bg-[#1B365D] text-white"
-                      : "bg-white border border-[#E5E2DA] text-slate-700 hover:bg-[#F2F0EA]"
+                  onClick={() => setActiveTab("formulas")}
+                  className={`relative py-2 min-h-[38px] rounded-full text-xs font-bold transition-colors ${
+                    activeTab === "formulas"
+                      ? "text-white"
+                      : "text-slate-700 hover:text-slate-900"
                   }`}
                 >
-                  {sec}
+                  {activeTab === "formulas" && (
+                    <motion.span
+                      layoutId="formula-sheet-tab"
+                      transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[#1B365D] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">18 Rumus Cepat</span>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("pairs")}
+                  className={`relative py-2 min-h-[38px] rounded-full text-xs font-bold transition-colors ${
+                    activeTab === "pairs"
+                      ? "text-white"
+                      : "text-slate-700 hover:text-slate-900"
+                  }`}
+                >
+                  {activeTab === "pairs" && (
+                    <motion.span
+                      layoutId="formula-sheet-tab"
+                      transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[#1B365D] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">12 Pasangan Ketukar</span>
+                </button>
+              </div>
+
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={
+                    activeTab === "formulas"
+                      ? "Cari rumus (mis. inversion, passive, wish)..."
+                      : "Cari pasangan kata (mis. despite, rise, few)..."
+                  }
+                  className="w-full pl-10 pr-4 py-2 min-h-[40px] rounded-full bg-white border border-[#E5E2DA] text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#1B365D]"
+                />
+              </div>
+
+              {activeTab === "formulas" && (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {["Semua", "Structure", "Listening", "Reading"].map((sec) => (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => setSecFilter(sec)}
+                      className={`px-3.5 py-1.5 min-h-[36px] rounded-full text-xs font-bold transition active:scale-95 ${
+                        secFilter === sec
+                          ? "bg-[#1B365D] text-white shadow-xs"
+                          : "bg-white border border-[#E5E2DA] text-slate-700 hover:bg-[#F2F0EA]"
+                      }`}
+                    >
+                      {sec}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
         <div className="p-3 sm:p-4 overflow-y-auto space-y-2.5">
           {activeTab === "formulas" ? (
@@ -227,7 +252,9 @@ export default function FormulaSheetModal({ isOpen, onClose }) {
             ))
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

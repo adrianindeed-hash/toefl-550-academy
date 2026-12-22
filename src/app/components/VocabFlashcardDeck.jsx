@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { motion } from "motion/react";
 import {
   BookMarked,
   Volume2,
@@ -184,24 +185,31 @@ export default function VocabFlashcardDeck({
               <BookMarked className="w-4 h-4" />
               Academic Vocab, Idiom &amp; Confusable Pairs (550+)
             </div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 mt-0.5">
+            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-0.5">
               30 Kata &amp; Jebakan Wajib TOEFL ITP
             </h2>
           </div>
 
           {/* Mode Toggle */}
-          <div className="inline-flex items-center gap-1 bg-[#EFECE5] border border-[#E5E2DA] p-1 rounded-xl">
+          <div className="inline-flex items-center gap-1 bg-[#EFECE5] border border-[#E5E2DA] p-1 rounded-full">
             <button
               type="button"
               onClick={() => setMode("flashcard")}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+              className={`relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
                 mode === "flashcard"
-                  ? "bg-white text-[#1B365D] shadow-2xs"
+                  ? "text-[#1B365D]"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <Layers className="w-3.5 h-3.5" />
-              Flashcard
+              {mode === "flashcard" && (
+                <motion.span
+                  layoutId="vocab-mode-pill"
+                  transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-white shadow-xs"
+                />
+              )}
+              <Layers className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">Flashcard</span>
             </button>
             <button
               type="button"
@@ -209,14 +217,21 @@ export default function VocabFlashcardDeck({
                 setMode("quiz");
                 setFlipped(false);
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
+              className={`relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
                 mode === "quiz"
-                  ? "bg-white text-[#1B365D] shadow-2xs"
+                  ? "text-[#1B365D]"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <HelpCircle className="w-3.5 h-3.5" />
-              Kuis Cepat
+              {mode === "quiz" && (
+                <motion.span
+                  layoutId="vocab-mode-pill"
+                  transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-white shadow-xs"
+                />
+              )}
+              <HelpCircle className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">Kuis Cepat</span>
             </button>
           </div>
         </div>
@@ -231,10 +246,12 @@ export default function VocabFlashcardDeck({
               {masteryCounts.hafal} / {masteryCounts.total} Hafal ({masteryCounts.pct}%)
             </span>
           </div>
-          <div className="h-2 w-full rounded-full bg-[#EFECE5] overflow-hidden">
-            <div
-              className="h-full bg-emerald-600 transition-all duration-300"
-              style={{ width: `${masteryCounts.pct}%` }}
+          <div className="h-2.5 w-full rounded-full bg-[#EFECE5] overflow-hidden">
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${masteryCounts.pct}%` }}
+              transition={{ type: "spring", stiffness: 120, damping: 20 }}
+              className="h-full bg-emerald-600 rounded-full"
             />
           </div>
         </div>
@@ -250,9 +267,9 @@ export default function VocabFlashcardDeck({
                 setCardIndex(0);
                 setFlipped(false);
               }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition active:scale-95 ${
                 category === cat
-                  ? "bg-[#1B365D] text-white"
+                  ? "bg-[#1B365D] text-white shadow-xs"
                   : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
               }`}
             >
@@ -318,28 +335,31 @@ export default function VocabFlashcardDeck({
             <button
               type="button"
               onClick={() => handleSpeak(activeCard.term)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8F7F4] border border-[#E5E2DA] text-xs font-semibold text-slate-700 hover:border-[#1B365D] hover:text-[#1B365D] transition"
+              className="btn-pill-secondary !min-h-[36px] !px-3.5 !py-1.5 text-xs"
             >
-              <Volume2 className="w-3.5 h-3.5" />
+              <Volume2 className="w-3.5 h-3.5 text-[#1B365D]" />
               Dengarkan Pelafalan
             </button>
           </div>
 
-          {/* Interactive Paper Card */}
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => setFlipped((f) => !f)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                setFlipped((f) => !f);
-              }
-            }}
-            className="w-full text-left rounded-2xl border border-[#E5E2DA] bg-[#FAF9F5] hover:border-[#1B365D]/40 p-6 sm:p-8 transition cursor-pointer min-h-[260px] flex flex-col justify-between space-y-5"
-          >
-            {!flipped ? (
-              <>
+          {/* 3D Spring Flip Paper Card */}
+          <div className="perspective-1200">
+            <motion.div
+              role="button"
+              tabIndex={0}
+              onClick={() => setFlipped((f) => !f)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  setFlipped((f) => !f);
+                }
+              }}
+              animate={{ rotateY: flipped ? 180 : 0 }}
+              transition={{ type: "spring", stiffness: 260, damping: 24 }}
+              className="relative preserve-3d grid min-h-[290px] w-full cursor-pointer focus:outline-none"
+            >
+              {/* Front Face */}
+              <div className="backface-hidden [grid-area:1/1] w-full text-left rounded-2xl border border-[#E5E2DA] bg-[#FAF9F5] hover:border-[#1B365D]/40 p-6 sm:p-8 flex flex-col justify-between space-y-5 shadow-xs">
                 <div className="space-y-2">
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
                     Sisi Depan · Klik kartu atau tekan Spasi untuk membalik
@@ -363,7 +383,7 @@ export default function VocabFlashcardDeck({
                         e.stopPropagation();
                         handleSpeak(activeCard.exampleSentence);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[30px] rounded-lg bg-[#FAF9F5] border border-[#E5E2DA] text-[11px] font-bold text-[#1B365D] hover:bg-[#EEF2F6]"
+                      className="inline-flex items-center gap-1 px-3 py-1 min-h-[30px] rounded-full bg-[#FAF9F5] border border-[#E5E2DA] text-[11px] font-bold text-[#1B365D] hover:bg-[#EEF2F6] transition active:scale-95"
                     >
                       <Volume2 className="w-3 h-3" />
                       <span>Dengar Contoh</span>
@@ -378,9 +398,10 @@ export default function VocabFlashcardDeck({
                   <RotateCw className="w-3.5 h-3.5" />
                   <span>Balik untuk lihat arti, sinonim &amp; jebakan ETS</span>
                 </div>
-              </>
-            ) : (
-              <>
+              </div>
+
+              {/* Back Face */}
+              <div className="backface-hidden [transform:rotateY(180deg)] [grid-area:1/1] w-full text-left rounded-2xl border border-[#D4DCE6] bg-[#FAF9F5] p-6 sm:p-8 flex flex-col justify-between space-y-5 shadow-xs">
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E2DA] pb-3">
                     <h3 className="font-serif text-2xl font-bold text-[#162B4D]">
@@ -427,8 +448,8 @@ export default function VocabFlashcardDeck({
                   <span>Klik kartu untuk kembali ke sisi depan</span>
                   <span className="font-mono">Spasi: balik · ←/→: pindah</span>
                 </div>
-              </>
-            )}
+              </div>
+            </motion.div>
           </div>
 
           {/* Self-Rating & Lecturer AI Actions */}
@@ -440,21 +461,21 @@ export default function VocabFlashcardDeck({
               <button
                 type="button"
                 onClick={() => handleRate("belum")}
-                className="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-900 text-xs font-bold transition"
+                className="px-4 py-2 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-900 text-xs font-bold transition active:scale-95"
               >
                 Belum Hafal
               </button>
               <button
                 type="button"
                 onClick={() => handleRate("ragu")}
-                className="px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition"
+                className="px-4 py-2 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold transition active:scale-95"
               >
                 Ragu
               </button>
               <button
                 type="button"
                 onClick={() => handleRate("hafal")}
-                className="px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition"
+                className="px-4 py-2 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition active:scale-95"
               >
                 Sudah Hafal
               </button>
@@ -468,9 +489,9 @@ export default function VocabFlashcardDeck({
                     `Buatkan 1 contoh soal TOEFL ITP singkat (pilihan ganda A-D) yang menguji '${activeCard.term}' (${activeCard.category}) beserta trik cepat menjawabnya.`
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EEF2F6] border border-[#D4DCE6] text-[#1B365D] hover:bg-[#E2E9F2] text-xs font-bold transition"
+                className="btn-pill-secondary !min-h-[38px] !px-4 !py-1.5 text-xs"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5 text-[#1B365D]" />
                 <span>Minta Contoh Soal ke Lecturer AI</span>
               </button>
             )}
@@ -482,7 +503,7 @@ export default function VocabFlashcardDeck({
               type="button"
               onClick={goPrev}
               disabled={safeIndex === 0}
-              className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-[#E5E2DA] text-sm font-semibold text-slate-700 hover:bg-[#F8F7F4] disabled:opacity-40"
+              className="btn-pill-secondary !min-h-[40px] !px-4 !py-2 text-sm disabled:opacity-40"
             >
               <ChevronLeft className="w-4 h-4" />
               Sebelumnya
@@ -491,7 +512,7 @@ export default function VocabFlashcardDeck({
               type="button"
               onClick={goNext}
               disabled={safeIndex >= filteredDeck.length - 1}
-              className="inline-flex items-center gap-1 px-5 py-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-sm font-semibold disabled:opacity-40"
+              className="btn-pill-primary !min-h-[40px] !px-5 !py-2 text-sm disabled:opacity-40"
             >
               Berikutnya
               <ChevronRight className="w-4 h-4" />

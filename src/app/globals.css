@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -14,6 +14,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Newsreader", "Charter", "Georgia", "Cambria", serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -295,6 +296,139 @@ html[data-theme="dark"] .hover\:bg-white:hover {
 html[data-theme="dark"] nav[aria-label="Navigasi utama"] {
   background-color: #1A1E26 !important;
   border-color: #323A49 !important;
+}
+
+/* ==================== ENERGETIC COACH & APPLE PILL SYSTEM ==================== */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.btn-pill-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  min-height: 46px;
+  padding: 0.625rem 1.375rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: linear-gradient(180deg, #1E427A 0%, #142B52 100%);
+  box-shadow: 0 6px 18px -4px rgba(20, 43, 82, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, filter 180ms ease;
+}
+
+.btn-pill-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 24px -4px rgba(20, 43, 82, 0.44);
+}
+
+.btn-pill-primary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-pill-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  font-weight: 700;
+  background: #FFFFFF;
+  color: #1E293B;
+  border: 1px solid #DDD8CC;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease;
+}
+
+.btn-pill-secondary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: #1B365D;
+}
+
+.btn-pill-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-pill-amber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  min-height: 46px;
+  padding: 0.625rem 1.25rem;
+  font-weight: 700;
+  background: linear-gradient(180deg, #FEF3C7 0%, #FDE68A 100%);
+  color: #78350F;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  box-shadow: 0 4px 14px -4px rgba(217, 119, 6, 0.28);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.btn-pill-amber:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -4px rgba(217, 119, 6, 0.36);
+}
+
+.btn-pill-amber:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-pill-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  min-height: 38px;
+  padding: 0.375rem 0.9rem;
+  font-weight: 600;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.btn-pill-ghost:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.card-elevated {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
+}
+
+html[data-theme="dark"] .btn-pill-primary {
+  background: linear-gradient(180deg, #3264B3 0%, #244B86 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-theme="dark"] .btn-pill-secondary {
+  background: #232A36 !important;
+  color: #F1F5F9 !important;
+  border-color: #364154 !important;
+}
+
+html[data-theme="dark"] .btn-pill-amber {
+  background: linear-gradient(180deg, #453214 0%, #34250F 100%) !important;
+  color: #FDE68A !important;
+  border-color: #855D1E !important;
+}
+
+/* ==================== 3D FLASHCARD UTILITIES ==================== */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 @media print {

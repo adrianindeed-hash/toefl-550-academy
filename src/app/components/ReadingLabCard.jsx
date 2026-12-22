@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   FileText,
   Lightbulb,
@@ -91,7 +92,7 @@ export default function ReadingLabCard({
               <FileText className="w-4 h-4" />
               <span>Reading Lab · 5 Teks Akademik (30 Soal Unik)</span>
             </div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
+            <h2 className="font-display text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">
               Latihan Split-Screen Reading Comprehension
             </h2>
           </div>
@@ -99,7 +100,7 @@ export default function ReadingLabCard({
           <button
             type="button"
             onClick={() => setShowTranslation((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-xl text-xs font-bold border transition ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-full text-xs font-bold border transition active:scale-95 ${
               showTranslation
                 ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                 : "bg-[#F2F0EA] text-slate-700 border-[#E5E2DA]"
@@ -119,9 +120,9 @@ export default function ReadingLabCard({
                 key={p.id}
                 type="button"
                 onClick={() => handleSelectPassage(idx)}
-                className={`inline-flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border transition ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-full text-xs font-bold border transition active:scale-95 ${
                   active
-                    ? "bg-[#1B365D] text-white border-[#1B365D] shadow-2xs"
+                    ? "bg-[#1B365D] text-white border-[#1B365D] shadow-sm"
                     : "bg-[#FAF9F6] text-slate-700 border-[#E5E2DA] hover:border-[#1B365D]/40"
                 }`}
               >
@@ -145,7 +146,7 @@ export default function ReadingLabCard({
         {/* Left: Numbered-Line Passage */}
         <article className="lg:col-span-7 bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E2DA] pb-3">
-            <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
+            <h3 className="font-display text-base sm:text-lg font-extrabold text-slate-900">
               {passage.title}
             </h3>
             <span
@@ -195,7 +196,15 @@ export default function ReadingLabCard({
 
         {/* Right: Interactive Question Card */}
         {question && (
-          <section className="lg:col-span-5 bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-4">
+          <AnimatePresence mode="wait">
+          <motion.section
+            key={question.id}
+            initial={{ opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -10 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 bg-white rounded-2xl border border-[#E5E2DA] p-5 sm:p-6 shadow-xs space-y-4"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="px-2.5 py-1 rounded-full text-xs font-bold font-mono tabular-nums bg-[#EEF2F6] text-[#1B365D]">
@@ -264,16 +273,19 @@ export default function ReadingLabCard({
                 }
 
                 return (
-                  <button
+                  <motion.button
                     key={opt.key}
                     type="button"
                     disabled={isAnswered}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => handleChooseOption(opt.key)}
-                    className={`w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition flex items-start justify-between gap-2.5 ${btnClass}`}
+                    className={`w-full text-left p-3 rounded-2xl border text-xs sm:text-sm transition flex items-start justify-between gap-2.5 ${btnClass}`}
                   >
-                    <span className="flex items-start gap-2 min-w-0">
-                      <span className="font-mono font-bold shrink-0">({opt.key})</span>
-                      <span>{opt.text}</span>
+                    <span className="flex items-start gap-2.5 min-w-0">
+                      <span className="w-6 h-6 rounded-full bg-black/5 font-mono text-xs font-extrabold inline-flex items-center justify-center shrink-0">
+                        {opt.key}
+                      </span>
+                      <span className="pt-0.5">{opt.text}</span>
                     </span>
                     {isAnswered && rightOpt && (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
@@ -281,7 +293,7 @@ export default function ReadingLabCard({
                     {isAnswered && selected && !rightOpt && (
                       <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                     )}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -317,7 +329,7 @@ export default function ReadingLabCard({
                         `Tolong bedah soal Reading ini dari teks "${passage.title}": "${question.prompt}". Jawaban benarnya (${question.correctKey}), kenapa opsi lain salah?`
                       )
                     }
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-bold transition"
+                    className="btn-pill-primary !min-h-[38px] !px-4 !py-1.5 text-xs"
                   >
                     <Bot className="w-3.5 h-3.5" />
                     <span>Bedah Lebih Dalam dengan Lecturer AI</span>
@@ -334,7 +346,7 @@ export default function ReadingLabCard({
                   setQuestionIdx((i) => Math.max(0, i - 1));
                   setShowHint(false);
                 }}
-                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E5E2DA] bg-[#FAF9F6] text-xs font-bold text-slate-700 disabled:opacity-40"
+                className="btn-pill-secondary !min-h-[40px] !px-3.5 !py-2 text-xs disabled:opacity-40"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Sebelumnya</span>
@@ -347,7 +359,7 @@ export default function ReadingLabCard({
                     setQuestionIdx((i) => Math.min(questions.length - 1, i + 1));
                     setShowHint(false);
                   }}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs font-bold transition"
+                  className="btn-pill-primary !min-h-[40px] !px-4 !py-2 text-xs"
                 >
                   <span>Soal Berikutnya</span>
                   <ChevronRight className="w-4 h-4" />
@@ -356,14 +368,15 @@ export default function ReadingLabCard({
                 <button
                   type="button"
                   onClick={() => handleSelectPassage(passageIdx + 1)}
-                  className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
+                  className="inline-flex items-center gap-1 px-4 py-2 min-h-[40px] rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95"
                 >
                   <span>Lanjut ke Teks {passageIdx + 2}</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
               ) : null}
             </div>
-          </section>
+          </motion.section>
+          </AnimatePresence>
         )}
       </div>
     </div>

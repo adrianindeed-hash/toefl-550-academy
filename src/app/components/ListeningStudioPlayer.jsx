@@ -476,7 +476,7 @@ export default function ListeningStudioPlayer({
             <span className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300">
               TOEFL ITP Listening Studio
             </span>
-            <h2 className="text-2xl font-bold tracking-tight">
+            <h2 className="font-display text-2xl font-bold tracking-tight">
               Cek Volume &amp; Headphone Sebelum Mulai
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
@@ -490,7 +490,7 @@ export default function ListeningStudioPlayer({
               type="button"
               onClick={handleAudioCheck}
               disabled={checkingAudio}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold transition disabled:opacity-60"
+              className="btn-pill-amber px-6 py-3 disabled:opacity-60"
             >
               <Volume2 className="w-5 h-5" />
               {checkingAudio ? "Memutar Tes Audio..." : "Tes Suara & Masuk Studio"}
@@ -501,7 +501,7 @@ export default function ListeningStudioPlayer({
                 stopAllAudio();
                 completeAudioCheck();
               }}
-              className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium transition"
+              className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/15 text-slate-200 text-sm font-medium transition active:scale-95"
             >
               Lewati Cek Audio
             </button>
@@ -523,9 +523,9 @@ export default function ListeningStudioPlayer({
               setPartTab("partA");
               setHasPlayedOnce(false);
             }}
-            className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition ${
+            className={`px-4 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold transition active:scale-95 ${
               partTab === "partA"
-                ? "bg-[#1B365D] text-white shadow-2xs"
+                ? "bg-[#1B365D] text-white shadow-sm"
                 : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
             }`}
           >
@@ -538,9 +538,9 @@ export default function ListeningStudioPlayer({
               setPartTab("partBC");
               setBcPhase("idle");
             }}
-            className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition ${
+            className={`px-4 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold transition active:scale-95 ${
               partTab === "partBC"
-                ? "bg-[#1B365D] text-white shadow-2xs"
+                ? "bg-[#1B365D] text-white shadow-sm"
                 : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
             }`}
           >
@@ -552,9 +552,9 @@ export default function ListeningStudioPlayer({
               stopAllAudio();
               setPartTab("paraphrase");
             }}
-            className={`px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-semibold transition ${
+            className={`px-4 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-semibold transition active:scale-95 ${
               partTab === "paraphrase"
-                ? "bg-teal-700 text-white shadow-2xs"
+                ? "bg-teal-700 text-white shadow-sm"
                 : "bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100"
             }`}
           >
@@ -735,7 +735,7 @@ export default function ListeningStudioPlayer({
               type="button"
               onClick={handlePlayPartA}
               disabled={isPlaying || (mode === "exam" && hasPlayedOnce)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition disabled:opacity-45"
+              className="btn-pill-amber w-full sm:w-auto text-sm disabled:opacity-45"
             >
               {hasPlayedOnce && mode === "lab" ? (
                 <RotateCcw className="w-4 h-4" />
@@ -963,7 +963,7 @@ export default function ListeningStudioPlayer({
                 <span className="text-[11px] font-bold text-[#1B365D] uppercase tracking-[0.1em]">
                   {currentSet.part} · {currentSet.category} · {currentSet.level}
                 </span>
-                <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+                <h3 className="font-display text-lg font-bold text-slate-900 mt-0.5">
                   {currentSet.title}
                 </h3>
               </div>
@@ -972,7 +972,7 @@ export default function ListeningStudioPlayer({
                 type="button"
                 onClick={handleStartPartBC}
                 disabled={bcPhase === "curistart" || bcPhase === "talk"}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-sm font-semibold transition disabled:opacity-50"
+                className="btn-pill-primary text-sm disabled:opacity-50"
               >
                 <Play className="w-4 h-4" />
                 {bcPhase === "idle"

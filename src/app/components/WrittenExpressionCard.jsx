@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   CheckCircle2,
   XCircle,
@@ -117,9 +118,9 @@ export default function WrittenExpressionCard({
                 setLevelFilter(lvl);
                 setCurrentIndex(0);
               }}
-              className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold transition ${
+              className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs font-semibold transition active:scale-95 ${
                 levelFilter === lvl
-                  ? "bg-[#1B365D] text-white"
+                  ? "bg-[#1B365D] text-white shadow-xs"
                   : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
               }`}
             >
@@ -164,9 +165,14 @@ export default function WrittenExpressionCard({
       </div>
 
       {/* Kartu Soal Written Expression Autentik */}
-      <div
+      <AnimatePresence mode="wait">
+      <motion.div
         key={item.id}
-        className="bg-white rounded-2xl border border-[#E5E2DA] p-4 sm:p-8 shadow-xs space-y-4 sm:space-y-6 animate-view-enter"
+        initial={{ opacity: 0, x: 16 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -12 }}
+        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-white rounded-2xl border border-[#E5E2DA] p-4 sm:p-8 shadow-xs space-y-4 sm:space-y-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -292,25 +298,32 @@ export default function WrittenExpressionCard({
             }
 
             return (
-              <button
+              <motion.button
                 key={letter}
                 type="button"
                 disabled={Boolean(selected)}
+                whileTap={{ scale: 0.96 }}
                 onClick={() => handleSelect(letter)}
-                className={`py-3 rounded-xl border-2 font-bold text-sm transition ${btnStyle}`}
+                className={`py-3 rounded-2xl border-2 font-bold text-sm transition flex items-center justify-center gap-2 ${btnStyle}`}
               >
-                Pilih ({letter})
-              </button>
+                <span className="w-6 h-6 rounded-full bg-black/5 text-xs font-mono font-extrabold inline-flex items-center justify-center">
+                  {letter}
+                </span>
+                <span>Pilih ({letter})</span>
+              </motion.button>
             );
           })}
         </div>
 
         {/* Kotak Koreksi & Pembahasan */}
         {selected && (
-          <div
-            className={`rounded-xl p-5 border space-y-3 ${
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 360, damping: 24 }}
+            className={`rounded-2xl p-5 border space-y-3 ${
               selected === item.answer
-                ? "bg-emerald-50 border-emerald-200 animate-correct-pop"
+                ? "bg-emerald-50 border-emerald-200"
                 : "bg-rose-50 border-rose-200 animate-wrong-shake"
             }`}
           >
@@ -349,14 +362,14 @@ export default function WrittenExpressionCard({
                       `Bedah soal Written Expression (${item.topic}) ini dong: "${sentencePlain}". Kenapa bagian (${item.answer}) salah (${item.correction}) dan kasih 1 contoh kalimat lain dengan pola jebakan yang sama.`
                     )
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#D4DCE6] text-[#1B365D] hover:bg-[#EEF2F6] text-xs font-bold transition"
+                  className="btn-pill-secondary !min-h-[38px] !px-4 !py-1.5 text-xs"
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#1B365D]" />
                   <span>Bedah Lebih Dalam dengan Lecturer AI</span>
                 </button>
               </div>
             )}
-          </div>
+          </motion.div>
         )}
 
         {/* Navigasi Prev / Next */}
@@ -365,7 +378,7 @@ export default function WrittenExpressionCard({
             type="button"
             onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
             disabled={currentIndex === 0}
-            className="inline-flex items-center gap-1 px-4 py-2 rounded-xl border border-[#E5E2DA] text-sm font-semibold text-slate-700 hover:bg-[#F8F7F4] disabled:opacity-40"
+            className="btn-pill-secondary !min-h-[40px] !px-4 !py-2 text-sm disabled:opacity-40"
           >
             <ChevronLeft className="w-4 h-4" />
             Sebelumnya
@@ -382,13 +395,14 @@ export default function WrittenExpressionCard({
               setCurrentIndex((i) => Math.min(filteredItems.length - 1, i + 1))
             }
             disabled={currentIndex >= filteredItems.length - 1}
-            className="inline-flex items-center gap-1 px-5 py-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-sm font-semibold disabled:opacity-40"
+            className="btn-pill-primary !min-h-[40px] !px-5 !py-2 text-sm disabled:opacity-40"
           >
             Berikutnya
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </motion.div>
+      </AnimatePresence>
     </div>
   );
 }

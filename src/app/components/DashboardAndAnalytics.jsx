@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Flame,
   Calculator,
@@ -63,15 +64,16 @@ function ScoreGaugeArc({ score, target = 550, darkBg = true }) {
           strokeWidth="12"
           strokeLinecap="round"
         />
-        <path
+        <motion.path
           d="M 18 90 A 72 72 0 0 1 162 90"
           fill="none"
           stroke={met ? "#34D399" : "#FBBF24"}
           strokeWidth="12"
           strokeLinecap="round"
           strokeDasharray={arcLen}
-          strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 450ms ease" }}
+          initial={{ strokeDashoffset: arcLen }}
+          animate={{ strokeDashoffset: offset }}
+          transition={{ type: "spring", stiffness: 120, damping: 20 }}
         />
         <circle
           cx={tx}
@@ -83,7 +85,7 @@ function ScoreGaugeArc({ score, target = 550, darkBg = true }) {
         />
       </svg>
       <div className="-mt-11 text-center">
-        <p className={`text-4xl font-black font-mono tabular-nums tracking-tight ${darkBg ? "text-white" : "text-slate-900"}`}>
+        <p className={`font-display text-4xl font-black tabular-nums tracking-tight ${darkBg ? "text-white" : "text-slate-900"}`}>
           {score}
         </p>
         <p className={`text-[11px] font-bold ${darkBg ? "text-slate-300" : "text-slate-500"}`}>
@@ -251,15 +253,15 @@ export default function DashboardAndAnalytics({
                 </p>
               </div>
               {onChangeDailyGoal && (
-                <div className="inline-flex items-center gap-1 bg-[#F2F0EA] border border-[#E5E2DA] p-1 rounded-xl text-[11px] font-bold">
+                <div className="inline-flex items-center gap-1 bg-[#F2F0EA] border border-[#E5E2DA] p-1 rounded-full text-[11px] font-bold">
                   {[10, 20, 30].map((g) => (
                     <button
                       key={g}
                       type="button"
                       onClick={() => onChangeDailyGoal(g)}
-                      className={`px-2.5 py-1 rounded-lg font-mono tabular-nums transition ${
+                      className={`px-3 py-1 rounded-full font-mono tabular-nums transition active:scale-95 ${
                         dailyGoal === g
-                          ? "bg-[#1B365D] text-white"
+                          ? "bg-[#1B365D] text-white shadow-xs"
                           : "text-slate-700 hover:bg-white"
                       }`}
                     >
@@ -354,7 +356,7 @@ export default function DashboardAndAnalytics({
                 <Flame className="w-4 h-4" />
                 Mode Kebut 5 Hari (Crash Course 550+)
               </div>
-              <h3 className="text-xl font-bold tracking-tight text-slate-900 mt-0.5">
+              <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-0.5">
                 Strategi Taktis Khusus Pemburu TOEFL ITP
               </h3>
             </div>
@@ -368,25 +370,43 @@ export default function DashboardAndAnalytics({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {SPRINT_5_DAYS.map((item) => (
-              <button
-                key={item.day}
-                type="button"
-                onClick={() => setActiveDay(item.day)}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
-                  activeDay === item.day
-                    ? "bg-[#1B365D] text-white shadow-2xs"
-                    : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
-                }`}
-              >
-                {item.badge}: {item.section}
-              </button>
-            ))}
+            {SPRINT_5_DAYS.map((item) => {
+              const active = activeDay === item.day;
+              return (
+                <button
+                  key={item.day}
+                  type="button"
+                  onClick={() => setActiveDay(item.day)}
+                  className={`relative px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors ${
+                    active
+                      ? "text-white"
+                      : "bg-[#F2F0EA] text-slate-700 hover:bg-[#E8E4DA]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="sprint-day-pill"
+                      transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-[#1B365D] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{item.badge}: {item.section}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="rounded-xl bg-[#F8F7F4] border border-[#E5E2DA] p-5 space-y-4">
+          <AnimatePresence mode="wait">
+          <motion.div
+            key={sprintDay.day}
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -10 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-2xl bg-[#F8F7F4] border border-[#E5E2DA] p-5 space-y-4"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-lg font-bold text-slate-900">
+              <h4 className="font-display text-lg font-bold text-slate-900">
                 {sprintDay.badge} — {sprintDay.title}
               </h4>
               <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#1B365D]/10 text-[#1B365D]">
@@ -441,7 +461,7 @@ export default function DashboardAndAnalytics({
                       key={mod.id}
                       type="button"
                       onClick={() => onOpenModule && onOpenModule(mod.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5E2DA] hover:border-[#1B365D] text-xs font-bold text-slate-800 transition"
+                      className="btn-pill-secondary !min-h-[36px] !px-3.5 !py-1.5 text-xs"
                     >
                       <span className="text-[#1B365D] font-mono">{mod.code}</span>
                       <span>· {mod.label}</span>
@@ -461,13 +481,14 @@ export default function DashboardAndAnalytics({
                     onNavigate(target);
                   }
                 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-sm font-semibold transition"
+                className="btn-pill-primary text-sm"
               >
                 {sprintDay.recommendedAction?.label}
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
-          </div>
+          </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     );
@@ -484,7 +505,7 @@ export default function DashboardAndAnalytics({
               <Calculator className="w-4 h-4" />
               Kalkulator Konversi Resmi TOEFL ITP (310–677)
             </div>
-            <h3 className="text-xl font-bold tracking-tight text-slate-900 mt-0.5">
+            <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mt-0.5">
               Cek Jarak Skor Menuju Target Kamu
             </h3>
           </div>
@@ -494,23 +515,23 @@ export default function DashboardAndAnalytics({
               <button
                 type="button"
                 onClick={handleSyncFromPractice}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EEF2F6] hover:bg-[#E2E9F2] border border-[#D4DCE6] text-[#1B365D] text-xs font-bold transition"
+                className="btn-pill-secondary !min-h-[38px] !px-3.5 !py-1.5 text-xs"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className="w-3.5 h-3.5 text-[#1B365D]" />
                 <span>Isi dari Akurasi Latihan</span>
               </button>
             )}
 
-            <div className="inline-flex items-center gap-1.5 bg-[#F2F0EA] border border-[#E5E2DA] p-1 rounded-xl text-xs font-bold">
+            <div className="inline-flex items-center gap-1.5 bg-[#F2F0EA] border border-[#E5E2DA] p-1 rounded-full text-xs font-bold">
               <Target className="w-4 h-4 ml-2 text-[#1B365D]" />
               {[500, 550, 600].map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setTargetScore(t)}
-                  className={`px-3 py-1.5 rounded-lg font-mono tabular-nums transition ${
+                  className={`px-3.5 py-1.5 rounded-full font-mono tabular-nums transition active:scale-95 ${
                     targetScore === t
-                      ? "bg-[#1B365D] text-white"
+                      ? "bg-[#1B365D] text-white shadow-xs"
                       : "text-slate-700 hover:bg-white/70"
                   }`}
                 >
@@ -522,7 +543,7 @@ export default function DashboardAndAnalytics({
         </div>
 
         {!estimatedRaw.hasData && !hasCustomizedScore && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-950">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-950">
             <div className="space-y-0.5">
               <p className="font-bold">
                 Contoh Simulasi Slider (Belum Ada Data Latihan)
@@ -535,7 +556,7 @@ export default function DashboardAndAnalytics({
               <button
                 type="button"
                 onClick={() => onNavigate("sprint")}
-                className="px-3.5 py-2 rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white font-bold transition shrink-0"
+                className="btn-pill-primary !min-h-[38px] !px-4 !py-1.5 text-xs shrink-0"
               >
                 Mulai Tes Cepat 6 Soal
               </button>

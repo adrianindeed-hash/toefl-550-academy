@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { motion } from "motion/react";
 import {
   BookOpen,
   Headphones,
@@ -158,7 +159,7 @@ export default function CurriculumHub({
               <Layers className="w-4 h-4" />
               <span>Kurikulum Terpadu 18 Modul</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
               Peta Belajar Target 550+
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
@@ -168,11 +169,11 @@ export default function CurriculumHub({
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2 shrink-0">
+          <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => openModule(resumeModule.id)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#1B365D] hover:bg-[#142947] text-white text-xs sm:text-sm font-bold transition shadow-2xs"
+              className="btn-pill-primary text-xs sm:text-sm"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>
@@ -184,7 +185,7 @@ export default function CurriculumHub({
               <button
                 type="button"
                 onClick={onSwitchToSprint}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition"
+                className="btn-pill-amber text-xs sm:text-sm"
               >
                 <Zap className="w-4 h-4 text-amber-600" />
                 <span>Tes Cepat 6 Soal</span>
@@ -193,7 +194,7 @@ export default function CurriculumHub({
               <button
                 type="button"
                 onClick={() => setMicroOpen(true)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold transition"
+                className="btn-pill-amber text-xs sm:text-sm"
               >
                 <Zap className="w-4 h-4 text-amber-600" />
                 <span>Latihan 2 Menit</span>
@@ -213,9 +214,11 @@ export default function CurriculumHub({
             <span className="text-slate-500 font-mono tabular-nums">{pct}%</span>
           </div>
           <div className="h-2.5 w-full rounded-full bg-[#EFECE5] overflow-hidden">
-            <div
-              className="h-full bg-[#1B365D] transition-all duration-300"
-              style={{ width: `${pct}%` }}
+            <motion.div
+              initial={{ width: 0 }}
+              animate={{ width: `${pct}%` }}
+              transition={{ type: "spring", stiffness: 120, damping: 20 }}
+              className="h-full bg-[#1B365D] rounded-full"
             />
           </div>
         </div>
@@ -231,14 +234,21 @@ export default function CurriculumHub({
               key={f.id}
               type="button"
               onClick={() => setSectionFilter(f.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-bold transition ${
+              className={`relative inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full text-xs sm:text-sm font-bold transition-colors ${
                 active
-                  ? "bg-[#1B365D] text-white shadow-2xs"
+                  ? "text-white"
                   : "bg-white border border-[#E5E2DA] text-slate-700 hover:border-[#1B365D]/40"
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{f.label}</span>
+              {active && (
+                <motion.span
+                  layoutId="curriculum-filter-pill"
+                  transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                  className="absolute inset-0 rounded-full bg-[#1B365D] shadow-sm"
+                />
+              )}
+              <Icon className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">{f.label}</span>
             </button>
           );
         })}
@@ -262,13 +272,13 @@ export default function CurriculumHub({
             <section key={phase.level} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
+                  <h3 className="font-display text-lg sm:text-xl font-extrabold text-slate-900">
                     {phase.title}
                   </h3>
                   <p className="text-xs text-slate-600">{phase.desc}</p>
                 </div>
                 <span
-                  className={`px-2.5 py-1 rounded-full border text-xs font-bold ${phase.badgeClass}`}
+                  className={`px-3 py-1 rounded-full border text-xs font-bold ${phase.badgeClass}`}
                 >
                   {phaseModules.length} Modul
                 </span>
@@ -283,16 +293,19 @@ export default function CurriculumHub({
                   const isLast = lastModuleId === mod.id;
 
                   return (
-                    <button
+                    <motion.button
                       key={mod.id}
                       type="button"
+                      whileHover={{ y: -2 }}
+                      whileTap={{ scale: 0.985 }}
+                      transition={{ type: "spring", stiffness: 420, damping: 28 }}
                       onClick={() => openModule(mod.id)}
-                      className={`group text-left rounded-2xl border p-4 transition flex items-start justify-between gap-3 ${
+                      className={`card-elevated group text-left rounded-2xl border p-4 flex items-start justify-between gap-3 ${
                         isDone
-                          ? "bg-emerald-50/40 border-emerald-200 hover:border-emerald-400"
+                          ? "bg-emerald-50/40 border-emerald-200 hover:border-emerald-400 hover:shadow-md"
                           : isLast
-                          ? "bg-white border-[#1B365D] ring-1 ring-[#1B365D]/15"
-                          : "bg-white border-[#E5E2DA] hover:border-[#1B365D]/50 shadow-2xs"
+                          ? "bg-white border-[#1B365D] ring-1 ring-[#1B365D]/15 shadow-xs hover:shadow-md"
+                          : "bg-white border-[#E5E2DA] hover:border-[#1B365D]/50 shadow-2xs hover:shadow-md"
                       }`}
                     >
                       <div className="space-y-1.5 min-w-0">
@@ -322,7 +335,7 @@ export default function CurriculumHub({
                       </div>
 
                       <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#1B365D] shrink-0 mt-1 transition-transform group-hover:translate-x-0.5" />
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
